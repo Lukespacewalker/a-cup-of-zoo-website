@@ -406,7 +406,8 @@
 }
 
 .party-sheet {
-  padding: clamp(0.85rem, 2.5vw, 1.5rem);
+  padding-block: clamp(0.85rem, 2.5vw, 1.5rem);
+  padding-inline: var(--page-gutter);
   border: 1px solid var(--line);
   border-top: 4px solid var(--gold);
   border-radius: 4px;
@@ -632,5 +633,6 @@ img.party-member-portrait {
 
   .party-map-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: var(--page-gutter);
   }
 }

@@ -269,11 +269,14 @@ test("both animal maps leave room for the details beside them only on wide scree
     const map = page.locator(".party-map");
     const layout = page.locator(".party-map-layout");
     const details = page.locator('[data-party-sheet="dog"]');
-    for (const width of [390, 1440, 1920, 2560]) {
+    for (const width of [390, 768, 1440, 1920, 2560]) {
       const height = width === 390 ? 844 : 1000;
       await page.setViewportSize({ width, height });
       await pin.click();
       await expect(details.locator("h3")).toBeFocused();
+      const gutter = width === 390 ? 20 : width === 768 ? 28.8 : 32;
+      await expect(details).toHaveCSS("padding-inline-start", `${gutter}px`);
+      await expect(details).toHaveCSS("padding-inline-end", `${gutter}px`);
       const mapBox = (await map.boundingBox())!;
       const layoutBox = (await layout.boundingBox())!;
       const detailsBox = (await details.boundingBox())!;
@@ -290,7 +293,7 @@ test("both animal maps leave room for the details beside them only on wide scree
         expect(detailsBox.y).toBeGreaterThan(mapBox.y + mapBox.height);
       } else {
         expect(mapBox.width).toBeGreaterThan(1200);
-        expect(detailsBox.x).toBeGreaterThan(mapBox.x + mapBox.width);
+        expect(detailsBox.x - (mapBox.x + mapBox.width)).toBeCloseTo(gutter);
         expect(detailsBox.y).toBeCloseTo(mapBox.y);
       }
       expect(mapBox.x).toBeGreaterThanOrEqual(0);
