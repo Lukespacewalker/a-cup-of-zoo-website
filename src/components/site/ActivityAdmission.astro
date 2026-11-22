@@ -1,13 +1,16 @@
 ---
+import type { StorefrontActivities } from "../../lib/content/storefront-activities";
+import { storefrontText } from "../../lib/content/storefront-copy";
 import ActivityPasses from "./ActivityPasses.astro";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
   locale: Locale;
   home?: boolean;
+  activities: StorefrontActivities;
 }
 
-const { locale, home = false } = Astro.props;
+const { locale, activities, home = false } = Astro.props;
 const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
 const Heading = home ? "h2" : "h1";
@@ -19,49 +22,38 @@ const TermsHeading = home ? "h3" : "h2";
   id="passes"
   aria-labelledby="passes-title"
 >
-  <Heading id="passes-title">
-    {t("แพ็กเกจและการเข้าชม", "Passes & admission")}
-  </Heading>
-  <ActivityPasses locale={locale} home={home} />
+  <Heading id="passes-title">{activities.copy.title[locale]}</Heading>
+  <ActivityPasses locale={locale} activities={activities} home={home} />
   <div class="activity-terms">
-    <TermsHeading>{t("เงื่อนไขการเข้าชม", "Admission terms")}</TermsHeading>
+    <TermsHeading>{activities.copy.termsTitle[locale]}</TermsHeading>
     <ul>
       <li>
-        {t(
-          "เด็กสูงต่ำกว่า 100 ซม. เข้าฟรี",
-          "Children under 100 cm tall enter free.",
-        )}
+        {storefrontText(activities.copy.children[locale], {
+          height: activities.admissionRules.childHeightCm,
+        })}
       </li>
       <li>
-        {t(
-          "เด็กทุกคนต้องมีผู้ใหญ่เข้าร่วมกิจกรรมด้วยอย่างน้อย 1 คน",
-          "Every child must be accompanied by at least 1 adult taking part in the activity.",
-        )}
+        {storefrontText(activities.copy.accompany[locale], {
+          adults: activities.admissionRules.adultMinimum,
+        })}
       </li>
       <li>
-        {t(
-          "เด็กที่เข้าโซน Indoor ต้องซื้อถุงเท้าใหม่ 49 บาท",
-          "Children entering Indoor zones must buy new socks for 49 THB.",
-        )}
+        {storefrontText(activities.copy.socks[locale], {
+          price: activities.admissionRules.socksPrice,
+        })}
       </li>
     </ul>
     <p>
       <strong>
-        {t(
-          "น้องสัตว์โซน Outdoor เข้าบ้านเวลา 18:00 น.",
-          "Outdoor animals return to their houses at 18:00.",
-        )}
+        {storefrontText(activities.copy.outdoorTime[locale], {
+          time: activities.admissionRules.outdoorReturnTime,
+        })}
       </strong>
       <a href={href("/visit/")}>
         {t(" ดูเวลาเปิดคาเฟ่", " See café opening hours")}
       </a>
     </p>
-    <p>
-      {t(
-        "สัตว์อาจข่วนหรือกัดได้ กรุณาดูแลเด็กและทรัพย์สินตลอดเวลา และทำกิจกรรมตามคำแนะนำของพนักงาน",
-        "Animals may scratch or bite. Supervise children and look after your belongings at all times, and follow staff instructions during activities.",
-      )}
-    </p>
+    <p>{activities.copy.safety[locale]}</p>
   </div>
 </section>
 

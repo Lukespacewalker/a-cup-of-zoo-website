@@ -1,4 +1,7 @@
 ---
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import { activitiesSeed } from "../../lib/content/storefront-activities";
+import { eventsSeed } from "../../lib/content/storefront-events";
 import { Image } from "astro:assets";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
@@ -19,7 +22,11 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const page = await loadPage();
+const [page, activities, events] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("activities", activitiesSeed, Astro.locals),
+  loadStorefrontContent("events", eventsSeed, Astro.locals),
+]);
 const phones = venuePhones(page.venue?.content);
 const content = localizedVenue(page.venue, locale)?.content;
 const maps = allowedExternalUrl(content?.mapsUrl ?? null, "maps");
@@ -30,25 +37,16 @@ const mapEmbed = `https://www.google.com/maps?cid=13571304804789208237&output=em
 const options = [
   {
     id: "family",
-    title: t(
-      "มาคนเดียวหรือมากับครอบครัว",
-      "Visiting on your own or with family",
-    ),
-    description: t(
-      "แวะโซนคาเฟ่ได้ฟรี เพียงสั่งอาหารหรือเครื่องดื่ม ถ้าอยากใกล้ชิดกับเพื่อนสัตว์ เลือกแพ็กเกจเข้าชมได้",
-      "Stop by the café with no entry fee when you order food or a drink, or choose a package to spend time with the animals.",
-    ),
+    title: activities.copy.visitFamilyTitle[locale],
+    description: activities.copy.visitFamilyDescription[locale],
     image: experienceImages.cats,
     label: t("ดูแพ็กเกจ", "View packages"),
     href: localePath("/activities/#passes", locale),
   },
   {
     id: "group",
-    title: t("มาเป็นหมู่คณะ", "Visiting as a group"),
-    description: t(
-      "สำหรับทัศนศึกษาและการเยี่ยมชมเป็นหมู่คณะ ติดต่อร้านล่วงหน้าเพื่อคุยเรื่องวัน จำนวนคน และกิจกรรม",
-      "For school trips and group visits, get in touch ahead of time to discuss dates, group size and activities.",
-    ),
+    title: events.copy.visitGroupTitle[locale],
+    description: events.copy.visitGroupDescription[locale],
     image: groupPhoto,
     label: t("ดูข้อมูลสำหรับกลุ่ม", "Group visit information"),
     href: localePath("/events/#group-visits", locale),
@@ -123,6 +121,7 @@ const options = [
           <OpeningHours
             exceptions={content.hoursExceptions}
             entries={content.regularHours}
+            outdoorReturnTime={activities.admissionRules.outdoorReturnTime}
             holidayNote={content.holidayNote}
             locale={locale}
           />

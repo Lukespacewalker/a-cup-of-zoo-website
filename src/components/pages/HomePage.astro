@@ -1,4 +1,9 @@
 ---
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import { activitiesSeed } from "../../lib/content/storefront-activities";
+import { eventsSeed } from "../../lib/content/storefront-events";
+import { clubSeed } from "../../lib/content/storefront-club";
+import { storefrontText } from "../../lib/content/storefront-copy";
 import { Image } from "astro:assets";
 import ArrowIcon from "../site/ArrowIcon.astro";
 import "../../styles/cafe-home.css";
@@ -34,7 +39,12 @@ const mobileHero = {
   posterSrc: "/videos/homepage-hero-mobile-poster.webp",
   videoSrc: "/videos/homepage-hero-mobile-dissolve.mp4?ranges=1",
 };
-const page = await loadPage({ includePosts: locale === "th" });
+const [page, activities, club, events] = await Promise.all([
+  loadPage({ includePosts: locale === "th" }),
+  loadStorefrontContent("activities", activitiesSeed, Astro.locals),
+  loadStorefrontContent("club", clubSeed, Astro.locals),
+  loadStorefrontContent("events", eventsSeed, Astro.locals),
+]);
 const content = localizedVenue(page.venue, locale)?.content;
 const hashtags = [
   "#Petcafe",
@@ -148,8 +158,8 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
 
   <HomeIntroduction locale={locale} />
 
-  <ShopMap locale={locale} home />
-  <ActivityAdmission locale={locale} home />
+  <ShopMap locale={locale} activities={activities} home />
+  <ActivityAdmission locale={locale} activities={activities} home />
   <AnimalPartyMap locale={locale} venue={page.venue} home />
 
   <section class="club-invitation" aria-labelledby="home-club-title">
@@ -173,30 +183,30 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
           format="webp"
         />
       </p>
-      <h2 id="home-club-title">
-        {t("ยิ่งมา ยิ่งสนิท", "Make yourself a regular")}
-      </h2>
-      <p>
-        {t(
-          "สมัครสมาชิกฟรีผ่าน LINE สะสมแต้มทุกบิล แล้วค่อย ๆ ขยับจาก Friend ไปเป็น Family ของน้อง ๆ",
-          "Join free on LINE, collect points with every bill and grow from Friend to Family.",
-        )}
-      </p>
+      <h2 id="home-club-title">{club.copy.homeTitle[locale]}</h2>
+      <p>{club.copy.homeDescription[locale]}</p>
     </div>
     <div class="club-invitation__benefits">
       <div class="club-invitation__facts">
         <p>
-          <strong>{t("รับ 5 แต้ม", "5 welcome points")}</strong>
-          {t("เมื่อสมัครสมาชิก", "When you join")}
+          <strong>
+            {storefrontText(club.copy.homeWelcome[locale], {
+              welcomePoints: club.points.welcomePoints,
+            })}
+          </strong>
+          {club.copy.homeWelcomeDescription[locale]}
         </p>
         <p>
-          <strong>{t("25 บาท = 1 แต้ม", "25 THB = 1 point")}</strong>
-          {t("ทุกบิล รวมแพ็กเกจ", "Every bill, including passes")}
+          <strong>
+            {storefrontText(club.copy.homePointRate[locale], {
+              bahtPerPoint: club.points.bahtPerPoint,
+            })}
+          </strong>
+          {club.copy.homePointRateDescription[locale]}
         </p>
       </div>
       <a class="button" href={href("/club/")}>
-        {t("รู้จัก Zoo Clubs และสมัครฟรี", "Explore Zoo Clubs & join free")}{" "}
-        <ArrowIcon />
+        {club.copy.homeAction[locale]} <ArrowIcon />
       </a>
     </div>
   </section>
@@ -204,22 +214,14 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
   <HomeStories locale={locale} />
   <WishingCorner locale={locale} />
   <section class="owner-section" aria-labelledby="home-events-title">
-    <h2 id="home-events-title">
-      {t("ทัวร์กลุ่ม & ร่วมงาน", "Group visits & collaborations")}
-    </h2>
-    <p>
-      {t(
-        "พาคณะมาเจอเพื่อนสัตว์ ชวนเราร่วมแคมเปญ หรือมาจัดอีเวนต์ที่ร้าน",
-        "Bring your group to meet our animals, involve us in your next campaign, or host an event at the café.",
-      )}
-    </p>
+    <h2 id="home-events-title">{events.copy.homeTitle[locale]}</h2>
+    <p>{events.copy.homeDescription[locale]}</p>
     <div class="actions">
       <a class="button" href={href("/events/#group-visits")}>
-        {t("ทัศนศึกษาและเยี่ยมชมเป็นกลุ่ม", "School & group visits")}{" "}
-        <ArrowIcon />
+        {events.copy.groupAction[locale]} <ArrowIcon />
       </a>
       <a class="button secondary" href={href("/events/#collaborations")}>
-        {t("ร่วมงานกับแบรนด์", "Brand collaborations")} <ArrowIcon />
+        {events.copy.collaborationAction[locale]} <ArrowIcon />
       </a>
     </div>
   </section>
@@ -268,6 +270,7 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
         <OpeningHours
           exceptions={content.hoursExceptions}
           entries={content.regularHours}
+          outdoorReturnTime={activities.admissionRules.outdoorReturnTime}
           holidayNote={content.holidayNote}
           locale={locale}
           compact

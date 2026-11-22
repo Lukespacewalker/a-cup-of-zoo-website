@@ -1,4 +1,11 @@
 ---
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import {
+  clubSeed,
+  clubTiers,
+  clubYear,
+} from "../../lib/content/storefront-club";
+import { storefrontText } from "../../lib/content/storefront-copy";
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
@@ -11,13 +18,8 @@ import bestiesArtwork from "../../assets/club/besties.png";
 import soulmateArtwork from "../../assets/club/soulmate.png";
 import familyArtwork from "../../assets/club/family.png";
 import { loadPage } from "../../lib/content/load-page";
+import { ownerPhoto } from "../../lib/content/owner-brief";
 import {
-  memberRewards,
-  ownerPhoto,
-  partners,
-} from "../../lib/content/owner-brief";
-import {
-  memberTiers,
   presentMemberTier,
   type MemberTier,
 } from "../../lib/content/member-tiers";
@@ -27,7 +29,10 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = translator(locale);
-const page = await loadPage();
+const [page, club] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("club", clubSeed, Astro.locals),
+]);
 // Artwork follows tier identity even if the owner changes the display order.
 const tierArtwork: Record<MemberTier["id"], ImageMetadata> = {
   friend: friendArtwork,
@@ -36,6 +41,7 @@ const tierArtwork: Record<MemberTier["id"], ImageMetadata> = {
   soulmate: soulmateArtwork,
   family: familyArtwork,
 };
+const memberTiers = clubTiers(club, locale);
 const tiers = memberTiers.map((tier, index) => ({
   ...tier,
   ...presentMemberTier(tier, memberTiers[index - 1], locale),
@@ -46,19 +52,16 @@ const tiers = memberTiers.map((tier, index) => ({
 
 <SiteLayout
   locale={locale}
-  title={t("Zoo Clubs สมาชิกและสิทธิพิเศษ", "Zoo Clubs membership & benefits")}
-  description={t(
-    "สมัคร Zoo Clubs ฟรีผ่าน LINE @acupofzoo สะสม 25 บาทต่อ 1 แต้ม ดูสมาชิกทั้ง 5 ระดับ ของแลกแต้ม และพาร์ตเนอร์ของ A Cup of Zoo",
-    "Join Zoo Clubs free through LINE @acupofzoo. Earn 1 point per 25 THB and explore five membership tiers, rewards and A Cup of Zoo partners.",
-  )}
+  title={club.copy.title[locale]}
+  description={storefrontText(club.copy.seoDescription[locale], {
+    bahtPerPoint: club.points.bahtPerPoint,
+  })}
   page={page}
 >
   <header class="club-intro page-bleed" aria-labelledby="club-title">
     <div class="club-intro__inner shell">
       <div class="club-intro__copy">
-        <p class="chapter-label">
-          {t("มาเป็นเพื่อนกัน", "A little closer, every visit")}
-        </p>
+        <p class="chapter-label">{club.copy.heroEyebrow[locale]}</p>
         <h1 id="club-title">
           Zoo Clubs
           <Image
@@ -68,31 +71,16 @@ const tiers = memberTiers.map((tier, index) => ({
             format="webp"
           />
         </h1>
-        <p class="club-intro__tagline">
-          {t(
-            "ยิ่งมาบ่อย ยิ่งสนิทกับน้อง ๆ",
-            "More visits. More time with your favourites.",
-          )}
-        </p>
-        <p>
-          {t(
-            "สมัครฟรีผ่าน LINE สะสมแต้มทุกบิล แล้วขยับจาก Friend ไปเป็น Family ของน้อง ๆ",
-            "Join free on LINE, collect points with each bill and work your way from Friend to Family.",
-          )}
-        </p>
+        <p class="club-intro__tagline">{club.copy.heroTitle[locale]}</p>
+        <p>{club.copy.heroDescription[locale]}</p>
         <a class="button" href="https://line.me/R/ti/p/%40acupofzoo">
-          {t("สมัคร Zoo Clubs ฟรี", "Join Zoo Clubs free")} <ArrowIcon />
+          {club.copy.joinAction[locale]} <ArrowIcon />
         </a>
-        <p class="section-note">
-          {t(
-            "เพิ่มเพื่อน LINE @acupofzoo แล้วกด “สมัครสมาชิก” เพื่อสมัครและดูข้อมูลสมาชิก",
-            "Add LINE @acupofzoo, then select “สมัครสมาชิก” (Join membership) to sign up and view your membership.",
-          )}
-        </p>
+        <p class="section-note">{club.copy.joinInstructions[locale]}</p>
       </div>
       <div class="club-welcome">
         <div class="club-welcome__heading">
-          <p>{t("เริ่มต้นที่ Friend", "Start as a Friend")}</p>
+          <p>{club.copy.firstTier[locale]}</p>
           <Image
             src={crownedFox}
             class="club-welcome__mascot"
@@ -102,36 +90,39 @@ const tiers = memberTiers.map((tier, index) => ({
         </div>
         <div class="club-facts">
           <p>
-            <strong>{t("5 แต้ม", "5 points")}</strong>
-            {t("รับทันทีเมื่อสมัครสมาชิกฟรี", "Yours when you join for free")}
+            <strong>
+              {storefrontText(club.copy.welcome[locale], {
+                welcomePoints: club.points.welcomePoints,
+              })}
+            </strong>
+            {club.copy.welcomeDescription[locale]}
           </p>
           <p>
-            <strong>{t("25 บาท = 1 แต้ม", "25 THB = 1 point")}</strong>
-            {t(
-              "สะสมได้ทุกบิล รวมแพ็กเกจ",
-              "Earn on every bill, including passes",
-            )}
+            <strong>
+              {storefrontText(club.copy.pointRate[locale], {
+                bahtPerPoint: club.points.bahtPerPoint,
+              })}
+            </strong>
+            {club.copy.pointRateDescription[locale]}
           </p>
           <p>
-            <strong>{t("ยอดสะสม 1 ปี", "One year of spending")}</strong>
-            {t(
-              "ถึงเกณฑ์ ขยับระดับอัตโนมัติ",
-              "Reach the threshold to move up a tier",
-            )}
+            <strong>
+              {storefrontText(club.copy.accumulation[locale], {
+                yearTitle: clubYear(club, locale, true),
+              })}
+            </strong>
+            {club.copy.accumulationDescription[locale]}
           </p>
         </div>
       </div>
     </div>
   </header>
   <section class="owner-section" aria-labelledby="tiers-title">
-    <h2 id="tiers-title">
-      {t("5 ระดับความสนิท", "Five levels of friendship")}
-    </h2>
+    <h2 id="tiers-title">{club.copy.tiersTitle[locale]}</h2>
     <p class="tier-guide">
-      {t(
-        "ขยับระดับตามยอดใช้จ่ายสะสม 1 ปี แถบสีพร้อมป้าย “เพิ่มสิทธิ์” ช่วยให้เห็นสิทธิ์ที่เพิ่มจากระดับก่อน",
-        "Move up with one year of accumulated spending. Coloured rows marked “Added benefit” show what improves from the previous level.",
-      )}
+      {storefrontText(club.copy.tierGuide[locale], {
+        years: clubYear(club, locale),
+      })}
     </p>
     <ul class="tier-list">
       {tiers.map((tier) => (
@@ -171,7 +162,7 @@ const tiers = memberTiers.map((tier, index) => ({
               ]}
             >
               <dt>
-                {t("ส่วนลดอาหารและเครื่องดื่ม", "Food & drink discount")}
+                {club.copy.discountTitle[locale]}
                 {tier.newDiscount && (
                   <span class="tier-benefit__tag">
                     {t("เพิ่มสิทธิ์", "Added benefit")}
@@ -197,7 +188,7 @@ const tiers = memberTiers.map((tier, index) => ({
               ]}
             >
               <dt>
-                {t("พาเพื่อนมาฟรี*", "Bring a friend free*")}
+                {club.copy.guestTitle[locale]}
                 {tier.newGuest && (
                   <span class="tier-benefit__tag">
                     {t("เพิ่มสิทธิ์", "Added benefit")}
@@ -219,7 +210,7 @@ const tiers = memberTiers.map((tier, index) => ({
               ]}
             >
               <dt>
-                {t("คูปองรายปี", "Annual coupons")}
+                {club.copy.couponsTitle[locale]}
                 {tier.newCoupon && (
                   <span class="tier-benefit__tag">
                     {t("เพิ่มสิทธิ์", "Added benefit")}
@@ -251,7 +242,7 @@ const tiers = memberTiers.map((tier, index) => ({
               ]}
             >
               <dt>
-                {t("เดือนเกิด", "Birthday month")}
+                {club.copy.birthdayTitle[locale]}
                 {tier.newBirthdaySouvenir && (
                   <span class="tier-benefit__tag">
                     {t("เพิ่มสิทธิ์", "Added benefit")}
@@ -264,15 +255,15 @@ const tiers = memberTiers.map((tier, index) => ({
                 )}
               </dt>
               <dd>
-                {t("HBD Cake + แต้ม x2", "HBD cake + double points")}
+                {club.copy.birthdayBenefit[locale]}
                 {tier.birthdaySouvenir && (
                   <span class="tier-coupon">
                     {tier.newBirthdaySouvenir ? (
                       <strong class="tier-benefit__addition">
-                        {t("+ ของที่ระลึก", "+ souvenir")}
+                        {club.copy.souvenir[locale]}
                       </strong>
                     ) : (
-                      t("+ ของที่ระลึก", "+ souvenir")
+                      club.copy.souvenir[locale]
                     )}
                   </span>
                 )}
@@ -287,11 +278,9 @@ const tiers = memberTiers.map((tier, index) => ({
     </a>
   </section>
   <section class="owner-section" aria-labelledby="rewards-title">
-    <h2 id="rewards-title">
-      {t("แต้มแลกอะไรได้บ้าง", "What can your points get you?")}
-    </h2>
+    <h2 id="rewards-title">{club.copy.rewardsTitle[locale]}</h2>
     <ul class="club-rewards">
-      {memberRewards.map((reward) => (
+      {club.rewards.map((reward) => (
         <li>
           <strong>
             {reward.points} {t("แต้ม", "points")}
@@ -306,41 +295,27 @@ const tiers = memberTiers.map((tier, index) => ({
     id="membership-terms"
     aria-labelledby="terms-title"
   >
-    <h2 id="terms-title">{t("ก่อนใช้สิทธิ", "Before using your benefits")}</h2>
+    <h2 id="terms-title">{club.copy.termsTitle[locale]}</h2>
     <ul>
       <li>
-        {t(
-          "ระดับคิดจากยอดใช้จ่ายสะสม 1 ปี ส่วนลดใช้กับอาหารและเครื่องดื่มเท่านั้น",
-          "Tiers are based on one year of accumulated spending. Discounts apply to food and drinks only.",
-        )}
+        {storefrontText(club.copy.tierTerms[locale], {
+          years: clubYear(club, locale),
+        })}
       </li>
+      <li>{club.copy.guestTerms[locale]}</li>
       <li>
-        {t(
-          "พาเพื่อนฟรีเฉพาะวันธรรมดา รายชื่อเพื่อนต้องไม่ซ้ำกัน เพื่อนต้องสมัครสมาชิกใหม่ และใช้สิทธิ์เข้าโซนเดียวกับสมาชิก",
-          "Free friend visits are on weekdays only. Each friend must be different, join as a new member and enter the same zone as the member.",
-        )}
+        {storefrontText(club.copy.birthdayTerms[locale], {
+          spend: club.points.birthdayMinimumSpend,
+        })}
       </li>
-      <li>
-        {t(
-          "HBD Cake เมื่อใช้จ่ายครบ 500 บาทในเดือนเกิด จำกัด 1 สิทธิ์",
-          "The HBD cake requires spending of 500 THB during your birthday month, limited to one redemption.",
-        )}
-      </li>
-      <li>
-        {t(
-          "คูปองรายปีให้ทุกปีที่ยังอยู่ในระดับนั้น เงื่อนไขเป็นไปตามที่ร้านกำหนดและอาจเปลี่ยนแปลงได้ สอบถามทีมร้านก่อนใช้สิทธิ",
-          "Annual coupons are provided for each year you remain in that tier. Café terms apply and may change; check with the team before redeeming.",
-        )}
-      </li>
+      <li>{club.copy.couponTerms[locale]}</li>
     </ul>
   </section>
   <section class="owner-section" id="partners" aria-labelledby="partners-title">
     <p class="chapter-label">Our partners</p>
-    <h2 id="partners-title">
-      {t("เพื่อนของ A Cup of Zoo", "Friends of A Cup of Zoo")}
-    </h2>
+    <h2 id="partners-title">{club.copy.partnersTitle[locale]}</h2>
     <ul class="partner-list">
-      {partners.map((partner) => (
+      {club.partners.map((partner) => (
         <li>
           <Image
             src={ownerPhoto(partner.image)}

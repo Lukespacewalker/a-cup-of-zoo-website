@@ -79,6 +79,14 @@ const previewFont =
     <Header />
     <main id="content">
       <div class="shell">
+        {Astro.locals.storefrontContentFallback && (
+          <p class="storefront-fallback" role="status">
+            {t(
+              "กำลังแสดงข้อมูลอ้างอิง โปรดสอบถามร้านเพื่อยืนยันราคาและเงื่อนไขล่าสุด",
+              "Showing reference information. Please contact the café to confirm current prices and terms.",
+            )}
+          </p>
+        )}
         <slot />
       </div>
     </main>
@@ -101,3 +109,12 @@ const previewFont =
     </script>}
   </body>
 </html>
+
+<style>
+  .storefront-fallback {
+    margin-block: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+</style>

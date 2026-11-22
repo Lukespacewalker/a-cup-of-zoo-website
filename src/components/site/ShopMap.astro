@@ -1,4 +1,5 @@
 ---
+import type { StorefrontActivities } from "../../lib/content/storefront-activities";
 import { Image } from "astro:assets";
 import illustration from "../../assets/owner-brief/shop-map.webp";
 import { shopMapCrop, shopMapStops } from "../../lib/content/shop-map";
@@ -9,10 +10,15 @@ import "../../styles/shop-map.css";
 interface Props {
   locale: Locale;
   home?: boolean;
+  activities: StorefrontActivities;
 }
-const { locale, home = false } = Astro.props;
+const { locale, activities, home = false } = Astro.props;
 const t = translator(locale);
-const stops = shopMapStops(locale);
+const stops = shopMapStops(
+  locale,
+  activities.mapStops,
+  activities.admissionRules.outdoorReturnTime,
+);
 const href = (path: string) => localePath(path, locale);
 const alt = t(
   "แผนผังร้าน: คาเฟ่ สวนทะเลทราย และบ้านพี่เต่าอยู่ใกล้ทางเข้า สวนญี่ปุ่นและบ่อปลาอยู่กลางร้าน บ้านจิ้งจอก กระต่าย และแพะอยู่ด้านใน",

@@ -8,6 +8,7 @@ interface Props {
   holidayNote?: string | null;
   locale: Locale;
   compact?: boolean;
+  outdoorReturnTime: string;
 }
 const {
   entries,
@@ -15,6 +16,7 @@ const {
   holidayNote,
   locale,
   compact = false,
+  outdoorReturnTime,
 } = Astro.props;
 const t = translator(locale);
 ---
@@ -48,8 +50,8 @@ const t = translator(locale);
   )}
   <p class="outdoor-hours">
     {t(
-      "โซนสัตว์ Outdoor เข้าบ้าน 18:00 น.",
-      "Outdoor animals return to their houses at 18:00.",
+      `โซนสัตว์ Outdoor เข้าบ้าน ${outdoorReturnTime} น.`,
+      `Outdoor animals return to their houses at ${outdoorReturnTime}.`,
     )}
   </p>
 </div>

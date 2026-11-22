@@ -4,53 +4,52 @@ import {
   animalZonePhotos,
   freeActivityPhotos,
 } from "../../lib/content/activity-photos";
-import { localizedActivities } from "../../lib/i18n/activities";
+import {
+  activityView,
+  type StorefrontActivities,
+} from "../../lib/content/storefront-activities";
+import { storefrontText } from "../../lib/content/storefront-copy";
 import { localePath, translator, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
   locale: Locale;
   home?: boolean;
+  activities: StorefrontActivities;
 }
 
-const { locale, home = false } = Astro.props;
+const { locale, activities, home = false } = Astro.props;
 const t = translator(locale);
 const CardTitle = home ? "h3" : "h2";
-const { passes, animalZones } = localizedActivities(locale);
+const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
-const cafeOrder = t(
-  "สั่งอาหารหรือเครื่องดื่มขั้นต่ำ 1 ออร์เดอร์ต่อท่าน",
-  "At least 1 food or drink order per person",
-);
+const cafeOrder = activities.copy.cafeOrder[locale];
 const free = [
   {
-    title: t("อาหารและเครื่องดื่ม", "Food and drinks"),
+    title: activities.copy.freeFood[locale],
     image: freeActivityPhotos.food,
   },
   {
-    title: t("สวนญี่ปุ่น", "Japanese garden"),
+    title: activities.copy.freeGarden[locale],
     image: freeActivityPhotos.garden,
   },
   {
-    title: t("ชมบ่อปลาคาร์ฟ", "Visit the koi pond"),
+    title: activities.copy.freePond[locale],
     image: freeActivityPhotos.pond,
-    note: t("มีอาหารปลาคาร์ฟให้ซื้อเพิ่ม", "Koi food is available to buy."),
+    note: activities.copy.freePondNote[locale],
   },
   {
-    title: t("พายเรือฟรี", "Free rowing"),
+    title: activities.copy.freeBoat[locale],
     image: freeActivityPhotos.boat,
   },
   {
-    title: t("ชมสัตว์ในคาเฟ่", "Meet the café animals"),
+    title: activities.copy.freePets[locale],
     image: freeActivityPhotos.cafePets,
   },
   {
-    title: t("จุดชมแพะและกระต่าย", "Goat and rabbit viewing area"),
+    title: activities.copy.freeViewing[locale],
     image: freeActivityPhotos.viewing,
-    note: t(
-      "เลือก Outdoor หรือ All Zone Pass เพื่อเข้าบ้านแพะและบ้านกระต่าย",
-      "Choose Outdoor or All Zone Pass to enter the goat and rabbit houses.",
-    ),
+    note: activities.copy.freeViewingNote[locale],
   },
 ];
 const indoor = animalZones.indoor.map((title, i) => ({
@@ -81,23 +80,20 @@ const choices = [
     name: "Indoor",
     headingId: "animal-zones",
     price: oneZone.price,
-    includes: t("โซนสัตว์ในร่ม", "Indoor animal zones"),
+    includes: activities.copy.indoorIncludes[locale],
     withFreeZone: true,
     photos: indoor,
-    benefits: [oneZone.benefits[1], t("ถุงเท้า", "Socks")],
+    benefits: [oneZone.benefits[1], activities.copy.indoorSocks[locale]],
   },
   {
     id: "outdoor-pass",
     tone: "outdoor",
     name: "Outdoor",
     price: oneZone.price,
-    includes: t("โซนสัตว์กลางแจ้ง", "Outdoor animal zones"),
+    includes: activities.copy.outdoorIncludes[locale],
     withFreeZone: true,
     photos: outdoor,
-    benefits: [
-      oneZone.benefits[1],
-      t("ป้ายไม้อธิษฐานเอมะ 1 แผ่น", "1 ema wooden wish plaque"),
-    ],
+    benefits: [oneZone.benefits[1], activities.copy.outdoorEma[locale]],
   },
   {
     id: "all-zone",
@@ -106,7 +102,14 @@ const choices = [
     price: allZone.price,
     includes: "Free Zone + Indoor + Outdoor",
     photos: [...indoor, ...outdoor],
-    benefits: allZone.benefits.slice(1),
+    benefits: allZone.benefits.slice(1).map((benefit) =>
+      storefrontText(benefit, {
+        basketValue:
+          experiences.find(({ id }) => id === "basket")?.originalPrice ??
+          experiences.find(({ id }) => id === "basket")?.price ??
+          "",
+      }),
+    ),
   },
 ];
 ---
@@ -169,10 +172,7 @@ const choices = [
   ))}
 </div>
 <p class="activity-passes-note">
-  {t(
-    "One Zone Pass เลือก Indoor หรือ Outdoor อย่างใดอย่างหนึ่ง แพ็กเกจเข้าโซนที่เลือกได้ตลอดช่วงเปิดบริการ",
-    "With a One Zone Pass, choose either Indoor or Outdoor. Animal-zone passes allow unlimited time in the included zones during opening hours.",
-  )}
+  {activities.copy.passSummary[locale]}
   <a
     href={
       home ? localePath("/activities/#experiences", locale) : "#experiences"

@@ -1,11 +1,16 @@
 ---
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import {
+  activitiesSeed,
+  activityView,
+} from "../../lib/content/storefront-activities";
+import { storefrontText } from "../../lib/content/storefront-copy";
 import AnimalPartyMap from "../site/AnimalPartyMap.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { Image } from "astro:assets";
 import WatercolorAnimal from "../site/WatercolorAnimal.astro";
 import { experienceImages as photos } from "../../lib/content/experience-images";
-import { localizedActivities } from "../../lib/i18n/activities";
 import { loadPage } from "../../lib/content/load-page";
 import { animalGroups } from "../../lib/content/decor";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
@@ -23,8 +28,11 @@ const catBreeds = t(
   animalGroups[1].names,
   "Maine Coon, Ragdoll, Persian, Sphynx, Scottish Fold",
 );
-const { animalZones } = localizedActivities(locale);
-const page = await loadPage();
+const [page, activities] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("activities", activitiesSeed, Astro.locals),
+]);
+const { animalZones } = activityView(activities, locale);
 ---
 
 <SiteLayout
@@ -102,10 +110,9 @@ const page = await loadPage();
         ))}
       </ul>
       <p class="section-note">
-        {t(
-          "น้องสัตว์ Outdoor เข้าบ้านเวลา 18:00 น.",
-          "Outdoor animals return to their houses at 18:00.",
-        )}
+        {storefrontText(activities.copy.outdoorTime[locale], {
+          time: activities.admissionRules.outdoorReturnTime,
+        })}
       </p>
     </div>
     <div class="animal-more">
