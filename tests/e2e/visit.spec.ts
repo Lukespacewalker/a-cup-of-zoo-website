@@ -9,15 +9,15 @@ test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   await expect(page.locator('footer a[href="tel:+66922791890"]')).toBeVisible();
 });
 
-test("mobile Visit shows hours, two visit options, and the map in order", async ({ page }) => {
+test("mobile Visit shows two visit options, hours, and the map in order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/visit/");
 
   const main = page.locator("main");
   const sections = main.locator("section[id^='visit-']");
   expect(await sections.evaluateAll(elements => elements.map(element => element.id))).toEqual([
-    "visit-hours",
     "visit-options",
+    "visit-hours",
     "visit-location",
   ]);
   await expect(main.locator("#visit-hours .hours")).toBeVisible();

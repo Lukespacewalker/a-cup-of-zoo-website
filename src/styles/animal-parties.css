@@ -618,10 +618,19 @@ img.party-member-portrait {
   }
 }
 
-@media (min-width: 2400px) {
+@media (width >= 2400px) {
+  .party-intro,
+  .party-leaderboard,
+  .animal-parties > noscript > p {
+    max-inline-size: var(--page-standard-max);
+    margin-inline: auto;
+  }
+
+  .party-more {
+    margin-inline-start: calc((100% - var(--page-standard-max)) / 2);
+  }
+
   .party-map-layout {
-    inline-size: 1600px;
-    margin-inline: calc((100% - 1600px) / 2);
     grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
   }
 }

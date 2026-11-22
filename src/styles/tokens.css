@@ -1,5 +1,6 @@
 :root {
-  --page-max: 1200px;
+  --page-standard-max: 1200px;
+  --page-max: var(--page-standard-max);
   --page-gutter: clamp(1.25rem, 3.75vw, 2rem);
   --page: min(var(--page-max), calc(100% - 2 * var(--page-gutter)));
   --milk: #f5f1e8;
@@ -34,6 +35,12 @@
   --muted-text: #6d624f;
   --button-hover: #414b34;
   --on-button-hover: #fffaf0;
+}
+
+@media (width >= 2400px) {
+  :root {
+    --page-max: 1600px;
+  }
 }
 
 html[data-theme="light"] {

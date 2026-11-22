@@ -31,7 +31,7 @@ const options = [
   {
     id: "family",
     title: t(
-      "มาเที่ยวส่วนตัวหรือกับครอบครัว",
+      "มาคนเดียวหรือมากับครอบครัว",
       "Visiting on your own or with family",
     ),
     description: t(
@@ -44,7 +44,7 @@ const options = [
   },
   {
     id: "group",
-    title: t("มาเที่ยวเป็นกลุ่ม", "Visiting as a group"),
+    title: t("มาเป็นหมู่คณะ", "Visiting as a group"),
     description: t(
       "สำหรับทัศนศึกษาและการเยี่ยมชมเป็นหมู่คณะ ติดต่อร้านล่วงหน้าเพื่อคุยเรื่องวัน จำนวนคน และกิจกรรม",
       "For school trips and group visits, get in touch ahead of time to discuss dates, group size and activities.",
@@ -70,42 +70,19 @@ const options = [
   includeJsonLd
 >
   <div class="visit">
-    <section id="visit-hours" aria-labelledby="visit-title">
+    <header class="visit-heading">
       <h1 id="visit-title">{t("แวะมาหาเราที่ร้าน", "Plan your visit")}</h1>
-      {content ? (
-        <div class="visit-hours-panel">
-          <div class="visit-schedule">
-            <h2>{t("เวลาเปิดร้าน", "Opening hours")}</h2>
-            <OpeningHours
-              exceptions={content.hoursExceptions}
-              entries={content.regularHours}
-              holidayNote={content.holidayNote}
-              locale={locale}
-            />
-          </div>
-          <div class="visit-hours-photo">
-            <Image
-              src={cafePhoto}
-              alt=""
-              widths={[480, 640, 768]}
-              sizes="(max-width: 1200px) 44vw, 520px"
-              loading="lazy"
-            />
-          </div>
-        </div>
-      ) : (
-        <ContentUnavailable
-          detail={
-            page.venueProblem === "missing"
-              ? t(
-                  "ยังไม่ได้เผยแพร่ข้อมูลร้าน",
-                  "Café information has not been published yet.",
-                )
-              : undefined
-          }
-        />
+      {content && (
+        <nav class="visit-jump" aria-label={t("ในหน้านี้", "On this page")}>
+          <a href="#visit-hours">
+            {t("เวลาเปิดร้าน", "Opening hours")} <ArrowIcon direction="down" />
+          </a>
+          <a href="#visit-location">
+            {t("แผนที่ร้าน", "Map")} <ArrowIcon direction="down" />
+          </a>
+        </nav>
       )}
-    </section>
+    </header>
 
     <section
       id="visit-options"
@@ -119,15 +96,15 @@ const options = [
             alt=""
             width={768}
             widths={[360, 540, 768]}
-            sizes="(max-width: 46rem) calc(100vw - 2.5rem), (max-width: 72rem) 45vw, 540px"
-            loading="lazy"
+            sizes="(min-width: 2400px) 780px, (max-width: 43.75rem) calc(100vw - 2.5rem), (max-width: 80rem) 45vw, 568px"
+            loading={option.id === "family" ? "eager" : "lazy"}
             class:list={["visit-card-photo", `visit-photo-${option.id}`]}
           />
           <h2>{option.title}</h2>
           <p>{option.description}</p>
-          <a class="visit-card-action" href={option.href}>
+          <a class="cafe-link visit-card-action" href={option.href}>
             {option.label}{" "}
-            <span class="visit-card-arrow">
+            <span>
               <ArrowIcon />
             </span>
           </a>
@@ -135,10 +112,49 @@ const options = [
       ))}
     </section>
 
+    <section
+      id="visit-hours"
+      class="page-bleed visit-editorial visit-hours"
+      aria-labelledby="visit-hours-title"
+    >
+      <div class="visit-schedule">
+        <h2 id="visit-hours-title">{t("เวลาเปิดร้าน", "Opening hours")}</h2>
+        {content ? (
+          <OpeningHours
+            exceptions={content.hoursExceptions}
+            entries={content.regularHours}
+            holidayNote={content.holidayNote}
+            locale={locale}
+          />
+        ) : (
+          <ContentUnavailable
+            detail={
+              page.venueProblem === "missing"
+                ? t(
+                    "ยังไม่ได้เผยแพร่ข้อมูลร้าน",
+                    "Café information has not been published yet.",
+                  )
+                : undefined
+            }
+          />
+        )}
+      </div>
+      {content && (
+        <Image
+          src={cafePhoto}
+          alt=""
+          widths={[480, 640, 768]}
+          sizes="(min-width: 2400px) 814px, (max-width: 43.75rem) calc(100vw - 2.5rem), (max-width: 80rem) 49vw, 605px"
+          loading="lazy"
+          class="visit-hours-photo"
+        />
+      )}
+    </section>
+
     {content && (
       <section
         id="visit-location"
-        class="visit-location"
+        class="visit-editorial visit-location"
         aria-labelledby="visit-location-title"
       >
         <div class="visit-address">
@@ -175,7 +191,7 @@ const options = [
             "A Cup of Zoo location on Google Maps",
           )}
           width="960"
-          height="420"
+          height="576"
           loading="lazy"
           allowfullscreen
           referrerpolicy="no-referrer-when-downgrade"
@@ -187,56 +203,158 @@ const options = [
 
 <style>
   .visit {
-    --visit-radius: 1.1rem;
-    max-inline-size: 70rem;
-    margin-inline: auto;
-    padding-block: clamp(1.4rem, 3.5vw, 2.8rem) clamp(2.5rem, 6vw, 4.5rem);
+    --visit-gap: clamp(1.5rem, 4vw, 3rem);
     display: grid;
-    gap: clamp(1.2rem, 3vw, 2.2rem);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: clamp(1.4rem, 3.5vw, 3rem) clamp(2.5rem, 7vw, 5.5rem);
   }
 
-  .visit h1 {
-    font-size: clamp(1.9rem, 1rem + 2.6vw, 3.3rem);
-    margin: 0 0 clamp(0.8rem, 2vw, 1.4rem);
+  .visit-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin-block-end: clamp(0.9rem, 2.6vw, 1.75rem);
   }
 
-  .visit h2 {
+  .visit-heading h1 {
     margin: 0;
-    font-size: clamp(1.28rem, 0.8rem + 1.2vw, 1.82rem);
-    font-weight: 600;
+    font-size: clamp(2rem, 1.25rem + 3vw, 3.9rem);
+    line-height: 1.25;
+  }
+
+  .visit-jump {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+  }
+
+  .visit-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 44px;
+    color: var(--leaf);
+    font-size: 0.95rem;
+    text-underline-offset: 0.3em;
+  }
+
+  .visit-jump a:hover,
+  .visit-contacts a:hover {
+    color: var(--fox-ink);
+  }
+
+  .visit-options {
+    display: grid;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .visit-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  .visit-card-photo,
+  .visit-hours-photo {
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: cover;
+    background: var(--blush);
+  }
+
+  .visit-card-photo {
+    aspect-ratio: 2.2;
+  }
+
+  .visit-photo-family {
+    object-position: center 36%;
+  }
+
+  .visit-photo-group {
+    object-position: center 63%;
+  }
+
+  .visit-card h2 {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.85rem);
+    text-align: start;
     text-wrap: pretty;
   }
 
-  .visit-hours-panel,
-  .visit-location {
-    display: grid;
-    border: 1px solid var(--line);
-    border-radius: var(--visit-radius);
-    background: var(--paper);
+  .visit-card p {
+    max-inline-size: 40ch;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--muted-text);
   }
 
-  .visit-hours-panel {
-    background: var(--garden-field);
+  .visit-card-action {
+    margin-block-start: auto;
+  }
+
+  .visit-card-action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .visit-card-action:focus-visible {
+    outline: none;
+  }
+
+  .visit-card-action:focus-visible::after {
+    outline: 2px solid var(--fox-ink);
+    outline-offset: 6px;
+  }
+
+  .visit-editorial {
+    display: grid;
+    gap: var(--visit-gap);
+    align-items: start;
+    margin-block-start: clamp(2.25rem, 6vw, 5rem);
+    scroll-margin-block-start: 1rem;
+  }
+
+  .visit-editorial h2 {
+    margin: 0 0 clamp(0.65rem, 1.5vw, 1.2rem);
+    font-size: clamp(1.75rem, 1.15rem + 2vw, 3rem);
+    line-height: 1.3;
+    text-wrap: pretty;
   }
 
   .visit-schedule,
   .visit-address {
     min-inline-size: 0;
-    padding: clamp(1rem, 3vw, 2.2rem);
   }
 
-  .visit-schedule h2 {
-    margin-block-end: 0.55rem;
-    color: var(--leaf);
+  .visit-hours {
+    --ink: #f5efdf;
+    --cocoa-deep: #fff8e8;
+    --muted-text: #d5d8c9;
+    --leaf: #d5d8b9;
+    --line: #89917d;
+    --fox-ink: #f3d7a8;
+    padding-block: clamp(2.25rem, 5vw, 4rem);
+    padding-inline: var(--page-inset);
+    background: #343c31;
+    color: var(--ink);
+  }
+
+  .visit-hours-photo {
+    aspect-ratio: 7 / 5;
+    object-position: center 55%;
   }
 
   .visit-schedule :global(.opening-hours .hours li) {
     column-gap: 0.6rem;
-    padding-block: 0.38rem;
+    padding-block: 0.4rem;
     font-size: 1rem;
   }
 
-  .visit-schedule :global(.hours li span:last-child) {
+  .visit-schedule :global(.hours li span + span) {
     text-align: end;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -256,107 +374,8 @@ const options = [
     color: var(--ink);
   }
 
-  .visit-hours-photo {
-    display: none;
-  }
-
-  .visit-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: clamp(1rem, 2.4vw, 1.6rem);
-  }
-
-  .visit-card {
-    --card-inset: clamp(1rem, 2.8vw, 1.5rem);
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    min-inline-size: 0;
-    padding-block-end: var(--card-inset);
-    border: 1px solid var(--line);
-    border-radius: var(--visit-radius);
-    background: var(--paper);
-    box-shadow: var(--shadow);
-  }
-
-  .visit-card-photo {
-    inline-size: 100%;
-    block-size: auto;
-    aspect-ratio: 2.35;
-    object-fit: cover;
-    border-radius: calc(var(--visit-radius) - 1px)
-      calc(var(--visit-radius) - 1px) 0 0;
-    background: var(--blush);
-  }
-
-  .visit-photo-family {
-    object-position: center 36%;
-  }
-
-  .visit-photo-group {
-    object-position: center 63%;
-  }
-
-  .visit-card h2,
-  .visit-card p,
-  .visit-card-action {
-    margin-inline: var(--card-inset);
-  }
-
-  .visit-card h2 {
-    margin-block-start: var(--card-inset);
-  }
-
-  .visit-card p {
-    margin-block: 0.35rem 1rem;
-    color: var(--muted-text);
-    line-height: 1.75;
-  }
-
-  .visit-card-action {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem;
-    min-block-size: 44px;
-    padding-block-start: 0.65rem;
-    border-block-start: 1px solid var(--line);
-    color: var(--leaf);
-    font-weight: 700;
-    overflow-wrap: anywhere;
-    text-decoration: none;
-  }
-
-  .visit-card-action::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--visit-radius);
-  }
-
-  .visit-card-action:focus-visible {
-    outline: none;
-  }
-
-  .visit-card-action:focus-visible::after {
-    outline: 2px solid var(--fox-ink);
-    outline-offset: 6px;
-  }
-
-  .visit-card-arrow {
-    display: grid;
-    place-items: center;
-    flex: none;
-    inline-size: 2.1rem;
-    block-size: 2.1rem;
-    border-radius: 50%;
-    background: var(--garden-field);
-  }
-
-  .visit-card:is(:hover, :focus-within) .visit-card-arrow {
-    background: var(--button);
-    color: var(--on-button);
+  .visit-address h2 {
+    font-size: clamp(1.75rem, 1.15rem + 2vw, 2.75rem);
   }
 
   .visit-address p {
@@ -370,11 +389,10 @@ const options = [
   }
 
   .visit-directions {
-    margin-block: 0.8rem 0.5rem;
-    border-radius: 0.4rem;
+    margin-block: 0.85rem 0.5rem;
+    border-radius: 0;
     max-inline-size: 100%;
     padding-inline: min(1.6rem, 5vw);
-    gap: min(0.8rem, 2.5vw);
     overflow-wrap: anywhere;
   }
 
@@ -389,49 +407,35 @@ const options = [
     align-items: center;
     min-block-size: 44px;
     overflow-wrap: anywhere;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.25em;
   }
 
   .visit-map {
     display: block;
     inline-size: 100%;
-    block-size: clamp(17rem, 32vw, 24rem);
-    border: 0;
-    border-radius: 0 0 calc(var(--visit-radius) - 1px)
-      calc(var(--visit-radius) - 1px);
+    block-size: auto;
+    min-block-size: 20rem;
+    aspect-ratio: 5 / 3;
+    border: 1px solid var(--line);
     background: var(--blush);
   }
 
-  @media (min-width: 48rem) {
-    .visit-hours-panel {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  @container (width > 43.75rem) {
+    .visit-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .visit-hours:has(.visit-hours-photo) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: center;
     }
 
     .visit-hours-photo {
-      display: block;
-      position: relative;
-    }
-
-    .visit-hours-photo img {
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-      object-position: center 55%;
-      border-radius: 0 calc(var(--visit-radius) - 1px)
-        calc(var(--visit-radius) - 1px) 0;
+      grid-area: 1 / 1;
     }
 
     .visit-location:has(.visit-map) {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    }
-
-    .visit-map {
-      block-size: 100%;
-      min-block-size: 22rem;
-      border-radius: 0 calc(var(--visit-radius) - 1px)
-        calc(var(--visit-radius) - 1px) 0;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     }
   }
 </style>

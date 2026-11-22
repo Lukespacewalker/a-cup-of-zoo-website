@@ -1,5 +1,56 @@
 import { expect, test, type Locator } from "@playwright/test";
 
+for (const path of ["/", "/en/activities/", "/en/farm/", "/news/"]) {
+  test(`site margins match the members map on wide screens (${path})`, async ({
+    page,
+  }) => {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+
+    for (const width of [2399, 2400, 3840]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const contentWidth = width < 2400 ? 1200 : 1600;
+      const viewportWidth = await page.evaluate(
+        () => document.documentElement.clientWidth,
+      );
+      const inset = (viewportWidth - contentWidth) / 2;
+
+      const content = await page
+        .locator(".site-header, #content > .shell, .footer-grid")
+        .evaluateAll((elements) =>
+          elements.map((element) => element.getBoundingClientRect().toJSON()),
+        );
+      expect(content).toHaveLength(3);
+      for (const box of content) {
+        expect(box.width).toBeCloseTo(contentWidth);
+        expect(box.left).toBeCloseTo(inset);
+      }
+
+      for (const section of await page.locator(".page-bleed .shell").all()) {
+        const box = (await section.boundingBox())!;
+        expect(box.x).toBeCloseTo(inset);
+        expect(box.width).toBeCloseTo(contentWidth);
+      }
+
+      for (const section of await page.locator(".page-bleed").all()) {
+        const box = (await section.boundingBox())!;
+        expect(box.x).toBeCloseTo(0);
+        expect(box.width).toBeCloseTo(viewportWidth);
+      }
+
+      if (path === "/") {
+        const map = (await page.locator(".party-map-layout").boundingBox())!;
+        const leaderboard = (await page
+          .locator(".party-leaderboard")
+          .boundingBox())!;
+        expect(map.x).toBeCloseTo(inset);
+        expect(map.width).toBeCloseTo(contentWidth);
+        expect(leaderboard.x).toBeCloseTo((viewportWidth - 1200) / 2);
+        expect(leaderboard.width).toBeCloseTo(1200);
+      }
+    }
+  });
+}
+
 async function expectTextToFit(regions: Locator) {
   expect(await regions.count()).toBeGreaterThan(0);
   const overflowing = await regions.evaluateAll((elements) => {
