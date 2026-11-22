@@ -5,15 +5,17 @@ import catRice from "../../assets/food-menu/signature-cat-rice.webp";
 import dogRice from "../../assets/food-menu/signature-dog-rice.webp";
 import parrotSalad from "../../assets/food-menu/signature-parrot-salad.webp";
 import { localizedMenu } from "../../lib/i18n/menu";
+import type { StorefrontFood } from "../../lib/content/storefront-food";
 import { translator, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
   locale: Locale;
+  food: StorefrontFood;
 }
 
-const { locale } = Astro.props;
+const { locale, food } = Astro.props;
 const t = translator(locale);
-const signature = localizedMenu(locale).find(
+const signature = localizedMenu(locale, food).find(
   (section) => section.id === "signature",
 );
 const signaturePhotos: Record<string, { src: ImageMetadata; alt: string }> = {

@@ -8,6 +8,8 @@ import MenuHeading from "../content/MenuHeading.astro";
 import SignatureDishes from "../content/SignatureDishes.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
 import { loadPage } from "../../lib/content/load-page";
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import { foodSeed } from "../../lib/content/storefront-food";
 import { localizedMenu, localizedExtras } from "../../lib/i18n/menu";
 import { translator, type Locale } from "../../lib/i18n/locale";
 interface Props {
@@ -15,12 +17,19 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = translator(locale);
-const menuCatalog = localizedMenu(locale);
+const [page, food] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("food", foodSeed, Astro.locals),
+]);
+const menuCatalog = localizedMenu(locale, food);
+const dishCount = menuCatalog.reduce(
+  (count, section) => count + section.items.length,
+  0,
+);
 const otherSections = menuCatalog.filter(
   (section) => section.id !== "signature",
 );
-const sandwichExtras = localizedExtras(locale);
-const page = await loadPage();
+const sandwichExtras = localizedExtras(locale, food);
 const photos = import.meta.glob<{ default: ImageMetadata }>(
   "../../assets/food-menu/*.jpg",
   { eager: true },
@@ -60,14 +69,20 @@ const menuSchema = {
     "Food menu & prices · Khlong 6 café",
   )}
   description={t(
-    "เลือกอาหาร 47 รายการที่ A Cup of Zoo คลอง 6 ปทุมธานี ทั้งจานซิกเนเจอร์ แซนวิช สเต็ก สปาเก็ตตี้ ข้าว และเมนูจากพืช พร้อมราคาและตัวเลือกเพิ่มไส้",
-    "Browse 47 food dishes at A Cup of Zoo in Khlong 6, Pathum Thani: signature dishes, sandwiches, steaks, spaghetti, rice and plant-based options, with prices and add-ons.",
+    `เลือกอาหาร ${dishCount} รายการที่ A Cup of Zoo คลอง 6 ปทุมธานี ทั้งจานซิกเนเจอร์ แซนวิช สเต็ก สปาเก็ตตี้ ข้าว และเมนูจากพืช พร้อมราคาและตัวเลือกเพิ่มไส้`,
+    `Browse ${dishCount} food dishes at A Cup of Zoo in Khlong 6, Pathum Thani: signature dishes, sandwiches, steaks, spaghetti, rice and plant-based options, with prices and add-ons.`,
   )}
   page={page}
 >
   <CafeNav locale={locale} />
   <MenuHeading locale={locale} book="food" />
-  <SignatureDishes locale={locale} />
+  <p>
+    {t(
+      "ดูราคาปัจจุบันในรายการด้านล่าง เล่มเมนูและภาพประกอบอ้างอิงจากเมนูฉบับพิมพ์",
+      "See current prices below. The menu book and photos show the printed menu.",
+    )}
+  </p>
+  <SignatureDishes locale={locale} food={food} />
   <nav
     class="menu-jump"
     id="menu-categories"

@@ -1,8 +1,9 @@
 ---
 import "../../styles/menu-catalog.css";
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { coffeeExtras, drinkSections } from "../../lib/content/drinks-menu";
 import { loadPage } from "../../lib/content/load-page";
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import { drinksSeed } from "../../lib/content/storefront-drinks";
 import { translator, type Locale } from "../../lib/i18n/locale";
 import CafeNav from "../content/CafeNav.astro";
 import MenuHeading from "../content/MenuHeading.astro";
@@ -14,13 +15,16 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const page = await loadPage();
-const nameIndex = locale === "th" ? 0 : 1;
+const [page, drinks] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("drinks", drinksSeed, Astro.locals),
+]);
+const { sections: drinkSections, extras: coffeeExtras } = drinks;
 const preparations = [
-  t("ร้อน", "Hot"),
-  t("เย็น", "Iced"),
-  t("ปั่น", "Blended"),
-];
+  { key: "hot", label: t("ร้อน", "Hot") },
+  { key: "iced", label: t("เย็น", "Iced") },
+  { key: "blended", label: t("ปั่น", "Blended") },
+] as const;
 const unit = t("บาท", "THB");
 ---
 
@@ -35,6 +39,12 @@ const unit = t("บาท", "THB");
 >
   <CafeNav locale={locale} />
   <MenuHeading locale={locale} book="drinks" />
+  <p>
+    {t(
+      "ดูราคาปัจจุบันในรายการด้านล่าง เล่มเมนูอ้างอิงจากเมนูฉบับพิมพ์",
+      "See current prices below. The menu book shows the printed menu.",
+    )}
+  </p>
   <nav
     class="menu-jump"
     id="menu-categories"
@@ -56,27 +66,29 @@ const unit = t("บาท", "THB");
         </header>
         <ul class="drink-list" role="list">
           {section.items.map((item) => {
-            const pricing = item[2];
+            const { pricing } = item;
             return (
-              <li data-drink-item>
-                <h3>{item[nameIndex]}</h3>
+              <li data-drink-item={item.id}>
+                <h3>{item.title[locale]}</h3>
                 {typeof pricing === "number" ? (
                   <p class="dish-price">
                     {pricing} {unit}
                   </p>
                 ) : (
                   <dl class="drink-options">
-                    {pricing.map(
-                      (price, index) =>
-                        price != null && (
+                    {preparations.map(({ key, label }) => {
+                      const price = pricing[key];
+                      return (
+                        price !== null && (
                           <div>
-                            <dt>{preparations[index]}</dt>
+                            <dt>{label}</dt>
                             <dd class="dish-price">
                               {price} {unit}
                             </dd>
                           </div>
-                        ),
-                    )}
+                        )
+                      );
+                    })}
                   </dl>
                 )}
               </li>
@@ -89,9 +101,9 @@ const unit = t("บาท", "THB");
             <dl class="drink-options">
               {coffeeExtras.map((item) => (
                 <div>
-                  <dt>{item[nameIndex]}</dt>
+                  <dt>{item.title[locale]}</dt>
                   <dd class="dish-price">
-                    +{item[2]} {unit}
+                    +{item.price} {unit}
                   </dd>
                 </div>
               ))}

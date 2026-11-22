@@ -10,6 +10,8 @@ import groupVisit from "../../assets/owner-brief/asset-20.png";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { experienceImages } from "../../lib/content/experience-images";
 import { loadPage } from "../../lib/content/load-page";
+import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
+import { foodSeed } from "../../lib/content/storefront-food";
 import { translator, type Locale } from "../../lib/i18n/locale";
 import CafeNav from "../content/CafeNav.astro";
 import MenuBook from "../content/MenuBook.astro";
@@ -22,7 +24,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const page = await loadPage();
+const [page, food] = await Promise.all([
+  loadPage(),
+  loadStorefrontContent("food", foodSeed, Astro.locals),
+]);
 const spaces = [
   {
     src: experienceImages.table,
@@ -127,10 +132,16 @@ const cafePhotos = [
     action={t("ดูเมนูซิกเนเจอร์", "See the signature dishes")}
   />
   <CafeNav locale={locale} />
-  <SignatureDishes locale={locale} />
+  <SignatureDishes locale={locale} food={food} />
 
   <section class="cafe-books" aria-labelledby="cafe-books-title">
     <h2 id="cafe-books-title">{t("เล่มเมนู", "Menu books")}</h2>
+    <p>
+      {t(
+        "เล่มเมนูฉบับพิมพ์สำหรับอ้างอิง ดูราคาปัจจุบันในหน้าเมนูอาหารและเครื่องดื่ม",
+        "These printed menus are for reference. See the food and drinks pages for current prices.",
+      )}
+    </p>
     <div class="cafe-books__links">
       <MenuBook locale={locale} book="food" />
       <MenuBook locale={locale} book="drinks" />
