@@ -7,8 +7,9 @@ import catPortrait from "../../assets/site/cat-portrait.png";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 interface Props {
   locale: Locale;
+  cafeOrder: string;
 }
-const { locale } = Astro.props;
+const { locale, cafeOrder } = Astro.props;
 const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
 const paths = [
@@ -109,10 +110,7 @@ const paths = [
     ))}
   </div>
   <p class="cafe-admission">
-    {t(
-      "โซนคาเฟ่ไม่มีค่าเข้า · สั่งอาหารหรือเครื่องดื่มขั้นต่ำ 1 ออร์เดอร์ต่อท่าน",
-      "The café has no admission fee · Minimum 1 food or drink order per person.",
-    )}
+    {t("โซนคาเฟ่ไม่มีค่าเข้า", "The café has no admission fee")} · {cafeOrder}
     <a href="#passes">{t("ดูแพ็กเกจ", "See the passes")}</a>
   </p>
 </section>

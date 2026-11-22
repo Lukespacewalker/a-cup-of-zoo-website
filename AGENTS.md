@@ -6,7 +6,7 @@ Apply these instructions when using MCP to manage A Cup of Zoo content.
 
 - Confirm the environment before connecting to the `acupofzoo` project. The production `acupofzoo-cms` Streamable HTTP server is at `https://acupofzoo-cms-api.a-cup-of-zoo-website.workers.dev/mcp`. The local CMS API uses `http://127.0.0.1:8787/mcp` by default.
 - Configure an active café MCP token as a bearer secret in the client. After the account-based Admin rolls out, an authorized human can create or revoke named tokens in Settings → MCP token. The legacy MCP Worker secret remains available during migration. Keep credentials out of prompts, files, logs, and responses.
-- Discover tools and read their current schemas. If the connection or needed tool is missing, report the gap. Use the CMS tools for café hours and contacts, animals, news, and FARM listings. Site layout, menus and prices for food and drinks, events, and Zoo Clubs are managed in the website repository.
+- Discover tools and read their current schemas. If the connection or needed tool is missing, report the gap. Use the CMS tools for café hours and contacts, animals, news, and FARM listings. Food and drink menus and prices, admission and activities, event details, and Zoo Clubs are edited in the café Admin website content module. The website repository owns the page layouts and reference artwork.
 
 ## Read, edit, and publish
 

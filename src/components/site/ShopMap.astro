@@ -153,9 +153,12 @@ const alt = t(
             </span>
           </div>
           <p class="map-admission">
+            {t("โซนคาเฟ่ไม่มีค่าเข้า", "The café has no admission fee")} ·
+            {activities.copy.cafeOrder[locale]}
+            {t(" · ", ". ")}
             {t(
-              "โซนคาเฟ่ไม่มีค่าเข้า ขั้นต่ำ 1 ออร์เดอร์ต่อท่าน การเข้าโซนสัตว์ใกล้ชิดใช้แพ็กเกจ",
-              "The café has no admission fee, with a minimum of 1 order per person. A pass is required to enter the animal zones.",
+              "การเข้าโซนสัตว์ใกล้ชิดใช้แพ็กเกจ",
+              "A pass is required to enter the animal zones.",
             )}
           </p>
         </div>

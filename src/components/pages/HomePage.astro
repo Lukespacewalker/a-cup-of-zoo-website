@@ -156,7 +156,10 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     />
   )}
 
-  <HomeIntroduction locale={locale} />
+  <HomeIntroduction
+    locale={locale}
+    cafeOrder={activities.copy.cafeOrder[locale]}
+  />
 
   <ShopMap locale={locale} activities={activities} home />
   <ActivityAdmission locale={locale} activities={activities} home />
