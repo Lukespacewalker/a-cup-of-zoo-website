@@ -78,7 +78,7 @@ export function activityView(data: StorefrontActivities, locale: Locale) {
       id: food.id,
       name: food.name[locale],
       note: food.note[locale],
-      price: food.priceFrom ? offers.get(food.priceFrom) : food.price,
+      price: "priceFrom" in food ? offers.get(food.priceFrom) : food.price,
     })),
   };
 }
