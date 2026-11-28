@@ -1,11 +1,13 @@
 ---
 import type { HoursEntry, HoursException } from "@lukespace-cms/client";
 import { dayName, formatDay } from "../../lib/business/format-hours";
+import { allowedExternalUrl } from "../../lib/business/links";
 import { translator, type Locale } from "../../lib/i18n/locale";
 interface Props {
   entries: HoursEntry[];
   exceptions?: HoursException[];
   holidayNote?: string | null;
+  facebookUrl: string | null;
   locale: Locale;
   compact?: boolean;
   outdoorReturnTime: string;
@@ -14,11 +16,13 @@ const {
   entries,
   exceptions = [],
   holidayNote,
+  facebookUrl,
   locale,
   compact = false,
   outdoorReturnTime,
 } = Astro.props;
 const t = translator(locale);
+const facebook = allowedExternalUrl(facebookUrl, "facebook");
 ---
 
 <div class:list={["opening-hours", { "opening-hours--compact": compact }]}>
@@ -30,7 +34,19 @@ const t = translator(locale);
       </li>
     ))}
   </ul>
-  {holidayNote && <p>{holidayNote}</p>}
+  {(holidayNote || facebook) && (
+    <p>
+      {holidayNote}{" "}
+      {facebook && (
+        <a href={facebook}>
+          {t(
+            "ดูประกาศวันเปิด–ปิดบน Facebook ของร้าน",
+            "Check holiday updates on the café’s Facebook page",
+          )}
+        </a>
+      )}
+    </p>
+  )}
   {exceptions.length > 0 && (
     <div class="hours-exceptions">
       <h3>{t("เวลาเปิดในวันพิเศษ", "Special opening dates")}</h3>
