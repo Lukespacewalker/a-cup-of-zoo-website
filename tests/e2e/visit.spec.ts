@@ -42,6 +42,28 @@ test("mobile Visit shows two visit options, hours, and the map in order", async 
   await expect(page).toHaveURL("/activities/#passes");
 });
 
+test("mobile visitors can open Maps and compare prices before scrolling through photos", async ({ page }) => {
+  for (const prefix of ["", "/en"]) {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto(`${prefix}/visit/`);
+    const directions = await page.locator(".visit-directions").getAttribute("href");
+    const shortcut = page.locator(".sticky-cta").getByRole("link", { name: /Google Maps/ });
+    await expect(shortcut).toBeInViewport();
+    await expect(shortcut).toHaveAttribute("href", directions!);
+
+    await page.locator("#visit-options").getByRole("link").first().click();
+    const summary = page.locator(".pass-summary");
+    for (const card of ["#one-zone", "#all-zone"]) {
+      const price = await page.locator(`${card} .activity-pass__price`).innerText();
+      await expect(summary.getByText(price, { exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    await expect(summary).toContainText(await page.locator("#free-zone .activity-pass__includes").innerText());
+    await summary.getByRole("link").click();
+    await expect(page.locator("#admission-terms li").first()).toBeInViewport();
+    await expect(page.locator(".sticky-cta .visit-link")).toHaveAttribute("href", `${prefix}/visit/`);
+  }
+});
+
 test("mobile layout has no horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

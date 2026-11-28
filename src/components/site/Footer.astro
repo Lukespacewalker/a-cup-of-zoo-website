@@ -4,7 +4,12 @@ import ContactIcon from "./ContactIcon.astro";
 import SocialLinks from "./SocialLinks.astro";
 import { allowedExternalUrl } from "../../lib/business/links";
 import { venuePhoneLabel, type venuePhones } from "../../lib/business/contact";
-import { localeFromPath, localePath, translator } from "../../lib/i18n/locale";
+import {
+  basePath,
+  localeFromPath,
+  localePath,
+  translator,
+} from "../../lib/i18n/locale";
 const locale = localeFromPath(Astro.url.pathname);
 const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
@@ -17,6 +22,8 @@ interface Props {
 }
 const { mapsUrl, phones, addressLine, addressLang, facebookUrl } = Astro.props;
 const maps = allowedExternalUrl(mapsUrl, "maps");
+const onVisitPage =
+  basePath(Astro.url.pathname).replace(/\/$/, "") === "/visit";
 ---
 
 <footer class="footer">
@@ -91,9 +98,17 @@ const maps = allowedExternalUrl(mapsUrl, "maps");
   <a class="button secondary" href={href("/cafe/food/")}>
     {t("ดูเมนูอาหาร", "Food menu")}
   </a>
-  <a class="visit-link" href={href("/visit/")}>
-    {t("วางแผนมาเที่ยว", "Plan your visit")}
-  </a>
+  {onVisitPage ? (
+    <a class="visit-link" href={maps ?? "#visit-hours"}>
+      {maps
+        ? t("เปิด Google Maps", "Open Google Maps")
+        : t("เวลาเปิดร้าน", "Opening hours")}
+    </a>
+  ) : (
+    <a class="visit-link" href={href("/visit/")}>
+      {t("วางแผนมาเที่ยว", "Plan your visit")}
+    </a>
+  )}
 </nav>
 <script>
   const heroActions = document.querySelector("[data-hero-actions]");

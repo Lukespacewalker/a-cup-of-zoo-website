@@ -122,7 +122,7 @@ export function shopMapStops(
       image: null,
       copy: overrides["turtle"].copy[locale],
       note: overrides["turtle"].note[locale],
-      path: "/animals/",
+      path: "/animals/#party-turtle",
       link: overrides["turtle"].link[locale],
     },
     {
@@ -208,7 +208,7 @@ export function shopMapStops(
       note: storefrontText(overrides["fox"].note[locale], {
         time: outdoorReturnTime,
       }),
-      path: "/animals/",
+      path: "/animals/#party-fox",
       link: overrides["fox"].link[locale],
     },
     {

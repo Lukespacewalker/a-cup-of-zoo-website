@@ -15,6 +15,9 @@ const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
 const Heading = home ? "h2" : "h1";
 const TermsHeading = home ? "h3" : "h2";
+const childAdmission = storefrontText(activities.copy.children[locale], {
+  height: activities.admissionRules.childHeightCm,
+});
 ---
 
 <section
@@ -23,15 +26,16 @@ const TermsHeading = home ? "h3" : "h2";
   aria-labelledby="passes-title"
 >
   <Heading id="passes-title">{activities.copy.title[locale]}</Heading>
-  <ActivityPasses locale={locale} activities={activities} home={home} />
-  <div class="activity-terms">
+  <ActivityPasses locale={locale} activities={activities} home={home}>
+    {childAdmission} ·{" "}
+    <a href="#admission-terms">
+      {t("ดูเงื่อนไขสำหรับเด็ก", "See terms for children")}
+    </a>
+  </ActivityPasses>
+  <div class="activity-terms" id="admission-terms">
     <TermsHeading>{activities.copy.termsTitle[locale]}</TermsHeading>
     <ul>
-      <li>
-        {storefrontText(activities.copy.children[locale], {
-          height: activities.admissionRules.childHeightCm,
-        })}
-      </li>
+      <li>{childAdmission}</li>
       <li>
         {storefrontText(activities.copy.accompany[locale], {
           adults: activities.admissionRules.adultMinimum,
@@ -76,6 +80,7 @@ const TermsHeading = home ? "h3" : "h2";
 
   .activity-terms {
     margin-block-start: 2rem;
+    scroll-margin-block-start: 7rem;
   }
 
   .activity-terms ul {

@@ -88,6 +88,18 @@ test("every numbered map stop and each facility can be explored, including place
   }
 });
 
+test("animal links on the shop map open the matching animal profile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const [route, animal] of [["/activities/", "fox"], ["/en/", "turtle"]]) {
+    await page.goto(route + "#garden");
+    await page.locator("[data-map-select]").selectOption(animal);
+    await page.locator(`[data-map-panel="${animal}"] a`).click();
+    const prefix = route.startsWith("/en/") ? "/en" : "";
+    await expect(page).toHaveURL(`${prefix}/animals/#party-${animal}`);
+    await expect(page.locator(`#party-${animal} [data-party-heading]`)).toBeInViewport();
+  }
+});
+
 test("home packages follow the map, and activities packages precede the map", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/`);

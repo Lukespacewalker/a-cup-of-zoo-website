@@ -24,6 +24,8 @@ const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
 const cafeOrder = activities.copy.cafeOrder[locale];
+const noFee = t("ไม่มีค่าเข้า", "No admission fee");
+const priceUnit = t("บาท / ท่าน", "THB / person");
 const free = [
   {
     title: activities.copy.freeFood[locale],
@@ -114,6 +116,33 @@ const choices = [
 ];
 ---
 
+<div class="pass-summary">
+  <dl aria-label={t("เปรียบเทียบค่าเข้าชม", "Admission price comparison")}>
+    <div>
+      <dt lang="en">Free Zone</dt>
+      <dd>{noFee}</dd>
+      <dd class="pass-summary__order">{cafeOrder}</dd>
+    </div>
+    <div>
+      <dt>{t("Indoor หรือ Outdoor", "Indoor or Outdoor")}</dt>
+      <dd>
+        {oneZone.price} {priceUnit}
+      </dd>
+    </div>
+    <div>
+      <dt>
+        {allZone.name}
+        <small lang="en">Indoor + Outdoor</small>
+      </dt>
+      <dd>
+        {allZone.price} {priceUnit}
+      </dd>
+    </div>
+  </dl>
+  <p>
+    <slot />
+  </p>
+</div>
 <div class="activity-passes">
   {choices.map((choice) => (
     <article
@@ -131,10 +160,10 @@ const choices = [
       </CardTitle>
       <p class="activity-pass__price">
         {choice.price === null ? (
-          t("ไม่มีค่าเข้า", "No admission fee")
+          noFee
         ) : (
           <>
-            {choice.price} <span>{t("บาท / ท่าน", "THB / person")}</span>
+            {choice.price} <span>{priceUnit}</span>
           </>
         )}
       </p>
@@ -183,6 +212,10 @@ const choices = [
 </p>
 
 <style>
+  .pass-summary {
+    display: none;
+  }
+
   .activity-passes {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -309,6 +342,53 @@ const choices = [
   }
 
   @media (max-width: 1020px) {
+    .pass-summary {
+      display: block;
+      margin-block-end: 1.5rem;
+      padding: 0.25rem 0.9rem 0.7rem;
+      background: var(--garden-field);
+      color: var(--ink);
+    }
+
+    .pass-summary dl {
+      margin: 0;
+    }
+
+    .pass-summary dl > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0 0.6rem;
+      padding-block: 0.45rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    .pass-summary dt,
+    .pass-summary dd {
+      margin: 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .pass-summary small,
+    .pass-summary .pass-summary__order,
+    .pass-summary p {
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .pass-summary small {
+      display: block;
+    }
+
+    .pass-summary__order {
+      grid-column: 1 / -1;
+    }
+
+    .pass-summary p {
+      margin: 0.6rem 0 0;
+    }
+
     .activity-passes {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
