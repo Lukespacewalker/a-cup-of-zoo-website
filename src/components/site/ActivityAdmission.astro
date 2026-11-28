@@ -18,6 +18,13 @@ const TermsHeading = home ? "h3" : "h2";
 const childAdmission = storefrontText(activities.copy.children[locale], {
   height: activities.admissionRules.childHeightCm,
 });
+const indoorSocks = storefrontText(activities.copy.socks[locale], {
+  price: activities.admissionRules.socksPrice,
+});
+const freeAdmissionSocks = t(
+  `เมื่อใช้สิทธิ์เข้าฟรี ${indoorSocks}`,
+  `With free admission · ${indoorSocks}`,
+);
 ---
 
 <section
@@ -26,24 +33,22 @@ const childAdmission = storefrontText(activities.copy.children[locale], {
   aria-labelledby="passes-title"
 >
   <Heading id="passes-title">{activities.copy.title[locale]}</Heading>
-  <ActivityPasses locale={locale} activities={activities} home={home}>
-    {childAdmission} ·{" "}
-    <a href="#admission-terms">
-      {t("ดูเงื่อนไขสำหรับเด็ก", "See terms for children")}
-    </a>
-  </ActivityPasses>
+  <section class="child-admission" aria-labelledby="child-admission-title">
+    <TermsHeading id="child-admission-title">{childAdmission}</TermsHeading>
+    <p>{freeAdmissionSocks}</p>
+  </section>
+  <ActivityPasses locale={locale} activities={activities} home={home} />
   <div class="activity-terms" id="admission-terms">
     <TermsHeading>{activities.copy.termsTitle[locale]}</TermsHeading>
     <ul>
-      <li>{childAdmission}</li>
+      <li>
+        <strong>{childAdmission}</strong>
+        <br />
+        {freeAdmissionSocks}
+      </li>
       <li>
         {storefrontText(activities.copy.accompany[locale], {
           adults: activities.admissionRules.adultMinimum,
-        })}
-      </li>
-      <li>
-        {storefrontText(activities.copy.socks[locale], {
-          price: activities.admissionRules.socksPrice,
         })}
       </li>
     </ul>
@@ -83,6 +88,26 @@ const childAdmission = storefrontText(activities.copy.children[locale], {
     scroll-margin-block-start: 7rem;
   }
 
+  .child-admission {
+    margin-block-end: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    border-inline-start: 0.25rem solid var(--leaf);
+    background: var(--garden-field);
+  }
+
+  #child-admission-title {
+    margin: 0;
+    color: var(--cocoa-deep);
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .child-admission p {
+    margin: 0.15rem 0 0;
+    line-height: 1.5;
+  }
+
   .activity-terms ul {
     padding-inline-start: 1.3rem;
   }
@@ -90,6 +115,12 @@ const childAdmission = storefrontText(activities.copy.children[locale], {
   .activity-terms li {
     margin-block: 0.5rem;
     overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 585px) {
+    .activity-admission {
+      scroll-margin-top: 1rem;
+    }
   }
 
   @container (inline-size < 19rem) {

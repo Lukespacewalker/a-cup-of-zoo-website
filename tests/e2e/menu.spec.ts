@@ -167,6 +167,8 @@ test("activities explain separate admission, benefits, children and all feeding 
   await expect(page.locator("#one-zone")).toContainText("249");
   await expect(page.locator("#all-zone")).toContainText("349");
   await expect(page.locator("#one-zone")).toContainText("95 บาท");
+  await expect(page.locator("#one-zone .activity-pass__benefits")).toContainText("สิทธิ์สำหรับผู้ซื้อแพ็กเกจ");
+  await expect(page.locator("#passes > .child-admission").getByRole("heading")).toBeInViewport();
   await expect(page.locator("#all-zone")).toContainText("มูลค่า 120 บาท");
   await expect(page.locator(".activity-terms")).toContainText("ต่ำกว่า 100 ซม.");
   await expect(page.locator(".activity-terms")).toContainText("49 บาท");

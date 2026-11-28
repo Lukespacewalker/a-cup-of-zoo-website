@@ -52,6 +52,11 @@ test("mobile visitors can open Maps and compare prices before scrolling through 
     await expect(shortcut).toHaveAttribute("href", directions!);
 
     await page.locator("#visit-options").getByRole("link").first().click();
+    const freeEntry = page.getByRole("region", {
+      name: prefix ? "Children under 100 cm tall enter free." : "เด็กสูงต่ำกว่า 100 ซม. เข้าฟรี",
+    });
+    await expect(freeEntry).toBeInViewport({ ratio: 1 });
+    await expect(freeEntry).toContainText(prefix ? /free admission.*Indoor.*49 THB/ : /ใช้สิทธิ์เข้าฟรี.*Indoor.*49 บาท/);
     const summary = page.locator(".pass-summary");
     for (const card of ["#one-zone", "#all-zone"]) {
       const price = await page.locator(`${card} .activity-pass__price`).innerText();

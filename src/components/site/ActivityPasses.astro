@@ -140,7 +140,9 @@ const choices = [
     </div>
   </dl>
   <p>
-    <slot />
+    <a href="#admission-terms">
+      {t("ดูเงื่อนไขการเข้าชม", "See admission terms")}
+    </a>
   </p>
 </div>
 <div class="activity-passes">
@@ -188,7 +190,9 @@ const choices = [
         </ul>
         {choice.benefits.length > 0 && (
           <div class="activity-pass__benefits">
-            <p>{t("สิทธิในแพ็กเกจ", "Pass benefits")}</p>
+            <p>
+              {t("สิทธิ์สำหรับผู้ซื้อแพ็กเกจ", "Included with a paid pass")}
+            </p>
             <ul>
               {choice.benefits.map((benefit) => (
                 <li>{benefit}</li>
@@ -346,7 +350,7 @@ const choices = [
       display: block;
       margin-block-end: 1.5rem;
       padding: 0.25rem 0.9rem 0.7rem;
-      background: var(--garden-field);
+      background: var(--paper);
       color: var(--ink);
     }
 
