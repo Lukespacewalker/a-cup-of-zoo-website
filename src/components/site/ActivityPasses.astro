@@ -1,5 +1,6 @@
 ---
 import ActivityPhoto from "./ActivityPhoto.astro";
+import ArrowIcon from "./ArrowIcon.astro";
 import {
   animalZonePhotos,
   freeActivityPhotos,
@@ -29,6 +30,9 @@ const outdoorTime = storefrontText(activities.copy.outdoorTime[locale], {
 });
 const noFee = t("ไม่มีค่าเข้า", "No admission fee");
 const priceUnit = t("บาท / ท่าน", "THB / person");
+const extrasHref = home
+  ? localePath("/activities/#experiences", locale)
+  : "#experiences";
 const free = [
   {
     title: activities.copy.freeFood[locale],
@@ -207,19 +211,13 @@ const choices = [
           </div>
         )}
       </div>
+      <a class="cafe-link activity-pass__extras" href={extrasHref}>
+        {t("กิจกรรมซื้อเพิ่มเติม", "Optional extras")}
+        <ArrowIcon direction={home ? "up-right" : "down"} />
+      </a>
     </article>
   ))}
 </div>
-<p class="activity-passes-note">
-  {activities.copy.passSummary[locale]}
-  <a
-    href={
-      home ? localePath("/activities/#experiences", locale) : "#experiences"
-    }
-  >
-    {t("ดูกิจกรรมซื้อเพิ่ม", "See optional extras")}
-  </a>
-</p>
 
 <style>
   .pass-summary {
@@ -236,7 +234,7 @@ const choices = [
     --pass-accent: var(--leaf);
     --pass-tint: var(--garden-field);
     display: grid;
-    grid-row: span 4;
+    grid-row: span 5;
     grid-template-rows: subgrid;
     align-items: start;
     gap: 0;
@@ -351,15 +349,9 @@ const choices = [
     padding-inline-start: 1.1rem;
   }
 
-  .activity-passes-note {
-    font-size: 0.9rem;
-    color: var(--muted-text);
-  }
-
-  .activity-passes-note a {
-    display: inline-block;
-    margin-inline-start: 0.5rem;
-    font-weight: 600;
+  .activity-pass__extras {
+    justify-self: start;
+    margin-block-start: 0.65rem;
   }
 
   @media (max-width: 1020px) {

@@ -199,6 +199,8 @@ test("home and activities show the same four passes with larger photos", async (
     await expect(page.locator(`.activity-pass ${home ? "h3" : "h2"}`)).toHaveText(["Free Zone", "Indoor", "Outdoor", "All Zone Pass"]);
     for (const [id, count] of [["free-zone", 6], ["one-zone", 3], ["outdoor-pass", 3], ["all-zone", 6]] as const) {
       await expect(page.locator(`#${id} [data-activity-photo] img`)).toHaveCount(count);
+      const extras = page.locator(`#${id}`).getByRole("link", { name: english ? "Optional extras" : "กิจกรรมซื้อเพิ่มเติม", exact: true });
+      await expect(extras).toHaveAttribute("href", home ? `${english ? "/en" : ""}/activities/#experiences` : "#experiences");
     }
     const passes = page.locator("#passes");
     await expect(passes.locator("#free-zone")).toContainText(english ? "Free rowing" : "พายเรือฟรี");
@@ -207,9 +209,7 @@ test("home and activities show the same four passes with larger photos", async (
     await expect(passes.locator(".activity-pass").first()).toHaveCSS("border-top-left-radius", "0px");
     const image = passes.locator(".activity-pass img").first();
     expect((await image.boundingBox())!.width).toBeGreaterThan(75);
-    if (home) {
-      await expect(passes.locator(".activity-passes-note a")).toHaveAttribute("href", `${english ? "/en" : ""}/activities/#experiences`);
-    }
+    await expect(passes).not.toContainText(english ? "With a One Zone Pass, choose either" : "One Zone Pass เลือก Indoor หรือ Outdoor");
     await expect(page.locator("#outdoor-pass")).toContainText("249");
     const photos = page.locator("#one-zone [data-activity-photo]");
     const first = photos.first();
