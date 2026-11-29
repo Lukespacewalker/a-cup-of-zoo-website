@@ -9,7 +9,7 @@ test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   await expect(page.locator('footer a[href="tel:+66922791890"]')).toBeVisible();
 });
 
-test("mobile Visit shows two visit options, hours, and the map in order", async ({ page }) => {
+test("mobile Visit shows visit options, hours, payment, and the map in order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/visit/");
 
@@ -18,6 +18,7 @@ test("mobile Visit shows two visit options, hours, and the map in order", async 
   expect(await sections.evaluateAll(elements => elements.map(element => element.id))).toEqual([
     "visit-options",
     "visit-hours",
+    "visit-payment",
     "visit-location",
   ]);
   await expect(main.locator("#visit-hours .hours")).toBeVisible();
@@ -40,6 +41,43 @@ test("mobile Visit shows two visit options, hours, and the map in order", async 
   const bounds = (await image.boundingBox())!;
   await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await expect(page).toHaveURL("/activities/#passes");
+});
+
+test("visit shortcuts lead to localized payment and car-free directions", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const locale of ["th", "en"]) {
+    const english = locale === "en";
+    const path = english ? "/en/visit/" : "/visit/";
+    await page.goto(path);
+
+    const shortcuts = page.getByRole("navigation", { name: english ? "On this page" : "ในหน้านี้" });
+    const paymentLabel = english ? "Payment methods" : "การชำระเงิน";
+    await shortcuts.getByRole("link", { name: paymentLabel }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`${path}#visit-payment`);
+    const payment = page.locator("#visit-payment");
+    await expect(payment.getByRole("heading", { name: paymentLabel, level: 2 })).toBeInViewport();
+    await expect(payment).toContainText(english ? "cash (Thai baht) and PromptPay" : "เงินสด (บาทไทย) และพร้อมเพย์");
+    await expect(payment).toContainText(
+      english
+        ? /don’t accept credit cards.*Visa, Mastercard or American Express.*Alipay or WeChat Pay/
+        : /ยังไม่รับบัตรเครดิต.*Visa, Mastercard และ American Express.*Alipay และ WeChat Pay/,
+    );
+
+    await shortcuts.getByRole("link", { name: english ? "From Bangkok" : "เดินทางจากกรุงเทพฯ" }).click();
+    await expect(page).toHaveURL(`${path}#from-bangkok`);
+    const transit = page.locator("#from-bangkok");
+    await expect(transit.getByRole("heading", { level: 3 })).toBeInViewport();
+    await expect(transit).toContainText(english ? "Take a taxi or book a ride" : "เรียกแท็กซี่หรือรถผ่านแอป");
+    await expect(transit.getByRole("listitem")).toHaveCount(2);
+    await expect(transit.getByRole("link", { name: english ? "Red Line timetable" : "ตารางเดินรถสายสีแดง" })).toHaveAttribute(
+      "href", `https://www.srtet.co.th/${locale}/fare-timetable`,
+    );
+    await expect(transit.getByRole("link", { name: english ? "Map from Rangsit station to the café" : "ดูเส้นทางจากสถานีรังสิตถึงร้าน" })).toHaveAttribute(
+      "href", /origin=Rangsit\+Railway\+Station.*destination=A\+cup\+of\+zoo/,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
 });
 
 test("mobile visitors can open Maps and compare prices before scrolling through photos", async ({ page }) => {
