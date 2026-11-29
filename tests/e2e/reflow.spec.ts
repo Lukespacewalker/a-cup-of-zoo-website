@@ -129,7 +129,7 @@ test.describe("enlarged text", () => {
         width: 320,
         path: "/en/activities/",
         regions:
-          ".activity-terms, .shop-map-toolbar, .experience-list li, .animal-food-list",
+          "#admission-terms, #outdoor-pass .activity-pass__includes, .shop-map-toolbar, .experience-list li, .animal-food-list",
       },
       { width: 320, path: "/en/", regions: ".garden-story, .club-invitation" },
       {

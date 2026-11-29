@@ -168,11 +168,14 @@ test("activities explain separate admission, benefits, children and all feeding 
   await expect(page.locator("#all-zone")).toContainText("349");
   await expect(page.locator("#one-zone")).toContainText("95 บาท");
   await expect(page.locator("#one-zone .activity-pass__benefits")).toContainText("สิทธิ์สำหรับผู้ซื้อแพ็กเกจ");
-  await expect(page.locator("#passes > .child-admission").getByRole("heading")).toBeInViewport();
+  await expect(page.locator("#passes > #admission-terms .child-admission").getByRole("heading")).toBeInViewport();
   await expect(page.locator("#all-zone")).toContainText("มูลค่า 120 บาท");
-  await expect(page.locator(".activity-terms")).toContainText("ต่ำกว่า 100 ซม.");
-  await expect(page.locator(".activity-terms")).toContainText("49 บาท");
-  await expect(page.locator(".activity-terms")).toContainText("18:00");
+  const admission = await page.locator("#passes").innerText();
+  expect(admission.match(/เด็กสูงต่ำกว่า 100 ซม. เข้าฟรีทุกโซน/g)).toHaveLength(1);
+  expect(admission.match(/ถุงเท้าใหม่ 49 บาท/g)).toHaveLength(1);
+  expect(admission.match(/18:00/g)).toHaveLength(1);
+  await expect(page.locator(".guardian-terms")).toContainText("ดูแลเด็กและทรัพย์สินตลอดเวลา");
+  await expect(page.locator("#outdoor-pass .activity-pass__includes")).toContainText("เข้าบ้านเวลา 18:00 น.");
   await expect(page.locator("#all-zone [data-activity-gallery] li")).toHaveCount(6);
   await expect(page.locator(".experience-list > li")).toHaveCount(5);
   await expect(page.locator("#basket")).toContainText("80 บาท");

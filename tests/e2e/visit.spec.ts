@@ -52,20 +52,20 @@ test("mobile visitors can open Maps and compare prices before scrolling through 
     await expect(shortcut).toHaveAttribute("href", directions!);
 
     await page.locator("#visit-options").getByRole("link").first().click();
-    const freeEntry = page.getByRole("region", {
-      name: prefix ? "Children under 100 cm tall enter free." : "เด็กสูงต่ำกว่า 100 ซม. เข้าฟรี",
-    });
+    const freeEntry = page.locator(".child-admission");
+    await expect(freeEntry.getByRole("heading")).toHaveText(prefix ? "Children under 100 cm tall enter all zones free." : "เด็กสูงต่ำกว่า 100 ซม. เข้าฟรีทุกโซน");
     await expect(freeEntry).toBeInViewport({ ratio: 1 });
-    await expect(freeEntry).toContainText(prefix ? /free admission.*Indoor.*49 THB/ : /ใช้สิทธิ์เข้าฟรี.*Indoor.*49 บาท/);
+    await expect(freeEntry).toContainText(prefix ? /Indoor.*49 THB/ : /Indoor.*49 บาท/);
     const summary = page.locator(".pass-summary");
     for (const card of ["#one-zone", "#all-zone"]) {
       const price = await page.locator(`${card} .activity-pass__price`).innerText();
       await expect(summary.getByText(price, { exact: true })).toBeInViewport({ ratio: 1 });
     }
     await expect(summary).toContainText(await page.locator("#free-zone .activity-pass__includes").innerText());
-    await summary.getByRole("link").click();
-    await expect(page.locator("#admission-terms li").first()).toBeInViewport();
     await expect(page.locator(".sticky-cta .visit-link")).toHaveAttribute("href", `${prefix}/visit/`);
+    await page.locator("#outdoor-pass .activity-pass__hours a").click();
+    await expect(page).toHaveURL(`${prefix}/visit/#visit-hours`);
+    await expect(page.locator("#visit-hours-title")).toBeInViewport();
   }
 });
 

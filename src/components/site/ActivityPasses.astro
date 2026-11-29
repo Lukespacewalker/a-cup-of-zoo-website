@@ -24,6 +24,9 @@ const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
 const cafeOrder = activities.copy.cafeOrder[locale];
+const outdoorTime = storefrontText(activities.copy.outdoorTime[locale], {
+  time: activities.admissionRules.outdoorReturnTime,
+});
 const noFee = t("ไม่มีค่าเข้า", "No admission fee");
 const priceUnit = t("บาท / ท่าน", "THB / person");
 const free = [
@@ -139,11 +142,6 @@ const choices = [
       </dd>
     </div>
   </dl>
-  <p>
-    <a href="#admission-terms">
-      {t("ดูเงื่อนไขการเข้าชม", "See admission terms")}
-    </a>
-  </p>
 </div>
 <div class="activity-passes">
   {choices.map((choice) => (
@@ -179,6 +177,14 @@ const choices = [
           </>
         )}
         {choice.includes}
+        {choice.tone === "outdoor" && (
+          <span class="activity-pass__hours">
+            {outdoorTime}{" "}
+            <a href={localePath("/visit/#visit-hours", locale)}>
+              {t("ดูเวลาเปิดคาเฟ่", "See café opening hours")}
+            </a>
+          </span>
+        )}
       </p>
       <div class="activity-pass__body">
         <ul class="activity-pass__photos" data-activity-gallery>
@@ -297,6 +303,17 @@ const choices = [
     white-space: nowrap;
   }
 
+  .activity-pass__hours {
+    display: block;
+    margin-block-start: 0.35rem;
+    color: var(--fox-ink);
+  }
+
+  .activity-pass__hours a {
+    display: inline-block;
+    font-weight: 400;
+  }
+
   .activity-pass__free-zone:hover {
     text-decoration: underline;
   }
@@ -349,7 +366,7 @@ const choices = [
     .pass-summary {
       display: block;
       margin-block-end: 1.5rem;
-      padding: 0.25rem 0.9rem 0.7rem;
+      padding: 0.25rem 0.65rem;
       background: var(--paper);
       color: var(--ink);
     }
@@ -363,8 +380,12 @@ const choices = [
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: baseline;
       gap: 0 0.6rem;
-      padding-block: 0.45rem;
-      border-block-end: 1px solid var(--line);
+      padding-block: 0.35rem;
+      line-height: 1.45;
+    }
+
+    .pass-summary dl > div + div {
+      border-block-start: 1px solid var(--line);
     }
 
     .pass-summary dt,
@@ -375,8 +396,7 @@ const choices = [
     }
 
     .pass-summary small,
-    .pass-summary .pass-summary__order,
-    .pass-summary p {
+    .pass-summary .pass-summary__order {
       font-size: 0.875rem;
       font-weight: 400;
     }
@@ -387,10 +407,6 @@ const choices = [
 
     .pass-summary__order {
       grid-column: 1 / -1;
-    }
-
-    .pass-summary p {
-      margin: 0.6rem 0 0;
     }
 
     .activity-passes {

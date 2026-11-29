@@ -75,16 +75,16 @@ export const activitiesCopy = {
     en: "Admission terms",
   },
   children: {
-    th: "เด็กสูงต่ำกว่า {height} ซม. เข้าฟรี",
-    en: "Children under {height} cm tall enter free.",
+    th: "เด็กสูงต่ำกว่า {height} ซม. เข้าฟรีทุกโซน",
+    en: "Children under {height} cm tall enter all zones free.",
   },
   accompany: {
     th: "เด็กทุกคนต้องมีผู้ใหญ่เข้าร่วมกิจกรรมด้วยอย่างน้อย {adults} คน",
     en: "Every child must be accompanied by at least {adults} adult taking part in the activity.",
   },
   socks: {
-    th: "เด็กที่เข้าโซน Indoor ต้องซื้อถุงเท้าใหม่ {price} บาท",
-    en: "Children entering Indoor zones must buy new socks for {price} THB.",
+    th: "หากเข้าโซน Indoor ต้องซื้อถุงเท้าใหม่ {price} บาท",
+    en: "For Indoor entry, buy new socks for {price} THB.",
   },
   outdoorTime: {
     th: "น้องสัตว์โซน Outdoor เข้าบ้านเวลา {time} น.",

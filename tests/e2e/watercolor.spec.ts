@@ -13,5 +13,5 @@ test("the home wishing corner and ema details keep their section when switching 
   await expect(page.locator("#wishing-corner")).toHaveCount(0);
   await page.getByRole("navigation", { name: "หมวดกิจกรรม" }).getByRole("link", { name: "แพ็กเกจและเงื่อนไข" }).click();
   await expect(page.locator("#passes-title")).toBeInViewport();
-  await expect(page.locator(".activity-terms")).toContainText("100 ซม.");
+  await expect(page.locator("#admission-terms")).toContainText("ต่ำกว่า 100 ซม. เข้าฟรีทุกโซน");
 });

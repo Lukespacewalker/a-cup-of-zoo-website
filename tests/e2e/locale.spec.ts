@@ -51,9 +51,9 @@ test("English primary paths render complete English content and matching metadat
   await page.goto("/en/activities/");
   await expect(page.locator('#one-zone')).toContainText("249");
   await expect(page.locator('#all-zone')).toContainText("349");
-  await expect(page.locator('.activity-terms')).toContainText("100 cm");
-  await expect(page.locator('.activity-terms')).toContainText("49");
-  await expect(page.locator('.activity-terms')).toContainText("18:00");
+  await expect(page.locator('#admission-terms')).toContainText("100 cm tall enter all zones free");
+  await expect(page.locator('#admission-terms')).toContainText("49 THB");
+  await expect(page.locator('#outdoor-pass .activity-pass__includes')).toContainText("18:00");
 });
 
 test("untranslated news explicitly returns to English home without false alternates", async ({ page }) => {
@@ -88,7 +88,7 @@ test("English menu and child planning work without JavaScript and match Thai num
   await expect(page.locator('#plant-based .food-gallery')).toBeVisible();
   await page.getByRole('navigation', { name: 'Visit shortcuts' }).getByRole('link', { name: 'Plan your visit' }).click();
   await page.getByRole('link', { name: 'View packages', exact: true }).click();
-  await expect(page.locator('.activity-terms')).toContainText('Every child must be accompanied by at least 1 adult');
+  await expect(page.locator('#admission-terms .guardian-terms')).toContainText('Every child must be accompanied by at least 1 adult');
   await context.close();
 });
 

@@ -1,8 +1,11 @@
 ---
 import type { StorefrontActivities } from "../../lib/content/storefront-activities";
-import { storefrontText } from "../../lib/content/storefront-copy";
+import {
+  activitiesCopy,
+  storefrontText,
+} from "../../lib/content/storefront-copy";
 import ActivityPasses from "./ActivityPasses.astro";
-import { translator, localePath, type Locale } from "../../lib/i18n/locale";
+import { translator, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
   locale: Locale;
@@ -12,19 +15,33 @@ interface Props {
 
 const { locale, activities, home = false } = Astro.props;
 const t = translator(locale);
-const href = (path: string) => localePath(path, locale);
 const Heading = home ? "h2" : "h1";
 const TermsHeading = home ? "h3" : "h2";
-const childAdmission = storefrontText(activities.copy.children[locale], {
-  height: activities.admissionRules.childHeightCm,
+// Refresh only the original published wording. Custom CMS text takes precedence.
+const originalCopy = {
+  children: t(
+    "เด็กสูงต่ำกว่า {height} ซม. เข้าฟรี",
+    "Children under {height} cm tall enter free.",
+  ),
+  socks: t(
+    "เด็กที่เข้าโซน Indoor ต้องซื้อถุงเท้าใหม่ {price} บาท",
+    "Children entering Indoor zones must buy new socks for {price} THB.",
+  ),
+};
+function childTerm(field: keyof typeof originalCopy) {
+  const published = activities.copy[field][locale];
+  const template =
+    published === originalCopy[field]
+      ? activitiesCopy[field][locale]
+      : published;
+  return storefrontText(template, {
+    height: activities.admissionRules.childHeightCm,
+    price: activities.admissionRules.socksPrice,
+  });
+}
+const accompanyingAdult = storefrontText(activities.copy.accompany[locale], {
+  adults: activities.admissionRules.adultMinimum,
 });
-const indoorSocks = storefrontText(activities.copy.socks[locale], {
-  price: activities.admissionRules.socksPrice,
-});
-const freeAdmissionSocks = t(
-  `เมื่อใช้สิทธิ์เข้าฟรี ${indoorSocks}`,
-  `With free admission · ${indoorSocks}`,
-);
 ---
 
 <section
@@ -33,37 +50,23 @@ const freeAdmissionSocks = t(
   aria-labelledby="passes-title"
 >
   <Heading id="passes-title">{activities.copy.title[locale]}</Heading>
-  <section class="child-admission" aria-labelledby="child-admission-title">
-    <TermsHeading id="child-admission-title">{childAdmission}</TermsHeading>
-    <p>{freeAdmissionSocks}</p>
+  <section id="admission-terms" aria-label={activities.copy.termsTitle[locale]}>
+    <div class="child-admission">
+      <TermsHeading id="child-admission-title">
+        {childTerm("children")}
+      </TermsHeading>
+      <p>{childTerm("socks")}</p>
+    </div>
+    <div class="guardian-terms">
+      <TermsHeading>
+        {t("สำหรับผู้ปกครอง", "Parents and guardians")}
+      </TermsHeading>
+      <p>
+        {accompanyingAdult} {activities.copy.safety[locale]}
+      </p>
+    </div>
   </section>
   <ActivityPasses locale={locale} activities={activities} home={home} />
-  <div class="activity-terms" id="admission-terms">
-    <TermsHeading>{activities.copy.termsTitle[locale]}</TermsHeading>
-    <ul>
-      <li>
-        <strong>{childAdmission}</strong>
-        <br />
-        {freeAdmissionSocks}
-      </li>
-      <li>
-        {storefrontText(activities.copy.accompany[locale], {
-          adults: activities.admissionRules.adultMinimum,
-        })}
-      </li>
-    </ul>
-    <p>
-      <strong>
-        {storefrontText(activities.copy.outdoorTime[locale], {
-          time: activities.admissionRules.outdoorReturnTime,
-        })}
-      </strong>
-      <a href={href("/visit/")}>
-        {t(" ดูเวลาเปิดคาเฟ่", " See café opening hours")}
-      </a>
-    </p>
-    <p>{activities.copy.safety[locale]}</p>
-  </div>
 </section>
 
 <style>
@@ -83,19 +86,19 @@ const freeAdmissionSocks = t(
     margin: 0 0 1.15rem;
   }
 
-  .activity-terms {
-    margin-block-start: 2rem;
-    scroll-margin-block-start: 7rem;
-  }
-
-  .child-admission {
+  #admission-terms {
+    display: grid;
+    gap: 0.65rem 2rem;
+    align-items: start;
     margin-block-end: 0.9rem;
     padding: 0.65rem 0.9rem;
     border-inline-start: 0.25rem solid var(--leaf);
     background: var(--garden-field);
+    scroll-margin-block-start: 1rem;
   }
 
-  #child-admission-title {
+  #child-admission-title,
+  .guardian-terms :is(h2, h3) {
     margin: 0;
     color: var(--cocoa-deep);
     font-size: clamp(1.15rem, 2vw, 1.5rem);
@@ -103,33 +106,47 @@ const freeAdmissionSocks = t(
     line-height: 1.4;
   }
 
-  .child-admission p {
+  #admission-terms p {
     margin: 0.15rem 0 0;
     line-height: 1.5;
   }
 
-  .activity-terms ul {
-    padding-inline-start: 1.3rem;
+  .guardian-terms :is(h2, h3) {
+    font-size: 1rem;
   }
 
-  .activity-terms li {
-    margin-block: 0.5rem;
-    overflow-wrap: anywhere;
+  @media (min-width: 50rem) {
+    #admission-terms {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
   }
 
   @media (max-width: 585px) {
     .activity-admission {
-      scroll-margin-top: 1rem;
-    }
-  }
-
-  @container (inline-size < 19rem) {
-    .activity-terms {
-      padding: 0.9rem;
+      scroll-margin-top: 0.5rem;
     }
 
-    .activity-terms ul {
-      padding-inline-start: 0.85rem;
+    .activity-admission:not(.activity-admission--home) {
+      padding-block-start: 0.5rem;
+    }
+
+    #passes-title {
+      margin-block-end: 0.5rem;
+    }
+
+    #admission-terms {
+      gap: 0.35rem;
+      margin-block-end: 0.5rem;
+      padding: 0.5rem 0.65rem;
+    }
+
+    #admission-terms p {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+
+    #child-admission-title {
+      text-wrap: pretty;
     }
   }
 </style>
