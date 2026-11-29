@@ -111,23 +111,23 @@ const onVisitPage =
   )}
 </nav>
 <script>
-  const heroActions = document.querySelector("[data-hero-actions]");
+  const overview = document.querySelector("[data-home-overview]");
   const shortcuts = document.querySelector<HTMLElement>(".sticky-cta");
-  if (heroActions && shortcuts && "IntersectionObserver" in window) {
-    let heroVisible = false;
+  if (overview && shortcuts && "IntersectionObserver" in window) {
+    let overviewVisible = false;
     const sync = () => {
       shortcuts.hidden =
-        heroVisible && !shortcuts.contains(document.activeElement);
+        overviewVisible && !shortcuts.contains(document.activeElement);
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
         // Do not hide a focused link while the visitor uses the keyboard.
-        heroVisible = entry.isIntersecting;
+        overviewVisible = entry.intersectionRatio >= 0.01;
         sync();
       },
-      { threshold: 0 },
+      { threshold: 0.01 },
     );
-    observer.observe(heroActions);
+    observer.observe(overview);
     shortcuts.addEventListener("focusout", () => queueMicrotask(sync));
   }
 </script>

@@ -49,6 +49,9 @@ test("visit shortcuts lead to localized payment and car-free directions", async 
     const english = locale === "en";
     const path = english ? "/en/visit/" : "/visit/";
     await page.goto(path);
+    await expect(page.locator(".visit-heading")).toContainText(
+      english ? "Your own dog, cat or other pet is welcome." : "พาหมา แมว หรือสัตว์เลี้ยงอื่น ๆ ของคุณมาเที่ยวด้วยได้",
+    );
 
     const shortcuts = page.getByRole("navigation", { name: english ? "On this page" : "ในหน้านี้" });
     const paymentLabel = english ? "Payment methods" : "การชำระเงิน";

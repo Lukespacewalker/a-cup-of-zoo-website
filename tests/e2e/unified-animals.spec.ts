@@ -24,13 +24,12 @@ test("both languages and home use the same 14-party ballot and keep old links wo
       const board = page.locator("[data-party-board]");
       await expect(board).toHaveAttribute("data-party-enhanced", "true");
       await expect(board.locator("#animal-parties-title")).toHaveText(
-        prefix ? "Who lives here?" : "สมาชิกที่นี่มีใครกันบ้าง?",
+        prefix ? "Our dogs, cats and exotic animals" : "หมา แมว และสัตว์เอ็กโซติกของเรา",
       );
-      await expect(board.locator(".party-intro p")).toHaveText(
-        prefix
-          ? "Meet our animal friends and give your favourite party a heart."
-          : "รู้จักเพื่อนสัตว์ แล้วโหวดใจให้พรรคโปรด",
+      await expect(board.locator(".party-intro p")).toContainText(
+        prefix ? /meerkats.*illustrated map/ : /เมียร์แคท.*แผนภาพ/,
       );
+      await expect(board.locator(".party-intro + .party-map-layout + .party-leaderboard")).toHaveCount(1);
       const siteFont = await page
         .locator("main")
         .evaluate((main) => getComputedStyle(main).fontFamily);
@@ -153,7 +152,7 @@ test("home aligns both maps and both pages show the illustrated podium", async (
   );
   await page.goto("/");
   const heading = page.getByRole("heading", {
-    name: "สมาชิกที่นี่มีใครกันบ้าง?",
+    name: "หมา แมว และสัตว์เอ็กโซติกของเรา",
   });
   await expect(heading).toBeVisible();
   const map = page.locator("[data-shop-map]");

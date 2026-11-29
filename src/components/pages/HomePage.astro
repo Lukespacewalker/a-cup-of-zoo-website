@@ -11,6 +11,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import ContentUnavailable from "../content/ContentUnavailable.astro";
 import NewsCard from "../content/NewsCard.astro";
 import HomeIntroduction from "../home/HomeIntroduction.astro";
+import HomeVisitSummary from "../home/HomeVisitSummary.astro";
 import HomeStories from "../home/HomeStories.astro";
 import WatercolorAnimal from "../site/WatercolorAnimal.astro";
 import WishingCorner from "../site/WishingCorner.astro";
@@ -26,7 +27,7 @@ import membershipCard from "../../assets/club/membership-card.png";
 import { loadPage } from "../../lib/content/load-page";
 import { allowedExternalUrl } from "../../lib/business/links";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
-import { localizedVenue } from "../../lib/i18n/venue";
+import { localizedVenue, petWelcome } from "../../lib/i18n/venue";
 interface Props {
   locale: Locale;
 }
@@ -64,8 +65,8 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     "Animal café in Khlong 6, Pathum Thani",
   )}
   description={t(
-    "A Cup of Zoo คาเฟ่สัตว์และสวน คลอง 6 ปทุมธานี จิบเครื่องดื่ม พบเพื่อนสัตว์ เดินเล่นในสวนญี่ปุ่น พร้อมเมนู แพ็กเกจและข้อมูลก่อนมาเที่ยว",
-    "A café, a garden and a few new friends. Discover A Cup of Zoo in Khlong 6, Pathum Thani, with food, animal experiences and everything you need to plan your visit.",
+    "พาสัตว์เลี้ยงมาเที่ยว A Cup of Zoo คาเฟ่และสวนญี่ปุ่นที่คลอง 6 ปทุมธานี พบหมา แมว และสัตว์เอ็กโซติกของร้าน ดูแพ็กเกจ เวลาเปิด และเส้นทางมาร้าน",
+    "Bring your pet to A Cup of Zoo in Khlong 6, Pathum Thani. Enjoy the café and Japanese garden, meet our dogs, cats and exotic animals, and find passes, hours and directions.",
   )}
   page={page}
   includeJsonLd
@@ -86,63 +87,56 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     media={mobileHero.media}
     fetchpriority="high"
   />
-  <section class="garden-hero page-bleed" aria-labelledby="home-title">
-    <HeroVideo
+  <div data-home-overview>
+    <section class="garden-hero page-bleed" aria-labelledby="home-title">
+      <HeroVideo
+        locale={locale}
+        videoSrc="/videos/homepage-hero-dissolve.mp4?ranges=1"
+        posterSrc={heroPosterSrc}
+        mobile={mobileHero}
+      />
+      <div class="hero-copy">
+        <p class="hero-eyebrow">
+          A Cup of Zoo · <span lang="en">Pet-friendly café</span>
+        </p>
+        <h1 id="home-title">
+          {t("วันนี้กินอะไรดี…", "What’s good to eat today?")}
+          <br />
+          <span>{t("มีเพื่อนรออยู่", "Friends are waiting")}</span>
+        </h1>
+        <p class="hero-lede">
+          {t(
+            "แวะกินข้าว เดินสวนญี่ปุ่น พบหมา แมว และเพื่อนสัตว์กว่า 20 ชนิด",
+            "Enjoy lunch, explore the Japanese garden and meet over 20 kinds of animals.",
+          )}
+          <br />
+          <strong>{petWelcome[locale]}</strong>
+        </p>
+      </div>
+    </section>
+    <HomeVisitSummary
       locale={locale}
-      videoSrc="/videos/homepage-hero-dissolve.mp4?ranges=1"
-      posterSrc={heroPosterSrc}
-      mobile={mobileHero}
+      activities={activities}
+      content={content}
+      maps={maps}
     />
-    <p class="hero-place">
-      A CUP OF ZOO <span>CAFÉ & RESTAURANT · KHLONG 6 · PATHUM THANI</span>
-    </p>
-    <div class="hero-copy">
-      <p class="hero-eyebrow">
-        {t(
-          "อิ่มอร่อย เพลิดเพลินกับสวนญี่ปุ่นและเพื่อนสัตว์กว่า 20 ชนิด",
-          "Enjoy good food, a Japanese garden and more than 20 kinds of animals",
-        )}
-      </p>
-      <h1 id="home-title">
-        {t("วันนี้กินอะไรดี…", "What’s good to eat today?")}
-        <br />
-        <span>{t("มีเพื่อนรออยู่", "Friends are waiting")}</span>
-      </h1>
-      <p class="hero-lede">
-        {t(
-          "ร้านอาหารและคาเฟ่ สัตว์เลี้ยงฮีลใจ",
-          "A restaurant and café with animals to brighten your day.",
-        )}
-        <br />
-        {t(
-          "ชวนมาใช้เวลาด้วยกันทั้งวัน ที่คลอง 6 ปทุมธานี",
-          "Spend the day with us in Khlong 6, Pathum Thani.",
-        )}
-      </p>
+    <div class="home-shortcuts">
       <div class="hero-actions" data-hero-actions>
-        <a class="hero-action" href={href("/visit/")}>
+        <a class="button" href={href("/visit/")}>
           {t("วางแผนมาเที่ยว", "Plan your visit")} <ArrowIcon />
         </a>
-        <a class="hero-explore" href="#experiences">
+        <a class="cafe-link" href="#experiences">
           {t("สำรวจประสบการณ์", "Explore experiences")}{" "}
           <ArrowIcon direction="down" />
         </a>
       </div>
-    </div>
-    <div class="hero-foot">
-      <p class="hero-hashtags">
+      <p class="home-hashtags">
         {hashtags.map((hashtag) => (
           <span>{hashtag}</span>
         ))}
       </p>
-      <a
-        href="#experiences"
-        aria-label={t("เลื่อนลงเพื่อสำรวจร้าน", "Scroll to explore the café")}
-      >
-        <ArrowIcon direction="down" />
-      </a>
     </div>
-  </section>
+  </div>
   {page.venueProblem && (
     <ContentUnavailable
       detail={
@@ -156,10 +150,7 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     />
   )}
 
-  <HomeIntroduction
-    locale={locale}
-    cafeOrder={activities.copy.cafeOrder[locale]}
-  />
+  <HomeIntroduction locale={locale} />
 
   <ShopMap locale={locale} activities={activities} home />
   <ActivityAdmission locale={locale} activities={activities} home />

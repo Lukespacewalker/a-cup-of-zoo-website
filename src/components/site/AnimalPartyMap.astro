@@ -62,90 +62,18 @@ const detailHref = (id: string) => `#party-${id}`;
 >
   <header class="party-intro">
     <Heading id="animal-parties-title">
-      {t("สมาชิกที่นี่มีใครกันบ้าง?", "Who lives here?")}
+      {t(
+        "หมา แมว และสัตว์เอ็กโซติกของเรา",
+        "Our dogs, cats and exotic animals",
+      )}
     </Heading>
     <p>
       {t(
-        "รู้จักเพื่อนสัตว์ แล้วโหวดใจให้พรรคโปรด",
-        "Meet our animal friends and give your favourite party a heart.",
+        "ที่ร้านมีสัตว์กว่า 20 ชนิด ทั้งน้องหมาปอม แมวเมนคูน เมียร์แคท แพรรีด็อก และจิ้งจอก เลือกกลุ่มที่อยากรู้จักบนแผนภาพเพื่อดูสมาชิกได้เลย",
+        "More than 20 kinds of animals live here, from Pomeranians and Maine Coons to meerkats, prairie dogs and foxes. Choose a group on the illustrated map to meet its members.",
       )}
     </p>
   </header>
-
-  <section class="party-leaderboard" aria-labelledby="party-leaders-title">
-    <div class="party-leader-heading">
-      <RankHeading id="party-leaders-title">
-        {t("3 พรรคคะแนนนำ", "Top 3 parties")}
-      </RankHeading>
-      <div class="party-leader-actions">
-        <span class="party-total" hidden={!totals}>
-          <span aria-hidden="true">♡</span> {t("รวม", "Total")}{" "}
-          <strong data-party-total>
-            {totals ? format.format(totals.total) : "—"}
-          </strong>{" "}
-          <span data-party-total-unit>{voteUnit(locale, totals?.total)}</span>
-        </span>
-        <a
-          class="party-refresh"
-          href={localePath(home ? "/" : "/animals/#animal-family", locale)}
-          data-party-refresh
-        >
-          {t("โหลดคะแนนใหม่", "Refresh scores")}
-        </a>
-      </div>
-    </div>
-    <ol
-      class="party-leaders"
-      style={`--podium-art: url("${podiumImage.src}"); --art-width: ${animalMap.width}; --art-height: ${animalMap.height};`}
-      data-party-leaders
-      hidden={leaders.length === 0}
-    >
-      {Array.from({ length: 3 }, (_, index) => {
-        const leader = leaders[index];
-        return (
-          <li data-party-leader data-rank={leader?.rank} hidden={!leader}>
-            <a
-              href={leader ? detailHref(leader.id) : undefined}
-              data-party-link={leader?.id}
-            >
-              <span class="party-podium-portrait" aria-hidden="true" />
-              <span class="party-leader-name" data-leader-name>
-                {leader?.name}
-              </span>
-              <span class="party-leader-score">
-                <strong data-leader-count>
-                  {leader && format.format(leader.count)}
-                </strong>{" "}
-                <span data-leader-unit>{voteUnit(locale, leader?.count)}</span>
-              </span>
-              <span class="party-podium-rank">
-                <span class="party-sr-only">{t("อันดับ ", "Rank ")}</span>
-                <span data-place>{leader?.rank}</span>
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
-    <p
-      class="party-score-note"
-      data-party-zero
-      hidden={!totals || leaders.length > 0}
-    >
-      {t(
-        "ทุกพรรคเริ่มที่ 0 คะแนน โหวตแรกของคุณจะเปิดอันดับ",
-        "Every party starts at zero. Cast the first vote to open the leaderboard.",
-      )}
-    </p>
-    <p
-      class="party-score-note"
-      data-party-unavailable
-      hidden={!!totals}
-      role="status"
-    >
-      {t("โหลดคะแนนไม่ได้ในตอนนี้", "Scores are temporarily unavailable.")}
-    </p>
-  </section>
 
   <div class="party-map-layout">
     <figure class="party-map" id="animal-party-map">
@@ -317,6 +245,81 @@ const detailHref = (id: string) => `#party-${id}`;
       )}
     </div>
   </div>
+  <section class="party-leaderboard" aria-labelledby="party-leaders-title">
+    <div class="party-leader-heading">
+      <RankHeading id="party-leaders-title">
+        {t("3 พรรคคะแนนนำ", "Top 3 parties")}
+      </RankHeading>
+      <div class="party-leader-actions">
+        <span class="party-total" hidden={!totals}>
+          <span aria-hidden="true">♡</span> {t("รวม", "Total")}{" "}
+          <strong data-party-total>
+            {totals ? format.format(totals.total) : "—"}
+          </strong>{" "}
+          <span data-party-total-unit>{voteUnit(locale, totals?.total)}</span>
+        </span>
+        <a
+          class="party-refresh"
+          href={localePath(home ? "/" : "/animals/#animal-family", locale)}
+          data-party-refresh
+        >
+          {t("โหลดคะแนนใหม่", "Refresh scores")}
+        </a>
+      </div>
+    </div>
+    <ol
+      class="party-leaders"
+      style={`--podium-art: url("${podiumImage.src}"); --art-width: ${animalMap.width}; --art-height: ${animalMap.height};`}
+      data-party-leaders
+      hidden={leaders.length === 0}
+    >
+      {Array.from({ length: 3 }, (_, index) => {
+        const leader = leaders[index];
+        return (
+          <li data-party-leader data-rank={leader?.rank} hidden={!leader}>
+            <a
+              href={leader ? detailHref(leader.id) : undefined}
+              data-party-link={leader?.id}
+            >
+              <span class="party-podium-portrait" aria-hidden="true" />
+              <span class="party-leader-name" data-leader-name>
+                {leader?.name}
+              </span>
+              <span class="party-leader-score">
+                <strong data-leader-count>
+                  {leader && format.format(leader.count)}
+                </strong>{" "}
+                <span data-leader-unit>{voteUnit(locale, leader?.count)}</span>
+              </span>
+              <span class="party-podium-rank">
+                <span class="party-sr-only">{t("อันดับ ", "Rank ")}</span>
+                <span data-place>{leader?.rank}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    <p
+      class="party-score-note"
+      data-party-zero
+      hidden={!totals || leaders.length > 0}
+    >
+      {t(
+        "ทุกพรรคเริ่มที่ 0 คะแนน โหวตแรกของคุณจะเปิดอันดับ",
+        "Every party starts at zero. Cast the first vote to open the leaderboard.",
+      )}
+    </p>
+    <p
+      class="party-score-note"
+      data-party-unavailable
+      hidden={!!totals}
+      role="status"
+    >
+      {t("โหลดคะแนนไม่ได้ในตอนนี้", "Scores are temporarily unavailable.")}
+    </p>
+  </section>
+
   <noscript>
     <p>
       {t(

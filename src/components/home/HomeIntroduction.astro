@@ -7,9 +7,8 @@ import catPortrait from "../../assets/site/cat-portrait.png";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 interface Props {
   locale: Locale;
-  cafeOrder: string;
 }
-const { locale, cafeOrder } = Astro.props;
+const { locale } = Astro.props;
 const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
 const paths = [
@@ -33,10 +32,10 @@ const paths = [
     image: catPortrait,
     path: "/animals/",
     label: "02 / ANIMAL FRIENDS",
-    title: t("ทำความรู้จักเพื่อนใหม่", "A few friendly faces"),
+    title: t("หมา แมว และสัตว์เอ็กโซติก", "Dogs, cats and exotic animals"),
     copy: t(
-      "พบเพื่อนสัตว์ทั้งใน Indoor และ Outdoor",
-      "Meet our animal friends indoors and out.",
+      "แวะหาน้องหมาน้องแมวในห้องเล่น ดูเมียร์แคทในโซน Indoor แล้วไปเยี่ยมบ้านจิ้งจอกในสวน",
+      "Visit the dogs and cats in their playroom, see the meerkats indoors, then head into the garden to find the foxes.",
     ),
     link: t("พบเพื่อนสัตว์", "Meet the animals"),
     alt: t(
@@ -109,8 +108,4 @@ const paths = [
       </a>
     ))}
   </div>
-  <p class="cafe-admission">
-    {t("โซนคาเฟ่ไม่มีค่าเข้า", "The café has no admission fee")} · {cafeOrder}
-    <a href="#passes">{t("ดูแพ็กเกจ", "See the passes")}</a>
-  </p>
 </section>

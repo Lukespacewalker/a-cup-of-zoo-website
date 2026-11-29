@@ -3,6 +3,11 @@ import { fixtureVenue } from "../content/fixture-data";
 import { englishAdmission } from "./activities";
 import type { Locale } from "./locale";
 
+export const petWelcome = {
+  th: "พาหมา แมว หรือสัตว์เลี้ยงอื่น ๆ ของคุณมาเที่ยวด้วยได้",
+  en: "Your own dog, cat or other pet is welcome.",
+};
+
 // Known source strings only: changed CMS Thai text is never silently treated as translated.
 const source = fixtureVenue.content;
 const translations: Record<string, string> = {

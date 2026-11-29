@@ -168,7 +168,7 @@ test("home header receives clicks above the media on desktop and mobile", async 
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("วันนี้กินอะไรดี… มีเพื่อนรออยู่");
-    await expect(page.locator(".hero-hashtags")).toContainText("#คาเฟ่สัตว์คลองหก");
+    await expect(page.locator(".home-hashtags")).toContainText("#คาเฟ่สัตว์คลองหก");
     if (width === 390) {
       const toggle = page.getByRole("button", { name: "เมนู", exact: true });
       await expect(toggle).toHaveText("");
@@ -284,7 +284,7 @@ test("hero headings and actions fit inside the hero at large text sizes", async 
       await page.goto(route);
       await page.addStyleTag({ content: ":root { font-size: 32px; }" });
       await page.evaluate(() => document.fonts.ready);
-      const fits = await page.locator(".garden-hero, .page-hero").evaluate(hero => {
+      const fits = await page.locator("[data-home-overview], .page-hero").evaluate(hero => {
         const { top, bottom } = hero.getBoundingClientRect();
         return Array.from(hero.querySelectorAll("h1, h1 span, .hero-actions a, .page-hero__actions a")).every(element => {
           const text = document.createRange();

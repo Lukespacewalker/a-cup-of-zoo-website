@@ -103,10 +103,12 @@ test("animal links on the shop map open the matching animal profile", async ({ p
 test("home packages follow the map, and activities packages precede the map", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/`);
+    await expect(page.locator(".garden-hero + .visit-summary")).toHaveCount(1);
     const sections = page.locator("main > .shell > section");
-    await expect(sections.nth(2)).toHaveAttribute("id", "garden");
-    await expect(sections.nth(3)).toHaveAttribute("id", "passes");
-    await expect(sections.nth(3).locator(".activity-pass")).toHaveCount(4);
+    await expect(sections.nth(0)).toHaveAttribute("id", "experiences");
+    await expect(sections.nth(1)).toHaveAttribute("id", "garden");
+    await expect(sections.nth(2)).toHaveAttribute("id", "passes");
+    await expect(sections.nth(2).locator(".activity-pass")).toHaveCount(4);
     await expect(page.locator("[data-shop-map]")).toHaveCount(1);
     await page.locator("[data-map-activities]").click();
     await expect(page).toHaveURL(new RegExp(`${prefix}/activities/#garden$`));

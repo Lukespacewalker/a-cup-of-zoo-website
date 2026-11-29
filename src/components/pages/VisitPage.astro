@@ -14,7 +14,7 @@ import { loadPage } from "../../lib/content/load-page";
 import { allowedExternalUrl } from "../../lib/business/links";
 import { venuePhoneLabel, venuePhones } from "../../lib/business/contact";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
-import { localizedVenue } from "../../lib/i18n/venue";
+import { localizedVenue, petWelcome } from "../../lib/i18n/venue";
 
 interface Props {
   locale: Locale;
@@ -72,7 +72,10 @@ const options = [
 >
   <div class="visit">
     <header class="visit-heading">
-      <h1 id="visit-title">{t("แวะมาหาเราที่ร้าน", "Plan your visit")}</h1>
+      <div>
+        <h1 id="visit-title">{t("แวะมาหาเราที่ร้าน", "Plan your visit")}</h1>
+        <p>{petWelcome[locale]}</p>
+      </div>
       <nav class="visit-jump" aria-label={t("ในหน้านี้", "On this page")}>
         <a href="#visit-hours">
           {t("เวลาเปิดร้าน", "Opening hours")} <ArrowIcon direction="down" />
@@ -313,6 +316,10 @@ const options = [
     margin: 0;
     font-size: clamp(2rem, 1.25rem + 3vw, 3.9rem);
     line-height: 1.25;
+  }
+
+  .visit-heading p {
+    margin: 0.5rem 0 0;
   }
 
   .visit-jump {

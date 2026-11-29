@@ -1,0 +1,173 @@
+---
+import type { PublicVenueDto } from "@lukespace-cms/client";
+import { regularHoursRanges } from "../../lib/business/format-hours";
+import type { StorefrontActivities } from "../../lib/content/storefront-activities";
+import { localePath, translator, type Locale } from "../../lib/i18n/locale";
+import ArrowIcon from "../site/ArrowIcon.astro";
+
+interface Props {
+  locale: Locale;
+  activities: StorefrontActivities;
+  content?: PublicVenueDto["content"];
+  maps: string | null;
+}
+const { locale, activities, content, maps } = Astro.props;
+const t = translator(locale);
+const hours = regularHoursRanges(content?.regularHours ?? [], locale);
+---
+
+<section
+  class="visit-summary"
+  aria-label={t("ข้อมูลก่อนมาเที่ยว", "Visit at a glance")}
+>
+  <div class="summary-passes">
+    <h2>
+      <a href="#passes">
+        {t("แพ็กเกจเข้าชม", "Admission passes")} <ArrowIcon direction="down" />
+      </a>
+    </h2>
+    <dl>
+      <div>
+        <dt lang="en">Free Zone</dt>
+        <dd>{t("ไม่มีค่าเข้า", "Free entry")}</dd>
+      </div>
+      {activities.passes.map((pass) => (
+        <div>
+          <dt>{pass.name[locale]}</dt>
+          <dd>
+            {pass.price} {t("บาท/คน", "THB/person")}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="order-note">Free Zone · {activities.copy.cafeOrder[locale]}</p>
+  </div>
+  {content && (
+    <>
+      <div class="summary-hours">
+        <h2>{t("เวลาเปิดปกติ", "Regular hours")}</h2>
+        {hours.length > 0 ? (
+          <dl>
+            {hours.map(({ days, hours }) => (
+              <div>
+                <dt>{days}</dt>
+                <dd>{hours}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p>
+            {t(
+              "สอบถามเวลาเปิดกับทางร้าน",
+              "Contact the café for opening hours.",
+            )}
+          </p>
+        )}
+        <a
+          class="summary-link"
+          href={localePath("/visit/#visit-hours", locale)}
+        >
+          {t("เช็กวันหยุด", "Holiday hours")} <ArrowIcon />
+        </a>
+      </div>
+      <div>
+        <h2>{t("ที่ตั้ง", "Location")}</h2>
+        <p>{content.locationLabel}</p>
+        {maps && (
+          <a class="summary-link" href={maps}>
+            {t("เปิดแผนที่", "Open map")} <ArrowIcon />
+          </a>
+        )}
+        <a
+          class="summary-link"
+          href={localePath("/visit/#from-bangkok", locale)}
+        >
+          {t(
+            "สายสีแดงลงรังสิต แล้วต่อแท็กซี่",
+            "Red Line to Rangsit, then a taxi",
+          )}{" "}
+          <ArrowIcon />
+        </a>
+      </div>
+    </>
+  )}
+</section>
+
+<style>
+  .visit-summary {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: clamp(1rem, 3vw, 3rem);
+    border-block-end: 1px solid var(--line);
+    padding-block: 1.35rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .visit-summary > div + div {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: clamp(1rem, 3vw, 3rem);
+  }
+  h2,
+  p,
+  dl,
+  dd {
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.25rem;
+    margin-block-end: 0.4rem;
+  }
+  h2 a,
+  .summary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-block-size: 1.65rem;
+    color: var(--leaf);
+    text-underline-offset: 0.2em;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+  }
+  dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-note {
+    margin-block-start: 0.35rem;
+    color: var(--muted-text);
+    font-size: 0.85rem;
+  }
+  .summary-link {
+    display: flex;
+    width: fit-content;
+    font-size: 0.9rem;
+    margin-block-start: 0.2rem;
+  }
+  @media (max-width: 700px) {
+    .visit-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+      padding-block: 1rem;
+      font-size: 0.875rem;
+    }
+    h2 {
+      font-size: 1.1rem;
+    }
+    .summary-passes {
+      grid-column: 1 / -1;
+      border-block-end: 1px solid var(--line);
+      padding-block-end: 0.65rem;
+    }
+    .visit-summary > .summary-passes + .summary-hours {
+      border: 0;
+      padding: 0;
+    }
+    .summary-link {
+      font-size: 0.875rem;
+    }
+  }
+</style>
