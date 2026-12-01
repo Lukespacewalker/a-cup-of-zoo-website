@@ -139,18 +139,19 @@ test("theme control responds to keyboard activation and persists after navigatio
   await expect(page.getByRole("button", { name: "โหมดมืด", exact: true })).toBeVisible();
 });
 
-test("photo journal supports visible keyboard focus and reduced motion", async ({ page }) => {
+test("homepage section shortcuts support visible keyboard focus and reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.getByRole("link", { name: "พบเจ้าเหมียวและเพื่อนสัตว์", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/animals\/#cat-room$/);
-  await page.goto("/");
-  const friends = page.getByRole("link", { name: "พบเพื่อนริมบ่อและสัตว์อื่น ๆ", exact: true });
-  await friends.focus();
-  await expect(friends).toBeFocused();
-  expect(await friends.evaluate((link) => link.matches(":focus-visible") && getComputedStyle(link).outlineStyle !== "none")).toBe(true);
-  expect(await friends.evaluate((link) => getComputedStyle(link).transitionDuration)).toBe("0s");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/animals\/$/);
+  for (const prefix of ["", "/en"]) {
+    await page.goto(prefix + "/");
+    for (const target of ["#animal-family", "#garden"]) {
+      const link = page.locator(`[data-hero-actions] a[href="${target}"]`);
+      await link.focus();
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((element) => element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none")).toBe(true);
+      expect(await link.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(prefix + "/" + target);
+      await expect(page.locator(target)).toBeInViewport();
+    }
+  }
 });

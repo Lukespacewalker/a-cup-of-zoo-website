@@ -38,6 +38,20 @@ test("both languages and home use the same 14-party ballot and keep old links wo
         siteFont,
       );
       await expect(board.locator("[data-party-pin]")).toHaveCount(14);
+      if (path === "/") {
+        const highlights = board.locator(".party-highlights a");
+        await expect(highlights).toHaveCount(4);
+        for (const link of await highlights.all()) {
+          await link.scrollIntoViewIfNeeded();
+          expect(await link.locator("img").evaluate(async (img) => {
+            await img.decode();
+            return img.naturalWidth > 0;
+          })).toBe(true);
+        }
+        await highlights.first().click();
+        await expect(board.locator('[data-party-sheet="dog"] h3')).toBeFocused();
+        await page.goto(prefix + path);
+      }
       const fullSize = board.getByRole("link", {
         name: prefix ? "View full-size illustration" : "ดูภาพขนาดเต็ม",
       });
@@ -70,7 +84,7 @@ test("both languages and home use the same 14-party ballot and keep old links wo
   await expect(page.locator('[data-resident="nama"]')).toBeInViewport();
 });
 
-test("map targets and party picker work in keyboard order and on a small viewport", async ({
+test("map targets and the group directory work in keyboard order and on a small viewport", async ({
   page,
 }) => {
   for (const width of [320, 390, 1440]) {
@@ -114,11 +128,27 @@ test("map targets and party picker work in keyboard order and on a small viewpor
     await page.keyboard.press("Tab");
     await expect(dog.locator("[data-party-vote]")).toBeFocused();
 
-    const picker = page.getByRole("combobox", {
-      name: "Choose an animal party",
-    });
-    await picker.selectOption("poultry");
-    await page.getByRole("button", { name: "View party", exact: true }).click();
+    const directory = page.locator(".party-directory");
+    await directory.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    const choices = directory.getByRole("link");
+    await expect(choices).toHaveCount(14);
+    const boxes = await choices.evaluateAll(links =>
+      links.map(link => {
+        const { width, height } = link.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    for (const box of boxes) {
+      expect(box.width).toBeCloseTo(boxes[0].width, 0);
+      expect(box.height).toBeCloseTo(boxes[0].height);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+    await expect(directory.locator('[data-party-link="dog"]')).toHaveAttribute("aria-current", "location");
+    await directory.getByRole("link", { name: "Chickens, ducks & geese" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(directory).not.toHaveAttribute("open", "");
     const poultry = page.locator('[data-party-sheet="poultry"]');
     await expect(poultry).toBeVisible();
     await expect(poultry).toBeInViewport();
@@ -134,12 +164,35 @@ test("map targets and party picker work in keyboard order and on a small viewpor
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const pinBox = await pin.boundingBox();
-    expect(pinBox?.width).toBeGreaterThanOrEqual(44);
-    expect(pinBox?.height).toBeGreaterThanOrEqual(44);
+    const pinBoxes = await page.locator("[data-party-pin]").evaluateAll(pins =>
+      pins.map(pin => pin.getBoundingClientRect().toJSON()),
+    );
+    for (const [index, pinBox] of pinBoxes.entries()) {
+      expect(pinBox.width).toBeGreaterThanOrEqual(width === 1440 ? 44 : 24);
+      expect(pinBox.height).toBe(pinBox.width);
+      for (const other of pinBoxes.slice(index + 1)) {
+        expect(
+          pinBox.right <= other.left || other.right <= pinBox.left ||
+          pinBox.bottom <= other.top || other.bottom <= pinBox.top,
+        ).toBe(true);
+      }
+    }
     await page.reload();
     await expect(poultry).toBeVisible();
   }
+});
+
+test("the homepage group directory reaches members without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+  const page = await context.newPage();
+  await page.goto("/en/#animal-family");
+  const directory = page.locator(".party-directory");
+  await directory.locator("summary").click();
+  await expect(directory.getByRole("link")).toHaveCount(14);
+  await directory.getByRole("link", { name: "Iguanas", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/#party-iguana$/);
+  await expect(page.locator("#party-iguana h3")).toBeInViewport();
+  await context.close();
 });
 
 test("home aligns both maps and both pages show the illustrated podium", async ({

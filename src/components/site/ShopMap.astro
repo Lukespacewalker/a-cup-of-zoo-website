@@ -2,6 +2,7 @@
 import type { StorefrontActivities } from "../../lib/content/storefront-activities";
 import { Image } from "astro:assets";
 import illustration from "../../assets/owner-brief/shop-map.webp";
+import HomeActivityGuide from "../home/HomeActivityGuide.astro";
 import { shopMapCrop, shopMapStops } from "../../lib/content/shop-map";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 import ArrowIcon from "./ArrowIcon.astro";
@@ -19,7 +20,15 @@ const stops = shopMapStops(
   activities.mapStops,
   activities.admissionRules.outdoorReturnTime,
 );
-const href = (path: string) => localePath(path, locale);
+function stopHref(stop: (typeof stops)[number]) {
+  if (home) {
+    if (stop.id === "koi") return "#koi";
+    if (stop.id === "goat") return "#goat-milk";
+    if (stop.path === "/visit/") return "#visit-hours";
+    if (stop.path.includes("#")) return stop.path.slice(stop.path.indexOf("#"));
+  }
+  return localePath(stop.path, locale);
+}
 const alt = t(
   "แผนผังร้าน: คาเฟ่ สวนทะเลทราย และบ้านพี่เต่าอยู่ใกล้ทางเข้า สวนญี่ปุ่นและบ่อปลาอยู่กลางร้าน บ้านจิ้งจอก กระต่าย และแพะอยู่ด้านใน",
   "Shop map: the café, desert garden and Turtle Zone are near the entrance, the Japanese garden and pond are in the centre, and the fox, rabbit and goat houses are further inside.",
@@ -33,13 +42,18 @@ const alt = t(
 >
   <div class:list={["shop-map", { shell: !home }]} data-shop-map>
     <header class="shop-map-heading" data-map-heading>
-      <p class="chapter-label">
-        {t("แผนที่วันสบาย ๆ ของคุณ", "A little map. A whole afternoon.")}
-      </p>
+      {!home && (
+        <p class="chapter-label">
+          {t("แผนที่วันสบาย ๆ ของคุณ", "A little map. A whole afternoon.")}
+        </p>
+      )}
       <h2 id="shop-map-title">
-        {t("มาครั้งเดียว เที่ยวได้หลายมุม", "One visit, plenty to explore")}
+        {home
+          ? t("กิจกรรมและแผนผังร้าน", "Activities & café map")
+          : t("มาครั้งเดียว เที่ยวได้หลายมุม", "One visit, plenty to explore")}
       </h2>
     </header>
+    {home && <HomeActivityGuide locale={locale} activities={activities} />}
     <div class="shop-map-toolbar" data-map-controls hidden>
       <p id="shop-map-help">
         {t(
@@ -201,7 +215,7 @@ const alt = t(
               <h3 tabindex="-1">{stop.title}</h3>
               <p>{stop.copy}</p>
               <p class="map-stop-note">{stop.note}</p>
-              <a class="cafe-link" href={href(stop.path)}>
+              <a class="cafe-link" href={stopHref(stop)}>
                 {stop.link}
                 <ArrowIcon />
               </a>
@@ -211,13 +225,12 @@ const alt = t(
         <a
           class="map-section-link"
           data-map-activities={home ? "" : undefined}
-          href={href(home ? "/activities/#garden" : "/activities/#passes")}
+          href={
+            home ? "#experiences" : localePath("/activities/#passes", locale)
+          }
         >
           {home
-            ? t(
-                "สำรวจต่อ · กิจกรรมและแพ็กเกจ",
-                "Keep exploring · Activities & passes",
-              )
+            ? t("ดูราคากิจกรรมเสริม", "See optional activity prices")
             : t("กลับไปดูแพ็กเกจและราคา", "Back to passes & prices")}
           <ArrowIcon />
         </a>
@@ -231,7 +244,7 @@ const alt = t(
           <ul class="map-static-stops">
             {stops.map((stop) => (
               <li>
-                <a href={href(stop.path)}>
+                <a href={stopHref(stop)}>
                   {stop.number ? `${stop.number}. ` : ""}
                   {stop.title}
                 </a>

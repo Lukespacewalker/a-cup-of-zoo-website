@@ -2,7 +2,7 @@
 .garden-hero {
   position: relative;
   isolation: isolate;
-  min-height: clamp(22rem, 53svh, 34rem);
+  min-height: clamp(26rem, 55svh, 38rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-block: 1.75rem 1rem;
@@ -106,18 +106,65 @@
   color: #fffaf0;
 }
 .hero-actions {
-  display: flex;
-  gap: 0.75rem 1.5rem;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block-end: 1px solid var(--line);
 }
-.home-shortcuts {
-  padding-block: 0.85rem;
+.hero-actions a {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.7rem 2rem;
+  align-items: center;
+  min-block-size: 3.75rem;
+  padding: 0.6rem clamp(0.65rem, 2vw, 1.6rem);
+  gap: 0.6rem;
+  font-weight: 600;
+  color: var(--cocoa-deep);
+  text-decoration: none;
+  line-height: 1.5;
+}
+.hero-actions a + a {
+  border-inline-start: 1px solid var(--line);
+}
+.hero-actions a:is(:hover, :focus-visible) {
+  background: var(--garden-field);
+  color: var(--leaf);
+}
+.hero-actions a:focus-visible {
+  outline-offset: -3px;
+}
+.home-cafe {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4rem);
+  border-block-end: 1px solid var(--line);
+}
+.home-cafe h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.15rem + 1.8vw, 2.7rem);
+}
+.home-cafe-copy p {
+  max-inline-size: 34rem;
+  margin: 0.65rem 0;
+}
+.home-cafe-photos {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(0.4rem, 1vw, 0.9rem);
+  align-items: end;
+}
+.home-cafe-photos img {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(9rem, 16vw, 14rem);
+  object-fit: cover;
+}
+.home-cafe-photos img:first-child {
+  object-position: center 30%;
+}
+.home-cafe-photos img:last-child {
+  block-size: clamp(8rem, 14vw, 12.5rem);
 }
 .home-hashtags {
   display: flex;
@@ -125,252 +172,8 @@
   gap: 0.2rem 0.55rem;
   font-size: 0.85rem;
   color: var(--muted-text);
-  margin: 0;
 }
-.home-introduction {
-  display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
-  gap: 2rem 5rem;
-  padding-block: clamp(4rem, 8vw, 7rem) 3rem;
-}
-.home-introduction h2,
-.cat-story h2,
-.cafe-table h2,
-.garden-story h2,
-.visit-letter h2 {
-  font-size: clamp(1.9rem, 1rem + 1.9vw, 3rem);
-  line-height: 1.5;
-  font-weight: 400;
-  margin: 0 0 1.3rem;
-  text-wrap: balance;
-}
-.introduction-note {
-  align-self: end;
-}
-.introduction-note .watercolor-animal {
-  width: 8.5rem;
-  margin-left: auto;
-}
-.introduction-note p {
-  color: var(--muted-text);
-  margin: 0.6rem 0 0;
-}
-.experience-paths {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: 1.5rem;
-}
-.experience-paths > a {
-  text-decoration: none;
-  min-width: 0;
-}
-.experience-paths figure {
-  margin: 0 0 1.3rem;
-  aspect-ratio: 1.1;
-  overflow: hidden;
-}
-.experience-paths figure img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-.experience-paths > a:hover img {
-  transform: scale(1.025);
-}
-.path-number {
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  color: var(--muted-text);
-}
-.experience-paths h3 {
-  font-size: 1.45rem;
-  font-weight: 400;
-  margin: 0.6rem 0 0.4rem;
-}
-.experience-paths p {
-  font-size: 0.95rem;
-  color: var(--muted-text);
-  margin: 0 0 0.8rem;
-}
-.path-link {
-  display: inline-flex;
-  gap: 2rem;
-  border-bottom: 1px solid var(--line);
-  padding: 0.35rem 0;
-  font-size: 0.85rem;
-  color: var(--cocoa-deep);
-}
-.cat-story {
-  display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: clamp(2rem, 7vw, 7rem);
-  padding-block: 4rem 6rem;
-  align-items: center;
-  margin-block-start: 2rem;
-  padding-inline: var(--page-inset);
-  background: #343c31;
-  color: #f5efdf;
-  --cocoa: #f5efdf;
-  --cocoa-deep: #fff8e8;
-  --ink: #f5efdf;
-  --muted-text: #d5d8c9;
-  --leaf: #d5d8b9;
-  --line: #89917d;
-  --accent-text: #dfc8a2;
-  --fox-ink: #edc1a1;
-}
-.cat-story-photo {
-  margin: 0;
-}
-.cat-story-photo > a {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 0.85;
-}
-.cat-story-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 7%;
-}
-.cat-story-photo figcaption {
-  margin-top: 1rem;
-  text-align: right;
-  font-size: 0.88rem;
-  color: var(--leaf);
-}
-.cat-story-copy > p {
-  color: var(--muted-text);
-  max-width: 28rem;
-}
-.cat-story-copy .story-detail {
-  font-size: 0.9rem;
-}
-.cat-story-small {
-  display: flex;
-  align-items: end;
-  gap: 1.2rem;
-  margin: 2.5rem 0 0;
-}
-.cat-story-small a {
-  flex: 0 0 42%;
-}
-.cat-story-small img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.1;
-  object-fit: cover;
-  object-position: center 75%;
-}
-.cat-story-small figcaption {
-  color: var(--muted-text);
-  font-size: 0.85rem;
-  max-width: 10rem;
-}
-.cafe-table {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
-  padding-block: 4rem 6rem;
-  border-top: 1px solid var(--line);
-}
-.table-copy > p:not(.chapter-label) {
-  max-width: 25rem;
-  color: var(--muted-text);
-}
-.story-sign {
-  width: 11rem;
-  height: auto;
-  margin-top: 2rem;
-}
-.table-photo {
-  margin: 0;
-}
-.table-photo img {
-  width: 100%;
-  height: auto;
-}
-.table-photo figcaption,
-.garden-main figcaption {
-  color: var(--muted-text);
-  margin-top: 0.8rem;
-  font-size: 0.8rem;
-}
-.garden-story {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  padding-block: 4rem 5rem;
-  background: transparent;
-  border-block: 1px solid var(--line);
-  border-radius: 0;
-  padding-inline: 0;
-}
-.garden-heading {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-}
-.garden-heading > .watercolor-animal {
-  width: clamp(7rem, 15vw, 12rem);
-  margin-bottom: 2rem;
-  flex-shrink: 0;
-}
-.garden-main {
-  margin: 0;
-}
-.garden-main img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: center 75%;
-}
-.garden-aside {
-  padding-top: 4rem;
-}
-.garden-aside figure {
-  margin: 0 0 2rem;
-}
-.garden-aside img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.35;
-}
-.garden-aside figcaption {
-  font-size: 0.9rem;
-  color: var(--leaf);
-  margin-top: 0.7rem;
-}
-.garden-aside p {
-  color: var(--muted-text);
-}
-.visit-letter {
-  border-block: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(2rem, 8vw, 6rem);
-  padding-block: 4rem;
-}
-.letter-heading > p {
-  max-width: 30rem;
-  color: var(--muted-text);
-}
-.letter-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  margin-top: 1.5rem;
-}
-.letter-details h3 {
-  margin-top: 0;
-  font-weight: 400;
-}
+
 .cafe-news {
   padding-block: 3rem;
 }
@@ -386,155 +189,61 @@
 }
 @media (max-width: 860px) {
   .garden-hero {
-    min-height: 0;
-    padding-block: 1.25rem 0.5rem;
+    min-height: clamp(20rem, 50svh, 30rem);
+    padding-block: 2rem;
   }
   .hero-copy {
     max-width: 38rem;
   }
   .hero-media__toggle {
-    top: 0.5rem;
+    top: 0.65rem;
     bottom: auto;
   }
   .hero-eyebrow {
     padding-inline-end: 3rem;
   }
-  .home-introduction {
-    gap: 2rem;
-  }
-  .experience-paths {
-    gap: 1.2rem;
-  }
-  .cat-story,
-  .cafe-table {
-    gap: 2.5rem;
-  }
 }
 @media (max-width: 700px) {
   .hero-media__scene::after {
-    background:
-      linear-gradient(
-        0deg,
-        rgb(25 25 19 / 0.9) 0%,
-        rgb(25 25 19 / 0.72) 32%,
-        rgb(25 25 19 / 0.54) 80%,
-        rgb(25 25 19 / 0.44) 100%
-      ),
-      linear-gradient(180deg, rgb(25 25 19 / 0.25), transparent 20%);
-  }
-  .hero-copy {
-    padding-block: 0.25rem 0.85rem;
+    background: linear-gradient(
+      0deg,
+      rgb(25 25 19 / 0.9),
+      rgb(25 25 19 / 0.62) 60%,
+      rgb(25 25 19 / 0.45)
+    );
   }
   .garden-hero h1 {
-    font-size: clamp(1.85rem, 1rem + 4vw, 2.75rem);
-    line-height: 1.4;
-  }
-  .hero-eyebrow {
-    font-size: 0.78rem;
-    margin-bottom: 0.6rem;
+    font-size: clamp(2rem, 1rem + 4.8vw, 3rem);
   }
   .hero-lede {
-    font-size: 0.9rem;
-    margin-block: 0.6rem 0.75rem;
+    font-size: 0.97rem;
+    line-height: 1.7;
   }
+}
+@container (inline-size < 43rem) {
   .hero-actions {
-    gap: 0.5rem 0.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hero-actions .button {
-    padding: 0.65rem 0.8rem;
-    gap: 0.5rem;
+  .hero-actions a {
+    min-block-size: 3.25rem;
   }
-  .hero-actions .cafe-link {
-    font-size: 0.85rem;
-    gap: 0.5rem;
+  .hero-actions a:nth-child(odd) {
+    border-inline-start: 0;
   }
-  .home-introduction {
+  .hero-actions a:nth-child(n + 3) {
+    border-block-start: 1px solid var(--line);
+  }
+  .home-cafe {
     grid-template-columns: 1fr;
-    padding-top: 3.5rem;
+    gap: 1rem;
   }
-  .introduction-note {
-    display: flex;
-    gap: 1.2rem;
-    align-items: center;
-  }
-  .introduction-note .watercolor-animal {
-    width: 5.5rem;
-    order: 2;
-  }
-  .introduction-note p {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-  .experience-paths {
+}
+@container (inline-size < 18rem) {
+  .hero-actions {
     grid-template-columns: 1fr;
-    gap: 2.3rem;
-    margin: 0;
   }
-  .experience-paths figure {
-    aspect-ratio: 1.45;
-    margin-bottom: 0.9rem;
+  .hero-actions a + a {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
   }
-  .experience-paths h3 {
-    font-size: 1.4rem;
-  }
-  .cat-story,
-  .cafe-table,
-  .garden-story,
-  .visit-letter {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    padding-block: 3rem;
-  }
-  .cat-story-photo > a {
-    aspect-ratio: 0.94;
-  }
-  .cat-story-copy h2 {
-    max-width: 30rem;
-  }
-  .cat-story-small {
-    max-width: 28rem;
-  }
-  .table-photo {
-    grid-row: 1;
-  }
-  .story-sign {
-    width: 9rem;
-  }
-  .garden-aside {
-    padding-top: 0;
-  }
-  .garden-aside figure {
-    max-width: 24rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .experience-paths figure img {
-    transition: none;
-  }
-}
-@media (max-width: 380px) {
-  .garden-hero h1 {
-    font-size: 1.5rem;
-  }
-  .hero-lede {
-    line-height: 1.55;
-  }
-}
-@media (max-width: 560px) {
-  .garden-heading > .watercolor-animal {
-    width: min(5.5rem, 30%);
-  }
-  .garden-story {
-    padding: 2rem 0;
-  }
-}
-
-@container (inline-size < 38rem) {
-  .visit-letter {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-#garden-story {
-  scroll-margin-top: 7rem;
 }

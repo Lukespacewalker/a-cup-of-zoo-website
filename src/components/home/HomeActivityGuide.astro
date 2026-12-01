@@ -1,0 +1,139 @@
+---
+import { Image } from "astro:assets";
+import {
+  animalZonePhotos,
+  freeActivityPhotos,
+} from "../../lib/content/activity-photos";
+import type { StorefrontActivities } from "../../lib/content/storefront-activities";
+import { translator, type Locale } from "../../lib/i18n/locale";
+
+interface Props {
+  locale: Locale;
+  activities: StorefrontActivities;
+}
+const { locale, activities } = Astro.props;
+const t = translator(locale);
+const { copy, animalZones } = activities;
+const groups = [
+  {
+    name: t("คาเฟ่และสวน", "Café & garden"),
+    photo: freeActivityPhotos.garden,
+    activities: [
+      copy.freeFood,
+      copy.freeGarden,
+      copy.freeBoat,
+      copy.freePond,
+      copy.freeViewing,
+    ],
+    note: copy.freePondNote[locale],
+    access: "Free Zone",
+    target: "#free-zone",
+  },
+  {
+    name: copy.indoorIncludes[locale],
+    photo: animalZonePhotos.indoor[0],
+    activities: animalZones.indoor,
+    note: "",
+    access: t("Indoor หรือ All Zone Pass", "Indoor or All Zone Pass"),
+    target: "#one-zone",
+  },
+  {
+    name: copy.outdoorIncludes[locale],
+    photo: animalZonePhotos.outdoor[0],
+    activities: animalZones.outdoor,
+    note: copy.freeViewingNote[locale],
+    access: t("Outdoor หรือ All Zone Pass", "Outdoor or All Zone Pass"),
+    target: "#outdoor-pass",
+  },
+];
+---
+
+<div class="activity-guide" id="garden-story">
+  {groups.map((group) => (
+    <article>
+      <Image
+        src={group.photo}
+        alt=""
+        widths={[240, 400, 640]}
+        sizes="(max-width: 680px) 25vw, 30vw"
+        loading="lazy"
+      />
+      <div>
+        <h3>{group.name}</h3>
+        <ul>
+          {group.activities.map((activity) => (
+            <li>{activity[locale]}</li>
+          ))}
+        </ul>
+        {group.note && <p>{group.note}</p>}
+        <a href={group.target}>{group.access}</a>
+      </div>
+    </article>
+  ))}
+</div>
+<style>
+  .activity-guide {
+    display: grid;
+    overflow-wrap: anywhere;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.75rem);
+    margin-block: 1.5rem 2rem;
+  }
+  article {
+    border-block-start: 1px solid var(--line);
+  }
+  img {
+    width: 100%;
+    height: auto;
+    align-self: start;
+    aspect-ratio: 2.7;
+    object-fit: cover;
+  }
+  h3 {
+    margin: 0.65rem 0 0.2rem;
+    font-size: 1.2rem;
+  }
+  ul {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    line-height: 1.55;
+  }
+  p {
+    color: var(--muted-text);
+    margin: 0.45rem 0 0;
+    font-size: 0.9rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2rem;
+    color: var(--leaf);
+    text-underline-offset: 0.2em;
+  }
+  @media (max-width: 680px) {
+    .activity-guide {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(4rem, 24%) minmax(0, 1fr);
+      gap: 1rem;
+      padding-block-start: 0.8rem;
+    }
+    h3 {
+      margin-block-start: 0;
+    }
+    img {
+      aspect-ratio: 1;
+    }
+  }
+  @container (width < 16rem) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    img {
+      aspect-ratio: 2.7;
+    }
+  }
+</style>

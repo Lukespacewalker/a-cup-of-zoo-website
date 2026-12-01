@@ -167,12 +167,13 @@ test("the food and drinks covers open the owner’s Heyzine books in a new tab",
   }
 });
 
-test("home stories follow the owner order and club artwork fits phones and desktop", async ({ page }) => {
+test("home café photos introduce the visit and club artwork follows the visitor guide", async ({ page }) => {
   for (const {width, route} of [{width: 320, route: "/"}, {width: 1440, route: "/en/"}]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(route);
-    const stories = page.locator(".cafe-table + .cat-story + .garden-story");
-    await expect(stories).toHaveCount(1);
+    const photos = page.locator(".home-cafe-photos img");
+    await expect(photos).toHaveCount(2);
+    await expect(page.locator("#visit-guide + .club-invitation")).toHaveCount(1);
     const invitation = page.locator(".club-invitation");
     for (const className of ["club-invitation__mascot", "club-invitation__card"]) {
       const image = invitation.locator(`img.${className}`);

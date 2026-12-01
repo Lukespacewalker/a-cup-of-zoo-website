@@ -238,53 +238,6 @@
 .food-section {
   padding-top: 2rem;
 }
-.wishing-story {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 5rem);
-  align-items: center;
-  padding-block: 3rem;
-  margin-block: 1rem 3rem;
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 1.5rem;
-}
-.wishing-photo {
-  min-width: 0;
-  margin: 0;
-}
-.wishing-photo img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-.wishing-photo figcaption {
-  text-align: center;
-  color: var(--muted-text);
-  font-size: 0.85rem;
-  margin-top: 0.65rem;
-}
-.wishing-copy {
-  min-width: 0;
-}
-.wishing-copy h2 {
-  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
-  line-height: 1.5;
-  font-weight: 400;
-  margin: 0 0 1rem;
-}
-.wishing-copy > p:not(.chapter-label) {
-  color: var(--muted-text);
-  max-width: 34rem;
-}
-.wishing-copy .cafe-link {
-  margin-top: 0.7rem;
-}
-.wishing-mascot {
-  width: 5.5rem;
-  margin-bottom: 1rem;
-}
-
 @media (max-width: 700px) {
   .page-intro {
     padding: 2rem 0 1.2rem;
@@ -319,26 +272,6 @@
     object-fit: contain;
     object-position: left;
   }
-  .wishing-story {
-    grid-template-columns: 1fr;
-    gap: 1.4rem;
-  }
-  .wishing-copy {
-    position: relative;
-  }
-  .wishing-mascot {
-    margin: 0 0 1rem;
-  }
-  .wishing-copy .chapter-label {
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-  }
-  .wishing-copy h2 {
-    font-size: clamp(1.5rem, 5.6vw, 2rem);
-  }
-  .wishing-copy > p:not(.chapter-label) {
-    clear: both;
-  }
 }
 @media (max-width: 560px) {
   .page-intro h1 {
@@ -347,8 +280,5 @@
   .page-intro__fox {
     transform: scale(0.75);
     transform-origin: right top;
-  }
-  .wishing-photo figcaption {
-    font-size: 0.75rem;
   }
 }

@@ -117,7 +117,7 @@ test("switching locale retains matching page and category hash on mobile", async
   await page.getByRole('link', { name: 'TH (Thai)', exact: true }).click();
   await expect(page).toHaveURL(/\/cafe\/food\/#plant-based$/);
   await page.goto('/en/');
-  await page.locator('.experience-paths a[href="/en/cafe/"]').click();
+  await page.locator('.home-cafe a[href="/en/cafe/"]').click();
   await page.getByRole("navigation", { name: "Café and menus" }).getByRole("link", { name: "Food", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/cafe\/food\/$/);
   await page.getByRole('button', { name: 'Open navigation' }).click();

@@ -4,10 +4,11 @@ test("home actions and mobile navigation reach the menu and visit pages", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const actions = page.locator("[data-hero-actions]");
-  await expect(actions.getByRole("link", { name: "สำรวจประสบการณ์" })).toBeInViewport();
-  await expect(actions.getByRole("link", { name: "วางแผนมาเที่ยว" })).toBeInViewport();
-  await actions.getByRole("link", { name: "สำรวจประสบการณ์" }).click();
-  await page.locator('.experience-paths a[href="/cafe/"]').click();
+  await expect(actions.getByRole("link", { name: "แผนผังและกิจกรรม" })).toBeInViewport();
+  await expect(actions.getByRole("link", { name: "เวลาเปิดและการเดินทาง" })).toBeInViewport();
+  await actions.getByRole("link", { name: "แผนผังและกิจกรรม" }).click();
+  await expect(page.locator("#garden")).toBeInViewport();
+  await page.locator('.home-cafe a[href="/cafe/"]').click();
   await page.getByRole("navigation", { name: "หน้าคาเฟ่และเมนู" }).getByRole("link", { name: "อาหาร", exact: true }).click();
   await expect(page.locator("[data-menu-code]")).toHaveCount(47);
   await expect(page.locator("#site-nav")).toHaveAttribute("data-enhanced", "");

@@ -6,12 +6,10 @@ import {
 } from "../../lib/content/storefront-activities";
 import { storefrontText } from "../../lib/content/storefront-copy";
 import ShopMap from "../site/ShopMap.astro";
-import "../../styles/activities.css";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
-import ActivityPhoto from "../site/ActivityPhoto.astro";
+import ActivityExtras from "../site/ActivityExtras.astro";
 import ActivityPhotoDialog from "../site/ActivityPhotoDialog.astro";
-import { extraActivityPhotos } from "../../lib/content/activity-photos";
 import ContentUnavailable from "../content/ContentUnavailable.astro";
 import { loadPage } from "../../lib/content/load-page";
 import { translator, type Locale } from "../../lib/i18n/locale";
@@ -24,13 +22,7 @@ const [page, activities] = await Promise.all([
   loadPage(),
   loadStorefrontContent("activities", activitiesSeed, Astro.locals),
 ]);
-const { experiences, animalFood, passes } = activityView(activities, locale);
-const includedExtras: Partial<
-  Record<(typeof experiences)[number]["id"], string>
-> = {
-  basket: activities.copy.basketInclusion[locale],
-  ema: activities.copy.emaInclusion[locale],
-};
+const { passes } = activityView(activities, locale);
 ---
 
 <SiteLayout
@@ -55,70 +47,6 @@ const includedExtras: Partial<
   {page.venueProblem && <ContentUnavailable />}
   <ActivityAdmission locale={locale} activities={activities} />
   <ShopMap locale={locale} activities={activities} />
-  <section
-    class="activity-section"
-    id="experiences"
-    aria-labelledby="experiences-title"
-  >
-    <h2 id="experiences-title">{activities.copy.extrasTitle[locale]}</h2>
-    <ul class="experience-list" data-activity-gallery>
-      {experiences.map((activity) => (
-        <li id={activity.id}>
-          <ActivityPhoto
-            image={extraActivityPhotos[activity.id]}
-            title={activity.name}
-            note={[activity.note, includedExtras[activity.id]]
-              .filter(Boolean)
-              .join(" ")}
-            locale={locale}
-            captioned={false}
-          />
-          <div>
-            <h3>{activity.name}</h3>
-            <p>{activity.note}</p>
-            {includedExtras[activity.id] && (
-              <p class="experience-inclusion">{includedExtras[activity.id]}</p>
-            )}
-          </div>
-          <p class="experience-price">
-            {activity.originalPrice && (
-              <span>
-                {t("ปกติ ", "Regular price ")}
-                <s>{activity.originalPrice}</s>
-                {t(" บาท", " THB")}
-                <br />
-              </span>
-            )}
-            <strong>
-              {activity.price}
-              {t(" บาท", " THB")}
-            </strong>{" "}
-            / {activity.unit}
-            {includedExtras[activity.id] && (
-              <span class="experience-purchase-label">
-                {t("ราคาซื้อแยก", "Separate purchase")}
-              </span>
-            )}
-          </p>
-        </li>
-      ))}
-    </ul>
-    <h3>{activities.copy.animalFoodTitle[locale]}</h3>
-    <dl class="animal-food-list">
-      {animalFood.map((food) => (
-        <div>
-          <dt>
-            {food.name}
-            {food.note && <small>{food.note}</small>}
-          </dt>
-          <dd>
-            {food.price}
-            {t(" บาท", " THB")}
-          </dd>
-        </div>
-      ))}
-    </dl>
-    <p class="activity-footnote">{activities.copy.extrasFootnote[locale]}</p>
-  </section>
+  <ActivityExtras locale={locale} activities={activities} />
   <ActivityPhotoDialog locale={locale} />
 </SiteLayout>

@@ -1,0 +1,127 @@
+---
+import { translator, type Locale } from "../../lib/i18n/locale";
+
+interface Props {
+  locale: Locale;
+  compact?: boolean;
+}
+const { locale, compact = false } = Astro.props;
+const t = translator(locale);
+const Details = compact ? "details" : "div";
+const rangsitRoute =
+  "https://www.google.com/maps/dir/?api=1&origin=Rangsit+Railway+Station%2C+Pathum+Thani&destination=A+cup+of+zoo+caf%C3%A9%2C+Khlong+Hok%2C+Pathum+Thani&travelmode=driving";
+---
+
+<div class="visit-transit" id="from-bangkok">
+  <h3>
+    {compact
+      ? t("จากกรุงเทพฯ โดยรถไฟหรือแท็กซี่", "From Bangkok by train or taxi")
+      : t(
+          "เดินทางจากกรุงเทพฯ โดยไม่ขับรถ",
+          "Getting here from Bangkok without a car",
+        )}
+  </h3>
+  <p>
+    {t(
+      "เรียกแท็กซี่หรือรถผ่านแอปมาที่ร้านได้โดยตรง โดยปักหมุด A Cup of Zoo คลองหก หรือขึ้นรถไฟฟ้าสายสีแดงลงสถานีรังสิต แล้วต่อแท็กซี่มาที่ร้าน",
+      "Take a taxi or book a ride straight to A Cup of Zoo in Khlong Hok, or take the Red Line to Rangsit and transfer to a taxi.",
+    )}
+  </p>
+  <Details>
+    {compact && (
+      <summary>
+        {t("เส้นทางทีละขั้นและตารางรถไฟ", "Route details and train timetable")}
+      </summary>
+    )}
+    <ol>
+      <li>
+        <strong>
+          {t("นั่งรถไฟฟ้าสายสีแดงไปรังสิต", "Take the Red Line to Rangsit")}
+        </strong>
+        <p>
+          {t(
+            "ถ้ามาด้วย MRT สายสีน้ำเงิน ให้ลงสถานีบางซื่อ (BL11) แล้วเดินตามป้ายไปสถานีกลางกรุงเทพอภิวัฒน์ ขึ้นรถไฟฟ้าสายสีแดงเข้มไปลงสถานีรังสิต ใช้เวลาบนรถไฟประมาณ 23 นาที",
+            "If you’re coming by MRT, take the Blue Line to Bang Sue (BL11) and follow signs to Krung Thep Aphiwat Central Terminal. Board the Dark Red Line to Rangsit, the last stop. The train ride takes about 23 minutes.",
+          )}
+        </p>
+        <a href={`https://www.srtet.co.th/${locale}/fare-timetable`}>
+          {t("ตารางเดินรถสายสีแดง", "Red Line timetable")}
+        </a>
+      </li>
+      <li>
+        <strong>
+          {t(
+            "ต่อแท็กซี่จากสถานีรังสิตมาที่ร้าน",
+            "Take a taxi from Rangsit station to the café",
+          )}
+        </strong>
+        <p>
+          {t(
+            "ใช้หมุด A Cup of Zoo คลองหก เป็นจุดหมาย หรือนำแผนที่ให้คนขับดู จากสถานีถึงร้านประมาณ 20 กม. เผื่อเวลานั่งรถราว 40 นาที ขึ้นอยู่กับการจราจร",
+            "Set your ride app’s destination to A Cup of Zoo in Khlong Hok, or show your taxi driver the map. The café is about 20 km from the station. Allow around 40 minutes for the drive, depending on traffic.",
+          )}
+        </p>
+        <a href={rangsitRoute}>
+          {t(
+            "ดูเส้นทางจากสถานีรังสิตถึงร้าน",
+            "Map from Rangsit station to the café",
+          )}
+        </a>
+      </li>
+    </ol>
+    <p>
+      {t(
+        "ขากลับ นัดรถมารับที่ร้านไปส่งสถานีรังสิต เผื่อเวลารอรถก่อนขึ้นรถไฟฟ้ากลับกรุงเทพฯ",
+        "For the return trip, arrange a pickup at the café for Rangsit station. Allow time for your driver to arrive before your train back to Bangkok.",
+      )}
+    </p>
+  </Details>
+</div>
+
+<style>
+  .visit-transit {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.25rem;
+    scroll-margin-block-start: 1rem;
+  }
+
+  .visit-transit h3 {
+    margin: 0;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+  }
+
+  .visit-transit ol {
+    display: grid;
+    gap: 1rem 2.5rem;
+    padding-inline-start: 1.6rem;
+  }
+
+  .visit-transit p {
+    margin-block: 0.35rem;
+  }
+
+  .visit-transit a {
+    text-underline-offset: 0.25em;
+  }
+
+  .visit-transit summary {
+    width: fit-content;
+    cursor: pointer;
+    min-block-size: 44px;
+    padding-block: 0.6rem;
+    color: var(--leaf);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .visit-transit summary:focus-visible {
+    outline: 2px solid var(--fox-ink);
+    outline-offset: 3px;
+  }
+
+  @container (width > 43.75rem) {
+    .visit-transit ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

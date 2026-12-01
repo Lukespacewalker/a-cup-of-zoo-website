@@ -62,8 +62,27 @@
 .animal-food-list small {
   display: block;
 }
+.activity-section--home .experience-list > li {
+  grid-template-columns: min(7rem, 21%) minmax(0, 1fr) auto;
+  padding-block: 0.8rem;
+}
+.feeding-prices summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.7rem;
+  font-weight: 600;
+  color: var(--leaf);
+}
+.feeding-prices summary:focus-visible {
+  outline: 2px solid var(--fox-ink);
+  outline-offset: 2px;
+}
+.activity-section--home .feeding-prices {
+  margin-block-start: 1rem;
+}
 @media (width <= 700px) {
-  .experience-list > li {
+  .experience-list > li,
+  .activity-section--home .experience-list > li {
     grid-template-columns: min(6.5rem, 28%) minmax(0, 1fr);
     gap: 0.6rem 1rem;
     align-items: start;
@@ -76,7 +95,8 @@
   }
 }
 @container (inline-size < 19rem) {
-  .experience-list > li {
+  .experience-list > li,
+  .activity-section--home .experience-list > li {
     grid-template-columns: minmax(0, 1fr);
   }
   .experience-list :is(.experience-price, .activity-photo) {

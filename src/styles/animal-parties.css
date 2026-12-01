@@ -29,6 +29,65 @@
   font-size: clamp(1.9rem, 3.1vw, 3rem);
 }
 
+.party-highlights,
+.party-group-list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.party-highlights {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.party-highlights a,
+.party-group-list a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  block-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--cocoa-deep);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.party-highlights a {
+  gap: clamp(0.4rem, 1vw, 0.9rem);
+  padding: 0.45rem;
+  line-height: 1.4;
+}
+
+.party-highlights a > .arrow-icon {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.party-highlight-photo {
+  flex: none;
+  inline-size: clamp(2.75rem, 5vw, 4.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.party-highlights small {
+  display: block;
+  color: var(--muted-text);
+}
+
+.party-highlights a:is(:hover, [aria-current]),
+.party-group-list a:is(:hover, [aria-current]) {
+  border-color: var(--leaf);
+  background: var(--garden-field);
+}
+
 .party-leaderboard {
   padding: 0.65rem clamp(0.75rem, 2.5vw, 1.2rem) 0.9rem;
   margin-block: clamp(0.9rem, 2.5vw, 1.5rem);
@@ -297,6 +356,7 @@
 }
 
 .party-map-art {
+  container-type: inline-size;
   position: relative;
   overflow: hidden;
   border-radius: 2px;
@@ -315,8 +375,9 @@
   left: var(--pin-x);
   display: grid;
   place-items: center;
-  width: clamp(44px, 12%, 96px);
-  height: clamp(44px, 18%, 84px);
+  /* The closest markers are separated by about 9.3% of the map width. */
+  width: clamp(24px, 8.6cqi, 44px);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   text-decoration: none;
@@ -365,35 +426,36 @@
   font-size: 0.875rem;
 }
 
-.party-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  max-width: 100%;
+.party-directory {
+  flex: 1 0 100%;
+  border-block-start: 1px solid var(--line);
 }
 
-.party-picker label {
-  position: relative;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.party-picker :is(select, button) {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 0.3rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  font: inherit;
-  color: var(--ink);
-  background: var(--paper);
-}
-
-.party-picker button {
-  flex: none;
-  color: var(--on-button);
-  background: var(--button);
+.party-directory summary {
+  min-block-size: 44px;
+  align-content: center;
+  padding: 0.4rem 0.35rem;
+  color: var(--cocoa-deep);
+  font-weight: 600;
   cursor: pointer;
+}
+
+.party-directory summary:focus-visible {
+  outline: 2px solid var(--fox-ink);
+  outline-offset: -2px;
+}
+
+.party-group-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.7rem), 1fr));
+  gap: 0.4rem;
+  margin-block: 0.2rem 0.55rem;
+}
+
+.party-group-list a {
+  justify-content: center;
+  padding: 0.35rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .party-sheets {
@@ -616,6 +678,19 @@ img.party-member-portrait {
 @media (max-width: 860px) {
   .party-members {
     grid-template-columns: repeat(auto-fill, minmax(4.8rem, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .party-highlights {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(8rem, 45%)), 1fr)
+    );
+    gap: 0.4rem;
+  }
+  .party-highlights a > .arrow-icon {
+    display: none;
   }
 }
 

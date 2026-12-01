@@ -1,6 +1,9 @@
 import { chromium, expect } from "@playwright/test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 const browser=await chromium.launch(); const page=await browser.newPage({reducedMotion:"reduce"});
-const folder="docs/review/garden-experience-2026-09-28";
+const folder = await mkdtemp(join(tmpdir(), "cup-of-zoo-home-layout-"));
 const ratio=(a,b)=>{const lum=c=>{let x=c.match(/\d+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*x[0]+.7152*x[1]+.0722*x[2]};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const results=[];
 for(const [name,width,height,path,theme] of [
@@ -17,18 +20,22 @@ for(const [name,width,height,path,theme] of [
 }
 await page.setViewportSize({width:1440,height:1000});await page.goto("http://127.0.0.1:4321/");
 await page.evaluate(()=>document.fonts.ready);
-await page.locator(".cat-story").scrollIntoViewIfNeeded();
-await page.locator(".cat-story img").evaluateAll(async imgs=>Promise.all(imgs.map(img=>img.decode())));
-await page.screenshot({path:folder+"/cat-story-desktop.png"});
-for(const selector of [".cat-story h2",".cat-story-copy>p",".cat-story .cafe-link",".cat-story-small figcaption"]){
- const colors=await page.locator(selector).first().evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(document.querySelector(".cat-story")).backgroundColor}));
- const contrast=ratio(colors.color,colors.bg);expect(contrast).toBeGreaterThanOrEqual(4.5);
- results.push({selector,...colors,contrast});
+const cafe = page.locator(".home-cafe");
+await cafe.scrollIntoViewIfNeeded();
+await cafe.locator("img").evaluateAll(images => Promise.all(images.map(image => image.decode())));
+await page.screenshot({ path: join(folder, "cafe-desktop.png") });
+for (const selector of [".home-cafe h2", ".home-cafe-copy p", ".home-cafe .cafe-link"]) {
+  const colors = await page.locator(selector).evaluate(element => ({
+    color: getComputedStyle(element).color,
+    background: getComputedStyle(document.body).backgroundColor,
+  }));
+  const contrast = ratio(colors.color, colors.background);
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  results.push({ selector, contrast });
 }
-await page.locator(".cat-story .cafe-link").hover();
-const hover=await page.locator(".cat-story .cafe-link").evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(document.querySelector(".cat-story")).backgroundColor}));
-results.push({hover,contrast:ratio(hover.color,hover.bg)});
-await page.setViewportSize({width:390,height:844});await page.locator(".cat-story").scrollIntoViewIfNeeded();
-await page.screenshot({path:folder+"/cat-story-mobile.png"});
-console.log(JSON.stringify(results,null,2));await browser.close();
+await page.setViewportSize({ width: 390, height: 844 });
+await cafe.scrollIntoViewIfNeeded();
+await page.screenshot({ path: join(folder, "cafe-mobile.png") });
+console.log(JSON.stringify({ folder, results }, null, 2));
+await browser.close();
 

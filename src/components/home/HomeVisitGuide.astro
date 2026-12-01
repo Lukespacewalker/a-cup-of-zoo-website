@@ -1,0 +1,183 @@
+---
+import type { PublicVenueDto } from "@lukespace-cms/client";
+import { venuePhoneLabel, venuePhones } from "../../lib/business/contact";
+import { allowedExternalUrl } from "../../lib/business/links";
+import { localePath, translator, type Locale } from "../../lib/i18n/locale";
+import ArrowIcon from "../site/ArrowIcon.astro";
+import OpeningHours from "../site/OpeningHours.astro";
+import VisitTransit from "../site/VisitTransit.astro";
+
+interface Props {
+  locale: Locale;
+  content?: PublicVenueDto["content"];
+  outdoorReturnTime: string;
+}
+const { locale, content, outdoorReturnTime } = Astro.props;
+const t = translator(locale);
+const maps = allowedExternalUrl(content?.mapsUrl ?? null, "maps");
+const phones = venuePhones(content);
+---
+
+<section
+  class="home-visit-guide page-bleed"
+  id="visit-guide"
+  aria-labelledby="visit-title"
+>
+  <h2 id="visit-title">
+    {t("เวลาเปิดและการเดินทาง", "Opening hours & directions")}
+  </h2>
+  <div class="visit-guide-body">
+    <section id="visit-hours" aria-labelledby="visit-hours-title">
+      <h3 id="visit-hours-title">{t("เวลาเปิดร้าน", "Café opening hours")}</h3>
+      {content ? (
+        <>
+          {!content.regularHours.length && (
+            <p>
+              {t(
+                "สอบถามเวลาเปิดกับทางร้าน",
+                "Contact the café for regular opening hours.",
+              )}
+            </p>
+          )}
+          <OpeningHours
+            entries={content.regularHours}
+            exceptions={content.hoursExceptions}
+            outdoorReturnTime={outdoorReturnTime}
+            locale={locale}
+            upcoming
+          />
+          {content.hoursExceptions.length > 0 && (
+            <a
+              class="cafe-link"
+              href={localePath("/visit/#visit-hours", locale)}
+            >
+              {t("ดูปฏิทินวันหยุดทั้งหมด", "Full holiday calendar")}{" "}
+              <ArrowIcon />
+            </a>
+          )}
+        </>
+      ) : (
+        <p>
+          {t(
+            "ขณะนี้โหลดเวลาเปิดร้านไม่ได้",
+            "Opening hours are currently unavailable.",
+          )}
+        </p>
+      )}
+    </section>
+    <div class="guide-arrival">
+      <section aria-labelledby="visit-address-title">
+        <h3 id="visit-address-title">
+          {t("ที่ตั้งและเบอร์ติดต่อ", "Address & contact")}
+        </h3>
+        {content ? (
+          <>
+            <p class="guide-location">{content.locationLabel}</p>
+            {content.addressLine && <p>{content.addressLine}</p>}
+            {maps && (
+              <a class="button guide-map" href={maps}>
+                {t("นำทางด้วย Google Maps", "Directions on Google Maps")}{" "}
+                <ArrowIcon />
+              </a>
+            )}
+            {phones.length > 0 && (
+              <ul class="guide-phones">
+                {phones.map((phone) => (
+                  <li>
+                    <a href={`tel:${phone.e164}`}>
+                      {venuePhoneLabel(phone.e164, locale) ?? t("โทร", "Call")}{" "}
+                      · {phone.display}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        ) : (
+          <p>
+            {t(
+              "ขณะนี้โหลดที่อยู่และเบอร์โทรของร้านไม่ได้",
+              "The café’s address and phone numbers are currently unavailable.",
+            )}
+          </p>
+        )}
+      </section>
+      <VisitTransit locale={locale} compact />
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-visit-guide {
+    margin-block: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
+    padding-inline: var(--page-inset);
+    background: var(--garden-field);
+  }
+
+  h2 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.85rem, 1.2rem + 2vw, 3rem);
+    line-height: 1.35;
+  }
+
+  h3 {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.8rem);
+  }
+
+  .visit-guide-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .visit-guide-body > section {
+    min-inline-size: 0;
+    scroll-margin-block-start: 1rem;
+  }
+  .guide-arrival {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.5rem;
+    min-inline-size: 0;
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin-block: 0.35rem;
+  }
+  .guide-location {
+    font-weight: 600;
+  }
+  .guide-map {
+    max-inline-size: 100%;
+    padding-inline: clamp(0.75rem, 4vw, 1.6rem);
+    margin-block: 0.8rem 0.35rem;
+  }
+
+  .guide-phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .guide-phones a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    overflow-wrap: anywhere;
+    text-underline-offset: 0.25em;
+  }
+
+  @container (width > 43.75rem) {
+    .visit-guide-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

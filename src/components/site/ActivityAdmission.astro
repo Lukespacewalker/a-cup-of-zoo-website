@@ -5,6 +5,7 @@ import {
   storefrontText,
 } from "../../lib/content/storefront-copy";
 import ActivityPasses from "./ActivityPasses.astro";
+import HomePassComparison from "../home/HomePassComparison.astro";
 import { translator, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
@@ -50,6 +51,7 @@ const accompanyingAdult = storefrontText(activities.copy.accompany[locale], {
   aria-labelledby="passes-title"
 >
   <Heading id="passes-title">{activities.copy.title[locale]}</Heading>
+  {home && <HomePassComparison locale={locale} activities={activities} />}
   <section id="admission-terms" aria-label={activities.copy.termsTitle[locale]}>
     <div class="child-admission">
       <TermsHeading id="child-admission-title">
@@ -66,7 +68,7 @@ const accompanyingAdult = storefrontText(activities.copy.accompany[locale], {
       </p>
     </div>
   </section>
-  <ActivityPasses locale={locale} activities={activities} home={home} />
+  {!home && <ActivityPasses locale={locale} activities={activities} />}
 </section>
 
 <style>
@@ -104,6 +106,10 @@ const accompanyingAdult = storefrontText(activities.copy.accompany[locale], {
     font-size: clamp(1.15rem, 2vw, 1.5rem);
     font-weight: 700;
     line-height: 1.4;
+  }
+
+  .activity-admission--home #admission-terms {
+    margin-block: 1rem 0;
   }
 
   #admission-terms p {

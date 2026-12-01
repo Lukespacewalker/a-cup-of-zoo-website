@@ -11,21 +11,18 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import ContentUnavailable from "../content/ContentUnavailable.astro";
 import NewsCard from "../content/NewsCard.astro";
 import HomeIntroduction from "../home/HomeIntroduction.astro";
-import HomeVisitSummary from "../home/HomeVisitSummary.astro";
-import HomeStories from "../home/HomeStories.astro";
+import HomeVisitGuide from "../home/HomeVisitGuide.astro";
 import WatercolorAnimal from "../site/WatercolorAnimal.astro";
-import WishingCorner from "../site/WishingCorner.astro";
 import HeroVideo from "../site/HeroVideo.astro";
 import ShopMap from "../site/ShopMap.astro";
-import OpeningHours from "../site/OpeningHours.astro";
 import SocialLinks from "../site/SocialLinks.astro";
 import AnimalPartyMap from "../site/AnimalPartyMap.astro";
+import ActivityExtras from "../site/ActivityExtras.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
 import ActivityPhotoDialog from "../site/ActivityPhotoDialog.astro";
 import crownedFox from "../../assets/club/crowned-fox.png";
 import membershipCard from "../../assets/club/membership-card.png";
 import { loadPage } from "../../lib/content/load-page";
-import { allowedExternalUrl } from "../../lib/business/links";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 import { localizedVenue, petWelcome } from "../../lib/i18n/venue";
 interface Props {
@@ -54,7 +51,15 @@ const hashtags = [
   t("#คาเฟ่สัตว์รังสิต", "#RangsitAnimalCafe"),
   "#Petfriendly",
 ];
-const maps = allowedExternalUrl(content?.mapsUrl ?? null, "maps");
+const shortcuts = [
+  { id: "animal-family", label: t("รู้จักน้องสัตว์", "Meet the animals") },
+  { id: "garden", label: t("แผนผังและกิจกรรม", "Map & activities") },
+  { id: "passes", label: t("เทียบแพ็กเกจ", "Compare passes") },
+  {
+    id: "visit-guide",
+    label: t("เวลาเปิดและการเดินทาง", "Hours & directions"),
+  },
+];
 const news = locale === "th" ? page.posts.slice(0, 2) : [];
 ---
 
@@ -106,36 +111,25 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
         </h1>
         <p class="hero-lede">
           {t(
-            "แวะกินข้าว เดินสวนญี่ปุ่น พบหมา แมว และเพื่อนสัตว์กว่า 20 ชนิด",
-            "Enjoy lunch, explore the Japanese garden and meet over 20 kinds of animals.",
+            "คาเฟ่และร้านอาหารสำหรับคนรักสัตว์ ที่คลอง 6 ปทุมธานี แวะกินข้าว เดินเล่นในสวนญี่ปุ่น แล้วมารู้จักน้องหมา น้องแมว และสัตว์เอ็กโซติกของร้าน",
+            "A café and restaurant for animal lovers in Khlong 6, Pathum Thani. Stay for lunch, explore the Japanese garden and meet our dogs, cats and exotic animals.",
           )}
           <br />
           <strong>{petWelcome[locale]}</strong>
         </p>
       </div>
     </section>
-    <HomeVisitSummary
-      locale={locale}
-      activities={activities}
-      content={content}
-      maps={maps}
-    />
-    <div class="home-shortcuts">
-      <div class="hero-actions" data-hero-actions>
-        <a class="button" href={href("/visit/")}>
-          {t("วางแผนมาเที่ยว", "Plan your visit")} <ArrowIcon />
+    <nav
+      class="hero-actions"
+      aria-label={t("สำรวจหน้าแรก", "Explore this page")}
+      data-hero-actions
+    >
+      {shortcuts.map(({ id, label }) => (
+        <a href={`#${id}`}>
+          {label} <ArrowIcon direction="down" />
         </a>
-        <a class="cafe-link" href="#experiences">
-          {t("สำรวจประสบการณ์", "Explore experiences")}{" "}
-          <ArrowIcon direction="down" />
-        </a>
-      </div>
-      <p class="home-hashtags">
-        {hashtags.map((hashtag) => (
-          <span>{hashtag}</span>
-        ))}
-      </p>
-    </div>
+      ))}
+    </nav>
   </div>
   {page.venueProblem && (
     <ContentUnavailable
@@ -152,9 +146,17 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
 
   <HomeIntroduction locale={locale} />
 
+  <div id="friends">
+    <AnimalPartyMap locale={locale} venue={page.venue} home />
+  </div>
   <ShopMap locale={locale} activities={activities} home />
+  <ActivityExtras locale={locale} activities={activities} home />
   <ActivityAdmission locale={locale} activities={activities} home />
-  <AnimalPartyMap locale={locale} venue={page.venue} home />
+  <HomeVisitGuide
+    locale={locale}
+    content={content}
+    outdoorReturnTime={activities.admissionRules.outdoorReturnTime}
+  />
 
   <section class="club-invitation" aria-labelledby="home-club-title">
     <Image
@@ -205,8 +207,6 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     </div>
   </section>
 
-  <HomeStories locale={locale} />
-  <WishingCorner locale={locale} />
   <section class="owner-section" aria-labelledby="home-events-title">
     <h2 id="home-events-title">{events.copy.homeTitle[locale]}</h2>
     <p>{events.copy.homeDescription[locale]}</p>
@@ -223,7 +223,6 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
   <section class="home-follow" aria-labelledby="follow-title">
     <div class="home-follow-copy">
       <WatercolorAnimal animal="ducks" />
-      <p class="chapter-label">{t("เจอกันได้ทุกวัน", "Between visits")}</p>
       <h2 id="follow-title">{t("เป็นเพื่อนกันต่อ", "Let's stay in touch.")}</h2>
       <p>
         {t(
@@ -231,46 +230,15 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
           "Little moments with the animals, a look around the garden and news from the café — even when you can't stop by.",
         )}
       </p>
+      <p class="home-hashtags">
+        {hashtags.map((hashtag) => (
+          <span>{hashtag}</span>
+        ))}
+      </p>
     </div>
     <SocialLinks facebookUrl={content?.facebookUrl} />
   </section>
 
-  {content && (
-    <section class="visit-letter" aria-labelledby="visit-title">
-      <div class="letter-heading">
-        <p class="chapter-label">
-          {t("จากหน้าจอ มาเจอกันที่ร้าน", "From your screen to our garden")}
-        </p>
-        <h2 id="visit-title">{t("แล้วแวะมานะ", "See you in the garden.")}</h2>
-        <p>
-          A Cup of Zoo
-          <br />
-          {content.locationLabel}
-        </p>
-        <p>{content.addressLine}</p>
-        <div class="letter-actions">
-          {maps && (
-            <a class="button" href={maps}>
-              {t("เปิดแผนที่มาร้าน", "Open the café map")} <ArrowIcon />
-            </a>
-          )}
-          <a class="cafe-link" href={href("/visit/")}>
-            {t("ข้อมูลก่อนมาเที่ยว", "Before your visit")} <ArrowIcon />
-          </a>
-        </div>
-      </div>
-      <div class="letter-details">
-        <h3>{t("เวลาเจอกัน", "Opening hours")}</h3>
-        <OpeningHours
-          exceptions={content.hoursExceptions}
-          entries={content.regularHours}
-          outdoorReturnTime={activities.admissionRules.outdoorReturnTime}
-          locale={locale}
-          upcoming
-        />
-      </div>
-    </section>
-  )}
   {locale === "th" && (news.length > 0 || page.postsProblem) && (
     <section class="cafe-news" aria-labelledby="news-title">
       <div class="news-heading">

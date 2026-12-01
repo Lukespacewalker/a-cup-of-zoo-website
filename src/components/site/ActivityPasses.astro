@@ -14,13 +14,11 @@ import { localePath, translator, type Locale } from "../../lib/i18n/locale";
 
 interface Props {
   locale: Locale;
-  home?: boolean;
   activities: StorefrontActivities;
 }
 
-const { locale, activities, home = false } = Astro.props;
+const { locale, activities } = Astro.props;
 const t = translator(locale);
-const CardTitle = home ? "h3" : "h2";
 const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
@@ -30,9 +28,6 @@ const outdoorTime = storefrontText(activities.copy.outdoorTime[locale], {
 });
 const noFee = t("ไม่มีค่าเข้า", "No admission fee");
 const priceUnit = t("บาท / ท่าน", "THB / person");
-const extrasHref = home
-  ? localePath("/activities/#experiences", locale)
-  : "#experiences";
 const free = [
   {
     title: activities.copy.freeFood[locale],
@@ -155,13 +150,13 @@ const choices = [
       data-pass={choice.tone}
       aria-labelledby={choice.headingId ?? `${choice.id}-title`}
     >
-      <CardTitle
+      <h2
         class="activity-pass__title"
         id={choice.headingId ?? `${choice.id}-title`}
         lang="en"
       >
         {choice.name}
-      </CardTitle>
+      </h2>
       <p class="activity-pass__price">
         {choice.price === null ? (
           noFee
@@ -211,9 +206,9 @@ const choices = [
           </div>
         )}
       </div>
-      <a class="cafe-link activity-pass__extras" href={extrasHref}>
+      <a class="cafe-link activity-pass__extras" href="#experiences">
         {t("กิจกรรมซื้อเพิ่มเติม", "Optional extras")}
-        <ArrowIcon direction={home ? "up-right" : "down"} />
+        <ArrowIcon direction="down" />
       </a>
     </article>
   ))}

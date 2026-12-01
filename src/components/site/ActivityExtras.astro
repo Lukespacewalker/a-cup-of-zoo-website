@@ -1,0 +1,111 @@
+---
+import ActivityPhoto from "./ActivityPhoto.astro";
+import { extraActivityPhotos } from "../../lib/content/activity-photos";
+import wishingCorner from "../../assets/watercolor/wishing-corner.png";
+import {
+  activityView,
+  type StorefrontActivities,
+} from "../../lib/content/storefront-activities";
+import { translator, type Locale } from "../../lib/i18n/locale";
+import "../../styles/activities.css";
+interface Props {
+  locale: Locale;
+  activities: StorefrontActivities;
+  home?: boolean;
+}
+const { locale, activities, home = false } = Astro.props;
+const t = translator(locale);
+const FoodSection = home ? "details" : "div";
+const { experiences, animalFood } = activityView(activities, locale);
+const includedExtras: Partial<
+  Record<(typeof experiences)[number]["id"], string>
+> = {
+  basket: activities.copy.basketInclusion[locale],
+  ema: activities.copy.emaInclusion[locale],
+};
+---
+
+<section
+  class:list={["activity-section", { "activity-section--home": home }]}
+  id="experiences"
+  aria-labelledby="experiences-title"
+>
+  <h2 id="experiences-title">{activities.copy.extrasTitle[locale]}</h2>
+  <ul class="experience-list" data-activity-gallery>
+    {experiences.map((activity) => (
+      <li id={activity.id}>
+        <ActivityPhoto
+          image={
+            home && activity.id === "ema"
+              ? wishingCorner
+              : extraActivityPhotos[activity.id]
+          }
+          thumbnailWidth={home && activity.id === "ema" ? 320 : undefined}
+          title={activity.name}
+          note={[activity.note, includedExtras[activity.id]]
+            .filter(Boolean)
+            .join(" ")}
+          locale={locale}
+          captioned={false}
+        />
+        <div>
+          <h3>{activity.name}</h3>
+          {home && activity.id === "ema" && (
+            <p id="wishes">
+              {t(
+                "มุมขอพรกับน้องจิ้งจอกเก้าหาง",
+                "Nine-Tailed Fox wishing corner",
+              )}
+            </p>
+          )}
+          <p>{activity.note}</p>
+          {includedExtras[activity.id] && (
+            <p class="experience-inclusion">{includedExtras[activity.id]}</p>
+          )}
+        </div>
+        <p class="experience-price">
+          {activity.originalPrice && (
+            <span>
+              {t("ปกติ ", "Regular price ")}
+              <s>{activity.originalPrice}</s>
+              {t(" บาท", " THB")}
+              <br />
+            </span>
+          )}
+          <strong>
+            {activity.price}
+            {t(" บาท", " THB")}
+          </strong>{" "}
+          / {activity.unit}
+          {includedExtras[activity.id] && (
+            <span class="experience-purchase-label">
+              {t("ราคาซื้อแยก", "Separate purchase")}
+            </span>
+          )}
+        </p>
+      </li>
+    ))}
+  </ul>
+  <FoodSection class="feeding-prices">
+    {home ? (
+      <summary>{activities.copy.animalFoodTitle[locale]}</summary>
+    ) : (
+      <h3>{activities.copy.animalFoodTitle[locale]}</h3>
+    )}
+    <dl class="animal-food-list">
+      {animalFood.map((food) => (
+        <div>
+          <dt>
+            {food.name}
+            {food.note && <small>{food.note}</small>}
+          </dt>
+          <dd>
+            {food.price}
+            {t(" บาท", " THB")}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </FoodSection>
+  <p class="activity-footnote">{activities.copy.extrasFootnote[locale]}</p>
+</section>

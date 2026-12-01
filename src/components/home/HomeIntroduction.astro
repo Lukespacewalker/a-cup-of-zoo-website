@@ -1,111 +1,54 @@
 ---
 import { Image } from "astro:assets";
-import ArrowIcon from "../site/ArrowIcon.astro";
-import WatercolorAnimal from "../site/WatercolorAnimal.astro";
-import { experienceImages as photos } from "../../lib/content/experience-images";
-import catPortrait from "../../assets/site/cat-portrait.png";
+import sharedTable from "../../assets/menu/cafe-shared-table.webp";
+import { experienceImages } from "../../lib/content/experience-images";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
+import ArrowIcon from "../site/ArrowIcon.astro";
+
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const t = translator(locale);
-const href = (path: string) => localePath(path, locale);
-const paths = [
-  {
-    image: photos.table,
-    path: "/cafe/",
-    label: "01 / CAFÉ & RESTAURANT",
-    title: t("คาเฟ่และร้านอาหาร", "Café & restaurant"),
-    copy: t(
-      "มีที่นั่งในร้านและโต๊ะริมสวน ดูเมนูอาหารและเครื่องดื่มได้ที่นี่",
-      "Sit indoors or by the garden. Browse our food and drinks menus.",
-    ),
-    link: t("ดูคาเฟ่", "Explore the café"),
-    alt: t(
-      "โต๊ะริมกระจกที่มองออกไปเห็นสวน",
-      "A café table overlooking the garden",
-    ),
-    crop: "",
-  },
-  {
-    image: catPortrait,
-    path: "/animals/",
-    label: "02 / ANIMAL FRIENDS",
-    title: t("หมา แมว และสัตว์เอ็กโซติก", "Dogs, cats and exotic animals"),
-    copy: t(
-      "แวะหาน้องหมาน้องแมวในห้องเล่น ดูเมียร์แคทในโซน Indoor แล้วไปเยี่ยมบ้านจิ้งจอกในสวน",
-      "Visit the dogs and cats in their playroom, see the meerkats indoors, then head into the garden to find the foxes.",
-    ),
-    link: t("พบเพื่อนสัตว์", "Meet the animals"),
-    alt: t(
-      "แมวสีส้มนั่งอยู่บนเก้าอี้ในห้องเล่น",
-      "An orange cat sitting on a chair in the playroom",
-    ),
-    crop: "",
-  },
-  {
-    image: photos.garden,
-    path: "/activities/",
-    label: "03 / GARDEN & MOMENT",
-    title: t("เดินเล่นให้เต็มวัน", "Follow the garden path"),
-    copy: t(
-      "สวนญี่ปุ่น พายเรือ และกิจกรรมเล็ก ๆ ร่วมกัน",
-      "Explore the Japanese garden, row a boat and enjoy time together.",
-    ),
-    link: t("ดูสวนและกิจกรรม", "Explore the experiences"),
-    alt: t(
-      "ทางเดินไม้ไปยังศาลาในสวนญี่ปุ่น",
-      "A wooden walkway to a pavilion in the Japanese garden",
-    ),
-    crop: "",
-  },
-];
 ---
 
-<section
-  class="home-introduction"
-  id="experiences"
-  aria-labelledby="experience-title"
->
-  <div class="introduction-heading">
-    <p class="chapter-label">{t("หนึ่งวัน หลายความสุข", "A day, your way")}</p>
-    <h2 id="experience-title">
-      {t(
-        "กิน เที่ยว ฮีลใจ รูปปัง ครบจบในที่เดียว",
-        "Eat, explore, unwind and take great photos, all in one place",
-      )}
+<section id="cafe-at-a-glance" class="home-cafe" aria-labelledby="table-title">
+  <div class="home-cafe-copy">
+    <h2 id="table-title">
+      {t("กินข้าวริมสวนญี่ปุ่น", "Lunch by the Japanese garden")}
     </h2>
-  </div>
-  <div class="introduction-note">
-    <WatercolorAnimal animal="meerkats" />
     <p>
       {t(
-        "จะแวะมาทานข้าว เดินเล่นริมบ่อ หรือใช้เวลากับเพื่อนสัตว์ ก็เลือกวันของคุณได้ที่นี่",
-        "Come for lunch, wander by the pond, or spend time with our animal friends. There is more than one way to enjoy the day.",
+        "เลือกโต๊ะในร้านหรือที่นั่งริมสวน จะสั่งอาหารมื้อใหญ่ หรือแวะจิบกาแฟกับของหวานก่อนเดินไปหาน้องสัตว์ก็ได้",
+        "Take a table indoors or by the garden. Settle in for a meal or have coffee and dessert before you visit the animals.",
       )}
     </p>
+    <a class="cafe-link" href={localePath("/cafe/", locale)}>
+      {t("ดูคาเฟ่และเมนู", "Café & menus")} <ArrowIcon />
+    </a>
   </div>
-  <div class="experience-paths">
-    {paths.map((path) => (
-      <a href={href(path.path)}>
-        <figure class={path.crop}>
-          <Image
-            src={path.image}
-            alt={path.alt}
-            widths={[360, 600, 720, 900]}
-            sizes="(max-width: 700px) 90vw, 30vw"
-            quality={68}
-            loading="lazy"
-          />
-        </figure>
-        <span class="path-number">{path.label}</span>
-        <h3>{path.title}</h3>
-        <p>{path.copy}</p>
-        <span class="path-link">
-          {path.link} <ArrowIcon />
-        </span>
-      </a>
-    ))}
+  <div class="home-cafe-photos">
+    <Image
+      src={sharedTable}
+      alt={t(
+        "อาหารหลายจานกับถ้วยกาแฟบนโต๊ะของร้าน",
+        "Lunch dishes and coffee at the café",
+      )}
+      widths={[320, 480, 800]}
+      sizes="(max-width: 700px) 50vw, 30vw"
+      format="webp"
+      loading="lazy"
+    />
+    <Image
+      src={experienceImages.garden}
+      alt={t(
+        "ทางเดินไม้ไปยังศาลากลางสวนญี่ปุ่น",
+        "A wooden walkway leading to a pavilion in the Japanese garden",
+      )}
+      widths={[320, 480, 800]}
+      sizes="(max-width: 700px) 40vw, 22vw"
+      format="webp"
+      loading="lazy"
+    />
   </div>
 </section>

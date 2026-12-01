@@ -252,8 +252,8 @@ test("blocked autoplay preserves a usable play action and media failure preserve
   await page.locator("[data-hero-video]").dispatchEvent("error");
   await expect(page.locator("[data-hero-toggle]")).toBeHidden();
   await expect(page.locator("[data-hero-poster]")).toBeVisible();
-  await page.locator("[data-hero-actions]").getByRole("link", { name: "Plan your visit" }).click();
-  await expect(page).toHaveURL(/\/en\/visit\/$/);
+  await page.locator("[data-hero-actions]").getByRole("link", { name: "Hours & directions" }).click();
+  await expect(page).toHaveURL("/en/#visit-guide");
 });
 
 test("home remains usable without JavaScript and does not autoplay an uncontrollable loop", async ({ browser }) => {
@@ -263,8 +263,8 @@ test("home remains usable without JavaScript and does not autoplay an uncontroll
   await expect(page.locator("[data-hero-poster]")).toBeVisible();
   await expect(page.locator("video[autoplay]")).toHaveCount(0);
   await expect(page.locator("[data-hero-toggle]")).toBeHidden();
-  await page.locator("[data-hero-actions]").getByRole("link", { name: "Plan your visit" }).click();
-  await expect(page).toHaveURL(/\/en\/visit\/$/);
+  await page.locator("[data-hero-actions]").getByRole("link", { name: "Hours & directions" }).click();
+  await expect(page).toHaveURL("/en/#visit-guide");
   await context.close();
 });
 

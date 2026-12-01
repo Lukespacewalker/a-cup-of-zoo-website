@@ -152,7 +152,7 @@
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   margin: 0.5rem 0 1rem;
 }
-.home-follow-copy > p:last-child {
+.home-follow-copy > p:not(.home-hashtags) {
   max-width: 42ch;
   margin: 0;
   font-size: 0.95rem;

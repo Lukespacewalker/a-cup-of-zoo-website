@@ -4,8 +4,10 @@ import type { ImageMetadata } from "astro";
 import type { PublicVenueDto } from "@lukespace-cms/client";
 import animalMap from "../../assets/animal-friends-gouache.webp";
 import AnimalPartyMember from "./AnimalPartyMember.astro";
+import AnimalPortrait from "../content/AnimalPortrait.astro";
 import ArrowIcon from "./ArrowIcon.astro";
 import { animalPartyCatalog } from "../../lib/content/animal-parties";
+import { localImages } from "../../lib/content/local-images";
 import { localePath, translator, type Locale } from "../../lib/i18n/locale";
 import { loadPartyVoteTotals } from "../../lib/voting/party-gateway";
 import { rankByVotes, voteUnit } from "../../lib/voting/model";
@@ -23,6 +25,19 @@ const Heading = home ? "h2" : "h1";
 const RankHeading = home ? "h3" : "h2";
 const { parties, otherResidents } = animalPartyCatalog(locale, venue);
 const media = venue?.media ?? [];
+const featured = home
+  ? parties
+      .filter(({ id }) => ["dog", "cat", "meerkat", "fox"].includes(id))
+      .flatMap(({ id, group, residents }) => {
+        const resident = residents.find(
+          ({ mediaAssetId }) =>
+            mediaAssetId &&
+            (Object.hasOwn(localImages, mediaAssetId) ||
+              media.some((item) => item.id === mediaAssetId && item.url)),
+        );
+        return resident ? [{ id, group, resident }] : [];
+      })
+  : [];
 const portraits = import.meta.glob<ImageMetadata>(
   "../../assets/party-members/*.webp",
   { eager: true, import: "default" },
@@ -73,6 +88,30 @@ const detailHref = (id: string) => `#party-${id}`;
         "More than 20 kinds of animals live here, from Pomeranians and Maine Coons to meerkats, prairie dogs and foxes. Choose a group on the illustrated map to meet its members.",
       )}
     </p>
+    {featured.length > 0 && (
+      <ul class="party-highlights">
+        {featured.map(({ id, group, resident }) => (
+          <li>
+            <a href={detailHref(id)} data-party-link={id}>
+              <span class="party-highlight-photo">
+                <AnimalPortrait
+                  mediaId={resident.mediaAssetId}
+                  media={media}
+                  focus={resident.imageFocus}
+                  alt=""
+                  compact
+                />
+              </span>
+              <span>
+                <strong>{resident.name}</strong>
+                <small>{group}</small>
+              </span>
+              <ArrowIcon direction="down" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </header>
 
   <div class="party-map-layout">
@@ -110,20 +149,23 @@ const detailHref = (id: string) => `#party-${id}`;
         <a class="party-map-full" href={animalMap.src}>
           {t("ดูภาพขนาดเต็ม", "View full-size illustration")}
         </a>
-        <form class="party-picker" data-party-picker hidden>
-          <label>
-            <span class="party-sr-only">
-              {t("เลือกพรรคสัตว์", "Choose an animal party")}
-            </span>
-            <select required>
-              <option value="">{t("เลือกพรรค", "Select a party")}</option>
-              {parties.map(({ id, group }) => (
-                <option value={id}>{group}</option>
-              ))}
-            </select>
-          </label>
-          <button type="submit">{t("ดูพรรค", "View party")}</button>
-        </form>
+        <details class="party-directory">
+          <summary>
+            {t(
+              `เลือกจากรายชื่อสัตว์ ${parties.length} กลุ่ม`,
+              `Choose from ${parties.length} animal groups`,
+            )}
+          </summary>
+          <ul class="party-group-list">
+            {parties.map(({ id, group }) => (
+              <li>
+                <a href={detailHref(id)} data-party-link={id}>
+                  {group}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </figcaption>
     </figure>
 

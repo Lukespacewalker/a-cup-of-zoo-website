@@ -1,10 +1,7 @@
 import { expect, test } from "bun:test";
 import evidence from "../../reference-data/business-evidence.json";
 import { assessEvidence } from "../../src/lib/business/evidence";
-import {
-  regularHoursRanges,
-  upcomingHolidayOpenings,
-} from "../../src/lib/business/format-hours";
+import { upcomingHolidayOpenings } from "../../src/lib/business/format-hours";
 import { fixtureVenue } from "../../src/lib/content/fixture-data";
 
 test("home holiday openings include today in Bangkok through two calendar months, clamped at month end", () => {
@@ -34,26 +31,6 @@ test("home holiday openings include today in Bangkok through two calendar months
   expect(
     upcomingHolidayOpenings(entries, new Date("2028-03-02T00:00:00Z")),
   ).toEqual([]);
-});
-
-test("visit summaries group only consecutive days with the same published hours", () => {
-  const schedule = fixtureVenue.content.regularHours;
-  expect(regularHoursRanges(schedule, "th")).toEqual([
-    { days: "จ.", hours: "10:00–19:00" },
-    { days: "อ.", hours: "ปิด" },
-    { days: "พ.–อา.", hours: "10:00–19:00" },
-  ]);
-  expect(
-    regularHoursRanges(
-      [schedule[5], { ...schedule[4], opens: "12:00" }, schedule[2]],
-      "en",
-    ),
-  ).toEqual([
-    { days: "Wed", hours: "10:00–19:00" },
-    { days: "Fri", hours: "12:00–19:00" },
-    { days: "Sat", hours: "10:00–19:00" },
-  ]);
-  expect(regularHoursRanges([], "en")).toEqual([]);
 });
 
 test("tiered admission is not converted into a universal free admission price", () => {

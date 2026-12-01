@@ -8,9 +8,9 @@ export function initAnimalPartyMaps() {
     const sheets = [
       ...board.querySelectorAll<HTMLElement>("[data-party-sheet]"),
     ];
-    const pins = board.querySelectorAll<HTMLAnchorElement>("[data-party-pin]");
-    const picker = board.querySelector<HTMLFormElement>("[data-party-picker]")!;
-    const select = picker.querySelector("select")!;
+    const choices = board.querySelectorAll<HTMLAnchorElement>(
+      ".party-intro [data-party-link], .party-map [data-party-link]",
+    );
     const placeholder = board.querySelector<HTMLElement>("[data-party-empty]")!;
     const leaderboard = board.querySelector<HTMLOListElement>(
       "[data-party-leaders]",
@@ -49,12 +49,11 @@ export function initAnimalPartyMaps() {
       const party = partiesById.get(id as PartyId);
       placeholder.hidden = !!party;
       for (const { sheet } of parties) sheet.hidden = party?.sheet !== sheet;
-      for (const pin of pins) {
-        if (pin.dataset.partyPin === id)
-          pin.setAttribute("aria-current", "location");
-        else pin.removeAttribute("aria-current");
+      for (const choice of choices) {
+        if (choice.dataset.partyLink === id)
+          choice.setAttribute("aria-current", "location");
+        else choice.removeAttribute("aria-current");
       }
-      select.value = party?.id ?? "";
       if (party && moveFocus) {
         const heading = party.sheet.querySelector<HTMLElement>(
           "[data-party-heading]",
@@ -144,12 +143,10 @@ export function initAnimalPartyMaps() {
         !event.altKey
       ) {
         event.preventDefault();
+        const directory = link.closest("details");
+        if (directory) directory.open = false;
         selectParty(link.dataset.partyLink!);
       }
-    });
-    picker.addEventListener("submit", (event) => {
-      event.preventDefault();
-      selectParty(select.value);
     });
     refresh.addEventListener("click", async (event) => {
       event.preventDefault();
@@ -195,7 +192,6 @@ export function initAnimalPartyMaps() {
       });
     }
     window.addEventListener("hashchange", () => revealHash());
-    picker.hidden = false;
     board.dataset.partyEnhanced = "true";
     revealHash(true);
   }

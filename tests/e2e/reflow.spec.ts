@@ -131,7 +131,11 @@ test.describe("enlarged text", () => {
         regions:
           "#admission-terms, #outdoor-pass .activity-pass__includes, .shop-map-toolbar, .experience-list li, .animal-food-list",
       },
-      { width: 320, path: "/en/", regions: ".garden-story, .club-invitation" },
+      ...["/", "/en/"].map((path) => ({
+        width: 320,
+        path,
+        regions: ".hero-actions, .home-cafe, .party-highlights, #garden-story, #experiences, #passes, #visit-guide, .club-invitation",
+      })),
       {
         width: 768,
         path: "/en/club/",

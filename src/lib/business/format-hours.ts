@@ -69,36 +69,6 @@ export function upcomingHolidayOpenings(
   );
 }
 
-export function regularHoursRanges(entries: HoursEntry[], locale: Locale) {
-  const shortDays =
-    locale === "th"
-      ? ["", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."]
-      : ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const ranges: {
-    first: HoursEntry["isoWeekday"];
-    last: HoursEntry["isoWeekday"];
-    hours: string;
-  }[] = [];
-  for (const entry of [...entries].sort(
-    (a, b) => a.isoWeekday - b.isoWeekday,
-  )) {
-    const hours = formatDay(entry, locale);
-    const previous = ranges.at(-1);
-    if (previous?.hours === hours && previous.last + 1 === entry.isoWeekday) {
-      previous.last = entry.isoWeekday;
-    } else {
-      ranges.push({ first: entry.isoWeekday, last: entry.isoWeekday, hours });
-    }
-  }
-  return ranges.map(({ first, last, hours }) => ({
-    days:
-      first === last
-        ? shortDays[first]
-        : `${shortDays[first]}–${shortDays[last]}`,
-    hours,
-  }));
-}
-
 export function hoursAreStructured(status: VerificationStatus) {
   return status === "source_verified" || status === "owner_confirmed";
 }
