@@ -397,16 +397,13 @@
   font: 600 1rem/1 var(--font);
 }
 
-.party-map-pin span::before {
-  content: "+";
+.party-map-pin:not([aria-current]) .party-pin-check,
+.party-map-pin[aria-current] .party-pin-add {
+  display: none;
 }
 
 .party-map-pin:is(:hover, :focus-visible, [aria-current]) span {
   background: #873d28;
-}
-
-.party-map-pin[aria-current] span::before {
-  content: "✓";
 }
 
 .party-map-pin:focus-visible {

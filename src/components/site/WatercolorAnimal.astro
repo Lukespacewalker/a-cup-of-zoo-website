@@ -2,14 +2,13 @@
 import { Image } from "astro:assets";
 import fox from "../../assets/watercolor/nine-tailed-fox.png";
 import meerkats from "../../assets/watercolor/meerkats.png";
-import ducks from "../../assets/watercolor/ducks.png";
 
 interface Props {
-  animal: "fox" | "meerkats" | "ducks";
+  animal: "fox" | "meerkats";
   class?: string;
 }
 const { animal, class: className } = Astro.props;
-const artwork = { fox, meerkats, ducks };
+const artwork = { fox, meerkats };
 ---
 
 <Image

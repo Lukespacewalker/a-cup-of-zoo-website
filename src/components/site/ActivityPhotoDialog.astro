@@ -1,5 +1,6 @@
 ---
 import { translator, type Locale } from "../../lib/i18n/locale";
+import ControlIcon from "./ControlIcon.astro";
 
 interface Props {
   locale: Locale;
@@ -21,7 +22,7 @@ const t = translator(Astro.props.locale);
         aria-label={t("ปิดภาพขยาย", "Close enlarged photo")}
         autofocus
       >
-        ×
+        <ControlIcon name="close" />
       </button>
     </form>
   </div>
@@ -32,14 +33,14 @@ const t = translator(Astro.props.locale);
       data-previous
       aria-label={t("ภาพก่อนหน้า", "Previous photo")}
     >
-      ‹
+      <ControlIcon name="previous" />
     </button>
     <div class="activity-photo-dialog__caption" aria-live="polite">
       <h2 id="activity-photo-title"></h2>
       <p data-note hidden></p>
     </div>
     <button type="button" data-next aria-label={t("ภาพถัดไป", "Next photo")}>
-      ›
+      <ControlIcon name="next" />
     </button>
   </div>
 </dialog>

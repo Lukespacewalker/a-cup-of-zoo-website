@@ -1,5 +1,6 @@
 ---
 import { translator, type Locale } from "../../lib/i18n/locale";
+import ControlIcon from "./ControlIcon.astro";
 interface Props {
   locale: Locale;
   videoSrc: string;
@@ -51,11 +52,11 @@ const t = translator(locale);
     data-pause-label={t("หยุดวิดีโอชั่วคราว", "Pause video")}
     aria-label={t("เล่นวิดีโอ", "Play video")}
   >
-    <span data-play-icon aria-hidden="true">
-      ▷
+    <span data-play-icon>
+      <ControlIcon name="play" />
     </span>
-    <span data-pause-icon aria-hidden="true" hidden>
-      Ⅱ
+    <span data-pause-icon hidden>
+      <ControlIcon name="pause" />
     </span>
   </button>
 </div>

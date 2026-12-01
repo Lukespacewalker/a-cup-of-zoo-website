@@ -51,10 +51,13 @@
 }
 .hero-media__toggle {
   position: absolute;
+  display: grid;
+  place-items: center;
   inset-inline-end: var(--page-inset);
   bottom: 1.5rem;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 1px solid #fff9;
   border-radius: 50%;
   background: #25251c66;
@@ -67,6 +70,9 @@
 }
 .hero-media__toggle[hidden] {
   display: none;
+}
+.hero-media__toggle svg {
+  display: block;
 }
 .hero-media__toggle:hover {
   background: #25251ccc;
@@ -166,14 +172,6 @@
 .home-cafe-photos img:last-child {
   block-size: clamp(8rem, 14vw, 12.5rem);
 }
-.home-hashtags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.55rem;
-  font-size: 0.85rem;
-  color: var(--muted-text);
-}
-
 .cafe-news {
   padding-block: 3rem;
 }

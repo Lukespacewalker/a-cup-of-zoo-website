@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import ducks from "../../assets/watercolor/ducks.png";
+import ArrowIcon from "./ArrowIcon.astro";
 import ShopLogo from "./ShopLogo.astro";
 import ContactIcon from "./ContactIcon.astro";
 import SocialLinks from "./SocialLinks.astro";
@@ -25,6 +28,13 @@ const maps = allowedExternalUrl(mapsUrl, "maps");
 const onHomePage = basePath(Astro.url.pathname) === "/";
 const onVisitPage =
   basePath(Astro.url.pathname).replace(/\/$/, "") === "/visit";
+const hashtags = [
+  "#Petcafe",
+  "#Acupofzoo",
+  t("#คาเฟ่สัตว์คลองหก", "#Khlong6AnimalCafe"),
+  t("#คาเฟ่สัตว์รังสิต", "#RangsitAnimalCafe"),
+  "#Petfriendly",
+];
 ---
 
 <footer class="footer">
@@ -56,8 +66,7 @@ const onVisitPage =
       )}
       {maps && (
         <a class="footer-directions" href={maps}>
-          {t("เปิดแผนที่มาร้าน", "Get directions")}{" "}
-          <span aria-hidden="true">↗</span>
+          {t("เปิดแผนที่มาร้าน", "Get directions")} <ArrowIcon />
         </a>
       )}
       <ul class="footer-phones">
@@ -78,8 +87,36 @@ const onVisitPage =
       </ul>
     </section>
     <section class="footer-social" aria-labelledby="footer-social-title">
-      <h2 id="footer-social-title">{t("เป็นเพื่อนกันต่อ", "Stay in touch")}</h2>
+      <h2 id="footer-social-title">
+        {t("เป็นเพื่อนกันต่อ", "Stay in touch")}
+        {onHomePage && (
+          <Image
+            class="footer-social-art"
+            src={ducks}
+            alt=""
+            width={48}
+            densities={[1, 2, 3]}
+            format="webp"
+            loading="lazy"
+          />
+        )}
+      </h2>
+      {onHomePage && (
+        <p class="footer-social-intro">
+          {t(
+            "ติดตามเรื่องของน้อง ๆ ภาพจากสวน และข่าวจากร้าน",
+            "Follow along for animal moments, garden photos and café news.",
+          )}
+        </p>
+      )}
       <SocialLinks facebookUrl={facebookUrl} />
+      {onHomePage && (
+        <p class="footer-social-tags">
+          {hashtags.map((hashtag) => (
+            <span>{hashtag}</span>
+          ))}
+        </p>
+      )}
     </section>
   </div>
   <nav class="footer-nav" aria-label={t("ท้ายหน้า", "Footer navigation")}>

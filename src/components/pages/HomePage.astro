@@ -12,10 +12,8 @@ import ContentUnavailable from "../content/ContentUnavailable.astro";
 import NewsCard from "../content/NewsCard.astro";
 import HomeIntroduction from "../home/HomeIntroduction.astro";
 import HomeVisitGuide from "../home/HomeVisitGuide.astro";
-import WatercolorAnimal from "../site/WatercolorAnimal.astro";
 import HeroVideo from "../site/HeroVideo.astro";
 import ShopMap from "../site/ShopMap.astro";
-import SocialLinks from "../site/SocialLinks.astro";
 import AnimalPartyMap from "../site/AnimalPartyMap.astro";
 import ActivityExtras from "../site/ActivityExtras.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
@@ -44,13 +42,6 @@ const [page, activities, club, events] = await Promise.all([
   loadStorefrontContent("events", eventsSeed, Astro.locals),
 ]);
 const content = localizedVenue(page.venue, locale)?.content;
-const hashtags = [
-  "#Petcafe",
-  "#Acupofzoo",
-  t("#คาเฟ่สัตว์คลองหก", "#Khlong6AnimalCafe"),
-  t("#คาเฟ่สัตว์รังสิต", "#RangsitAnimalCafe"),
-  "#Petfriendly",
-];
 const shortcuts = [
   { id: "animal-family", label: t("รู้จักน้องสัตว์", "Meet the animals") },
   { id: "garden", label: t("แผนผังและกิจกรรม", "Map & activities") },
@@ -218,25 +209,6 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
         {events.copy.collaborationAction[locale]} <ArrowIcon />
       </a>
     </div>
-  </section>
-
-  <section class="home-follow" aria-labelledby="follow-title">
-    <div class="home-follow-copy">
-      <WatercolorAnimal animal="ducks" />
-      <h2 id="follow-title">{t("เป็นเพื่อนกันต่อ", "Let's stay in touch.")}</h2>
-      <p>
-        {t(
-          "แวะดูความซนของน้อง ๆ ภาพจากสวน และข่าวจากร้าน แม้วันที่ยังไม่ได้แวะมา",
-          "Little moments with the animals, a look around the garden and news from the café — even when you can't stop by.",
-        )}
-      </p>
-      <p class="home-hashtags">
-        {hashtags.map((hashtag) => (
-          <span>{hashtag}</span>
-        ))}
-      </p>
-    </div>
-    <SocialLinks facebookUrl={content?.facebookUrl} />
   </section>
 
   {locale === "th" && (news.length > 0 || page.postsProblem) && (

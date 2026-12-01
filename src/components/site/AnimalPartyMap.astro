@@ -6,6 +6,7 @@ import animalMap from "../../assets/animal-friends-gouache.webp";
 import AnimalPartyMember from "./AnimalPartyMember.astro";
 import AnimalPortrait from "../content/AnimalPortrait.astro";
 import ArrowIcon from "./ArrowIcon.astro";
+import ControlIcon from "./ControlIcon.astro";
 import { animalPartyCatalog } from "../../lib/content/animal-parties";
 import { localImages } from "../../lib/content/local-images";
 import { localePath, translator, type Locale } from "../../lib/i18n/locale";
@@ -138,7 +139,10 @@ const detailHref = (id: string) => `#party-${id}`;
             data-party-link={id}
             aria-label={`${group} · ${name}`}
           >
-            <span aria-hidden="true"></span>
+            <span aria-hidden="true">
+              <ControlIcon name="plus" class="party-pin-add" />
+              <ControlIcon name="check" class="party-pin-check" />
+            </span>
           </a>
         ))}
       </div>
@@ -172,7 +176,7 @@ const detailHref = (id: string) => `#party-${id}`;
     <div class="party-sheets">
       <div class="party-sheet party-sheet--empty" data-party-empty hidden>
         <span class="party-empty-pin" aria-hidden="true">
-          +
+          <ControlIcon name="plus" />
         </span>
         <h3>{t("ป้ายประจำพรรค", "Party details")}</h3>
         <p>
@@ -220,7 +224,7 @@ const detailHref = (id: string) => `#party-${id}`;
                   disabled
                   aria-describedby={`party-title-${id}`}
                 >
-                  <span aria-hidden="true">♡</span>{" "}
+                  <ControlIcon name="heart" />
                   {t("โหวตให้พรรคนี้", "Vote for this party")}
                 </button>
                 <p class="party-feedback" data-party-feedback role="status"></p>
@@ -294,7 +298,7 @@ const detailHref = (id: string) => `#party-${id}`;
       </RankHeading>
       <div class="party-leader-actions">
         <span class="party-total" hidden={!totals}>
-          <span aria-hidden="true">♡</span> {t("รวม", "Total")}{" "}
+          <ControlIcon name="heart" /> {t("รวม", "Total")}{" "}
           <strong data-party-total>
             {totals ? format.format(totals.total) : "—"}
           </strong>{" "}

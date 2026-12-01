@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("contact details and owner social profiles stay usable in both languages and on phones", async ({ page }) => {
+test("the homepage shows one compact social section in its footer in either language", async ({ page }) => {
   const profiles = [
     "https://www.facebook.com/Acupofzoocafe/",
     "https://www.instagram.com/acupofzoo/",
@@ -12,17 +12,31 @@ test("contact details and owner social profiles stay usable in both languages an
     for (const path of ["/", "/en/"]) {
       await page.goto(path);
       const footer = page.locator("footer");
+      const heading = path === "/" ? "เป็นเพื่อนกันต่อ" : "Stay in touch";
+      await expect(page.getByRole("heading", { name: heading, exact: true })).toHaveCount(1);
+      const social = footer.getByRole("region", { name: heading });
+      await expect(social.locator(".footer-social-tags")).toContainText(
+        path === "/" ? "#คาเฟ่สัตว์คลองหก" : "#Khlong6AnimalCafe",
+      );
       await footer.scrollIntoViewIfNeeded();
+      const illustration = social.locator("img");
+      await illustration.scrollIntoViewIfNeeded();
+      await expect(illustration).toHaveAttribute("alt", "");
+      await expect(illustration).toHaveCSS("width", "48px");
+      await expect.poll(() => illustration.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
       await expect(footer.locator("address")).toContainText("27/8");
       await expect(footer.locator("address")).toContainText("12120");
+      const directions = footer.getByRole("link", { name: path === "/" ? "เปิดแผนที่มาร้าน" : "Get directions", exact: true });
+      await expect(directions).toHaveText(path === "/" ? "เปิดแผนที่มาร้าน" : "Get directions");
+      await expect(directions.locator("svg[aria-hidden=true]")).toBeVisible();
       for (const number of ["+66989838037", "+66922791890"]) await expect(footer.locator(`a[href="tel:${number}"]`)).toBeVisible();
       for (const href of profiles) {
-        const link = footer.locator(`a[href="${href}"]`);
+        const link = social.locator(`a[href="${href}"]`);
         await expect(link).toBeVisible();
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         await link.focus();
         await expect(link).toBeFocused();
-        await expect(page.locator(`.home-follow a[href="${href}"]`)).toHaveCount(1);
+        await expect(page.locator(`a[href="${href}"]`)).toHaveCount(1);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     }
