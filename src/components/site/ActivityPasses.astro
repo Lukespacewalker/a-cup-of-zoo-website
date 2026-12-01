@@ -15,13 +15,16 @@ import { localePath, translator, type Locale } from "../../lib/i18n/locale";
 interface Props {
   locale: Locale;
   activities: StorefrontActivities;
+  compact?: boolean;
 }
 
-const { locale, activities } = Astro.props;
+const { locale, activities, compact = false } = Astro.props;
 const t = translator(locale);
+const PassHeading = compact ? "h3" : "h2";
 const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
+const oneZoneTime = compact ? oneZone.benefits.slice(0, 1) : [];
 const cafeOrder = activities.copy.cafeOrder[locale];
 const outdoorTime = storefrontText(activities.copy.outdoorTime[locale], {
   time: activities.admissionRules.outdoorReturnTime,
@@ -87,7 +90,11 @@ const choices = [
     includes: activities.copy.indoorIncludes[locale],
     withFreeZone: true,
     photos: indoor,
-    benefits: [oneZone.benefits[1], activities.copy.indoorSocks[locale]],
+    benefits: [
+      ...oneZoneTime,
+      oneZone.benefits[1],
+      activities.copy.indoorSocks[locale],
+    ],
   },
   {
     id: "outdoor-pass",
@@ -97,7 +104,11 @@ const choices = [
     includes: activities.copy.outdoorIncludes[locale],
     withFreeZone: true,
     photos: outdoor,
-    benefits: [oneZone.benefits[1], activities.copy.outdoorEma[locale]],
+    benefits: [
+      ...oneZoneTime,
+      oneZone.benefits[1],
+      activities.copy.outdoorEma[locale],
+    ],
   },
   {
     id: "all-zone",
@@ -106,7 +117,7 @@ const choices = [
     price: allZone.price,
     includes: "Free Zone + Indoor + Outdoor",
     photos: [...indoor, ...outdoor],
-    benefits: allZone.benefits.slice(1).map((benefit) =>
+    benefits: allZone.benefits.slice(compact ? 0 : 1).map((benefit) =>
       storefrontText(benefit, {
         basketValue:
           experiences.find(({ id }) => id === "basket")?.originalPrice ??
@@ -118,48 +129,52 @@ const choices = [
 ];
 ---
 
-<div class="pass-summary">
-  <dl aria-label={t("เปรียบเทียบค่าเข้าชม", "Admission price comparison")}>
-    <div>
-      <dt lang="en">Free Zone</dt>
-      <dd>{noFee}</dd>
-      <dd class="pass-summary__order">{cafeOrder}</dd>
+{!compact && (
+  <>
+    <div class="pass-summary">
+      <dl aria-label={t("เปรียบเทียบค่าเข้าชม", "Admission price comparison")}>
+        <div>
+          <dt lang="en">Free Zone</dt>
+          <dd>{noFee}</dd>
+          <dd class="pass-summary__order">{cafeOrder}</dd>
+        </div>
+        <div>
+          <dt>{t("Indoor หรือ Outdoor", "Indoor or Outdoor")}</dt>
+          <dd>
+            {oneZone.price} {priceUnit}
+          </dd>
+        </div>
+        <div>
+          <dt>
+            {allZone.name}
+            <small lang="en">Indoor + Outdoor</small>
+          </dt>
+          <dd>
+            {allZone.price} {priceUnit}
+          </dd>
+        </div>
+      </dl>
     </div>
-    <div>
-      <dt>{t("Indoor หรือ Outdoor", "Indoor or Outdoor")}</dt>
-      <dd>
-        {oneZone.price} {priceUnit}
-      </dd>
-    </div>
-    <div>
-      <dt>
-        {allZone.name}
-        <small lang="en">Indoor + Outdoor</small>
-      </dt>
-      <dd>
-        {allZone.price} {priceUnit}
-      </dd>
-    </div>
-  </dl>
-</div>
-<section class="pass-payment" id="payment-methods">
-  <h2>{t("การชำระเงิน", "Payment methods")}</h2>
-  <p>
-    <strong>
-      {t(
-        "รับเงินสด (บาทไทย) และพร้อมเพย์",
-        "We accept cash (Thai baht) and PromptPay.",
-      )}
-    </strong>
-  </p>
-  <p>
-    {t(
-      "ยังไม่รับบัตรเครดิต (Visa, Mastercard และ American Express) รวมถึง Alipay และ WeChat Pay",
-      "We currently don’t accept credit cards (Visa, Mastercard or American Express), Alipay or WeChat Pay.",
-    )}
-  </p>
-</section>
-<div class="activity-passes">
+    <section class="pass-payment" id="payment-methods">
+      <h2>{t("การชำระเงิน", "Payment methods")}</h2>
+      <p>
+        <strong>
+          {t(
+            "รับเงินสด (บาทไทย) และพร้อมเพย์",
+            "We accept cash (Thai baht) and PromptPay.",
+          )}
+        </strong>
+      </p>
+      <p>
+        {t(
+          "ยังไม่รับบัตรเครดิต (Visa, Mastercard และ American Express) รวมถึง Alipay และ WeChat Pay",
+          "We currently don’t accept credit cards (Visa, Mastercard or American Express), Alipay or WeChat Pay.",
+        )}
+      </p>
+    </section>
+  </>
+)}
+<div class:list={["activity-passes", { "activity-passes--compact": compact }]}>
   {choices.map((choice) => (
     <article
       class="activity-pass"
@@ -167,13 +182,13 @@ const choices = [
       data-pass={choice.tone}
       aria-labelledby={choice.headingId ?? `${choice.id}-title`}
     >
-      <h2
+      <PassHeading
         class="activity-pass__title"
         id={choice.headingId ?? `${choice.id}-title`}
         lang="en"
       >
         {choice.name}
-      </h2>
+      </PassHeading>
       <p class="activity-pass__price">
         {choice.price === null ? (
           noFee
@@ -196,40 +211,66 @@ const choices = [
         {choice.tone === "outdoor" && (
           <span class="activity-pass__hours">
             {outdoorTime}{" "}
-            <a href={localePath("/visit/#visit-hours", locale)}>
+            <a
+              href={
+                compact
+                  ? "#visit-hours"
+                  : localePath("/visit/#visit-hours", locale)
+              }
+            >
               {t("ดูเวลาเปิดคาเฟ่", "See café opening hours")}
             </a>
           </span>
         )}
       </p>
-      <div class="activity-pass__body">
-        <ul class="activity-pass__photos" data-activity-gallery>
-          {choice.photos.map((photo) => (
-            <li>
-              <ActivityPhoto {...photo} locale={locale} />
-            </li>
-          ))}
-        </ul>
-        {choice.benefits.length > 0 && (
-          <div class="activity-pass__benefits">
-            <p>
-              {t("สิทธิ์สำหรับผู้ซื้อแพ็กเกจ", "Included with a paid pass")}
-            </p>
-            <ul>
-              {choice.benefits.map((benefit) => (
-                <li>{benefit}</li>
+      {(!compact || choice.benefits.length > 0) && (
+        <div class="activity-pass__body">
+          {!compact && (
+            <ul class="activity-pass__photos" data-activity-gallery>
+              {choice.photos.map((photo) => (
+                <li>
+                  <ActivityPhoto {...photo} locale={locale} />
+                </li>
               ))}
             </ul>
-          </div>
-        )}
-      </div>
-      <a class="cafe-link activity-pass__extras" href="#experiences">
-        {t("กิจกรรมซื้อเพิ่มเติม", "Optional extras")}
-        <ArrowIcon direction="down" />
-      </a>
+          )}
+          {choice.benefits.length > 0 && (
+            <div class="activity-pass__benefits">
+              {!compact && (
+                <p>
+                  {t("สิทธิ์สำหรับผู้ซื้อแพ็กเกจ", "Included with a paid pass")}
+                </p>
+              )}
+              <ul>
+                {choice.benefits.map((benefit) => (
+                  <li>{benefit}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+      {!compact && (
+        <a class="cafe-link activity-pass__extras" href="#experiences">
+          {t("กิจกรรมซื้อเพิ่มเติม", "Optional extras")}
+          <ArrowIcon direction="down" />
+        </a>
+      )}
     </article>
   ))}
 </div>
+{compact && (
+  <a
+    class="cafe-link activity-passes__details"
+    href={localePath("/activities/#passes", locale)}
+  >
+    {t(
+      "ดูรายละเอียดแพ็กเกจและวิธีชำระเงิน",
+      "See full pass details and payment methods",
+    )}
+    <ArrowIcon />
+  </a>
+)}
 
 <style>
   .pass-summary {
@@ -388,6 +429,44 @@ const choices = [
     margin-block-start: 0.65rem;
   }
 
+  .activity-passes--compact .activity-pass {
+    grid-row: auto;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0.3rem 0.7rem;
+    padding: 0.65rem 0.75rem;
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: 1rem;
+  }
+
+  .activity-passes--compact :is(.activity-pass__title, .activity-pass__price) {
+    font-size: clamp(1.15rem, 1rem + 0.55vw, 1.55rem);
+    line-height: 1.35;
+  }
+
+  .activity-passes--compact .activity-pass__price span {
+    white-space: normal;
+  }
+
+  .activity-passes--compact .activity-pass__includes {
+    padding-block: 0.45rem 0;
+  }
+
+  .activity-passes--compact .activity-pass__benefits {
+    margin-block-start: 0;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .activity-passes--compact .activity-pass__benefits ul {
+    margin-block-start: 0;
+  }
+
+  .activity-passes__details {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-block-start: 0.5rem;
+  }
+
   @media (max-width: 1020px) {
     .pass-summary {
       display: block;
@@ -448,6 +527,21 @@ const choices = [
     .activity-pass {
       display: block;
       padding: 0.9rem;
+    }
+
+    .activity-passes--compact .activity-pass {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      grid-template-rows: auto auto auto;
+    }
+
+    .activity-passes--compact .activity-pass__price {
+      text-align: end;
+    }
+
+    .activity-passes--compact
+      :is(.activity-pass__includes, .activity-pass__body) {
+      grid-column: 1 / -1;
     }
   }
 </style>

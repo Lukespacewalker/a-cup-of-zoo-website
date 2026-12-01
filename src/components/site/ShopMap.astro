@@ -22,10 +22,13 @@ const stops = shopMapStops(
 );
 function stopHref(stop: (typeof stops)[number]) {
   if (home) {
-    if (stop.id === "koi") return "#koi";
-    if (stop.id === "goat") return "#goat-milk";
     if (stop.path === "/visit/") return "#visit-hours";
-    if (stop.path.includes("#")) return stop.path.slice(stop.path.indexOf("#"));
+    if (
+      stop.path.includes("#") &&
+      !["oracle", "alligator-gar", "koi", "goat"].includes(stop.id)
+    ) {
+      return stop.path.slice(stop.path.indexOf("#"));
+    }
   }
   return localePath(stop.path, locale);
 }
@@ -225,9 +228,10 @@ const alt = t(
         <a
           class="map-section-link"
           data-map-activities={home ? "" : undefined}
-          href={
-            home ? "#experiences" : localePath("/activities/#passes", locale)
-          }
+          href={localePath(
+            home ? "/activities/#experiences" : "/activities/#passes",
+            locale,
+          )}
         >
           {home
             ? t("ดูราคากิจกรรมเสริม", "See optional activity prices")

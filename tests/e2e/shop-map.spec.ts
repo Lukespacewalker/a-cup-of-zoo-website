@@ -42,6 +42,12 @@ test("every numbered map stop and each facility can be explored, including place
     ["desert", "สวนทะเลทราย", "Desert Zone"],
     ["turtle", "บ้านพี่เต่า", "Turtle Zone"],
   ];
+  const paidStops = new Map([
+    ["oracle", "wishes"],
+    ["alligator-gar", "alligator-gar"],
+    ["koi", "koi"],
+    ["goat", "goat-milk"],
+  ]);
   for (const prefix of ["", "/en"]) {
     for (const route of ["/", "/activities/"]) {
       await page.goto(`${prefix}${route}#garden`);
@@ -65,14 +71,18 @@ test("every numbered map stop and each facility can be explored, including place
         const panel = map.locator(`[data-map-panel="${id}"]`);
         await expect(panel).toBeVisible();
         await expect(panel.locator("h3")).toHaveText(prefix ? en : th);
+        const paidActivity = paidStops.get(id);
         const destination = id === "cafe"
           ? `${prefix}/cafe/food/`
-          : route === "/" ? /^#[\w-]+$/
-          : new RegExp(`^${prefix}/(?:(?:activities|animals|visit)/|#(?:wishes|garden-story)$)`);
+          : paidActivity
+            ? `${prefix}/activities/#${paidActivity}`
+            : route === "/"
+              ? /^#[\w-]+$/
+              : new RegExp(`^${prefix}/(?:(?:activities|animals|visit)/|#garden-story$)`);
         await expect(panel.locator("a")).toHaveAttribute("href", destination);
-        if (route === "/" && id !== "cafe") {
-          const fragment = await panel.locator("a").getAttribute("href");
-          await expect(page.locator(fragment!)).toHaveCount(1);
+        const href = await panel.locator("a").getAttribute("href");
+        if (href?.startsWith("#")) {
+          await expect(page.locator(href)).toHaveCount(1);
         }
       }
       await expect(map.locator('[data-map-panel="cafe"] .map-stop-note')).toHaveText(
@@ -111,10 +121,11 @@ test("home packages follow the map, and activities packages precede the map", as
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/`);
     await expect(page.locator("#garden #garden-story article")).toHaveCount(3);
-    await expect(page.locator("#garden ~ #experiences ~ #passes table")).toHaveCount(1);
+    await expect(page.locator("#garden ~ #passes .activity-pass")).toHaveCount(4);
+    await expect(page.locator("#experiences")).toHaveCount(0);
     await expect(page.locator("[data-shop-map]")).toHaveCount(1);
     await page.locator("[data-map-activities]").click();
-    await expect(page).toHaveURL(`${prefix}/#experiences`);
+    await expect(page).toHaveURL(`${prefix}/activities/#experiences`);
     await expect(page.locator("#experiences-title")).toBeInViewport();
     await page.goto(`${prefix}/activities/#garden`);
     await expect(page.locator("#passes + #garden [data-shop-map]")).toHaveCount(1);
@@ -156,7 +167,7 @@ test("a hovered stop link navigates even when another pin still has keyboard foc
     await map.locator('[data-map-pin="fox"]').click();
     await map.locator('[data-map-pin="goat"]').hover();
     await map.locator('[data-map-panel="goat"] a').click();
-    await expect(page).toHaveURL("/#goat-milk");
+    await expect(page).toHaveURL("/activities/#goat-milk");
     await expect(page.locator("#goat-milk h3")).toBeInViewport();
   }
 });

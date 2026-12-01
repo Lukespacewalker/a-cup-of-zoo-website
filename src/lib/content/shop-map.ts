@@ -38,7 +38,7 @@ export function shopMapStops(
       image: null,
       copy: overrides["oracle"].copy[locale],
       note: overrides["oracle"].note[locale],
-      path: "/#wishes",
+      path: "/activities/#wishes",
       link: overrides["oracle"].link[locale],
     },
     {
@@ -192,7 +192,7 @@ export function shopMapStops(
       image: photos.pond,
       copy: overrides["koi"].copy[locale],
       note: overrides["koi"].note[locale],
-      path: "/activities/#experiences",
+      path: "/activities/#koi",
       link: overrides["koi"].link[locale],
     },
     {
@@ -238,7 +238,7 @@ export function shopMapStops(
       image: photos.goat,
       copy: overrides["goat"].copy[locale],
       note: overrides["goat"].note[locale],
-      path: "/activities/#experiences",
+      path: "/activities/#goat-milk",
       link: overrides["goat"].link[locale],
     },
     {

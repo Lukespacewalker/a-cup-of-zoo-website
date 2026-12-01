@@ -138,7 +138,7 @@ test("map and every place link remain available without JavaScript", async ({ br
   await expect(map.locator(".map-detail")).toHaveCount(0);
   await expect(page.locator("#free-zone")).toContainText("1 ออร์เดอร์ต่อท่าน");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  await map.locator('.map-static-stops a[href="/#wishes"]').focus();
+  await map.locator('.map-static-stops a[href="/activities/#wishes"]').focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/#wishes$/);
   await expect(page.locator("#wishes")).toContainText("น้องจิ้งจอกเก้าหาง");

@@ -189,27 +189,28 @@ test("activities explain separate admission, benefits, children and all feeding 
   await expect(page.locator('iframe, a[href*="heyzine"]')).toHaveCount(0);
 });
 
-test("home compares passes and optional activities without leaving the guide", async ({ page }) => {
+test("home compares the four entry choices in compact cards without repeating optional activities", async ({ page }) => {
   for (const [path, english] of [["/", false], ["/en/", true]] as const) {
     await page.goto(path + "#passes");
-    const table = page.locator("#passes table");
-    await expect(table.getByRole("row")).toHaveCount(4);
-    await expect(table.locator("#free-zone")).toContainText(english ? "At least 1 food or drink order" : "ขั้นต่ำ 1 ออร์เดอร์ต่อท่าน");
-    await expect(table.locator("#one-zone")).toContainText("249");
-    await expect(table.locator("#one-zone")).toContainText("Indoor");
-    await expect(table.locator("#one-zone")).toContainText("Outdoor");
-    await expect(table.locator("#all-zone")).toContainText("349");
-    await expect(table.locator("#all-zone")).toContainText("120");
-    await expect(page.locator("#passes")).toContainText("18:00");
-    await expect(page.locator("#passes a[href='#visit-hours']")).toHaveCount(1);
-    const extras = page.locator("#experiences");
-    await expect(extras.locator(".experience-list > li")).toHaveCount(5);
-    await expect(extras.locator("#basket")).toContainText(english ? "80 THB" : "80 บาท");
-    await expect(extras.locator("#ema")).toContainText("All Zone Pass");
-    await expect(extras.locator("#wishes")).toContainText(english ? "Nine-Tailed Fox" : "น้องจิ้งจอกเก้าหาง");
-    await extras.locator(".feeding-prices summary").click();
-    await expect(extras.locator(".animal-food-list")).toBeVisible();
-    await expect(extras.locator(".animal-food-list > div")).toHaveCount(7);
+    const passes = page.locator("#passes");
+    const cards = passes.locator(".activity-passes--compact .activity-pass");
+    await expect(cards.locator("h3")).toHaveText(["Free Zone", "Indoor", "Outdoor", "All Zone Pass"]);
+    await expect(passes.locator("#free-zone")).toContainText(english ? "At least 1 food or drink order" : "ขั้นต่ำ 1 ออร์เดอร์ต่อท่าน");
+    await expect(passes.locator("#one-zone")).toContainText("249");
+    await expect(passes.locator("#outdoor-pass")).toContainText("249");
+    await expect(passes.locator("#outdoor-pass")).toContainText("18:00");
+    await expect(passes.locator("#all-zone")).toContainText("349");
+    await expect(passes.locator("#all-zone")).toContainText("120");
+    for (const id of ["one-zone", "outdoor-pass", "all-zone"]) {
+      await expect(passes.locator(`#${id} .activity-pass__benefits`)).toContainText(english ? /unlimited time/i : "ไม่จำกัดเวลา");
+    }
+    await expect(passes.locator("a[href='#visit-hours']")).toHaveCount(1);
+    await expect(cards.locator("[data-activity-photo], .activity-pass__extras")).toHaveCount(0);
+    await expect(page.locator("#experiences")).toHaveCount(0);
+    await passes.locator(".activity-passes__details").click();
+    await expect(page).toHaveURL(path + "activities/#passes");
+    await expect(page.locator("#payment-methods")).toBeVisible();
+    await expect(page.locator("#experiences .experience-list > li")).toHaveCount(5);
   }
 });
 

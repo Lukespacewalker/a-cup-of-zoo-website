@@ -11,11 +11,9 @@ import "../../styles/activities.css";
 interface Props {
   locale: Locale;
   activities: StorefrontActivities;
-  home?: boolean;
 }
-const { locale, activities, home = false } = Astro.props;
+const { locale, activities } = Astro.props;
 const t = translator(locale);
-const FoodSection = home ? "details" : "div";
 const { experiences, animalFood } = activityView(activities, locale);
 const includedExtras: Partial<
   Record<(typeof experiences)[number]["id"], string>
@@ -26,7 +24,7 @@ const includedExtras: Partial<
 ---
 
 <section
-  class:list={["activity-section", { "activity-section--home": home }]}
+  class="activity-section"
   id="experiences"
   aria-labelledby="experiences-title"
 >
@@ -35,12 +33,7 @@ const includedExtras: Partial<
     {experiences.map((activity) => (
       <li id={activity.id}>
         <ActivityPhoto
-          image={
-            home && activity.id === "ema"
-              ? wishingCorner
-              : extraActivityPhotos[activity.id]
-          }
-          thumbnailWidth={home && activity.id === "ema" ? 320 : undefined}
+          image={extraActivityPhotos[activity.id]}
           title={activity.name}
           note={[activity.note, includedExtras[activity.id]]
             .filter(Boolean)
@@ -50,12 +43,14 @@ const includedExtras: Partial<
         />
         <div>
           <h3>{activity.name}</h3>
-          {home && activity.id === "ema" && (
+          {activity.id === "ema" && (
             <p id="wishes">
-              {t(
-                "มุมขอพรกับน้องจิ้งจอกเก้าหาง",
-                "Nine-Tailed Fox wishing corner",
-              )}
+              <a href={wishingCorner.src}>
+                {t(
+                  "ดูภาพวาดมุมขอพรกับน้องจิ้งจอกเก้าหาง",
+                  "See the Nine-Tailed Fox wishing corner illustration",
+                )}
+              </a>
             </p>
           )}
           <p>{activity.note}</p>
@@ -86,12 +81,8 @@ const includedExtras: Partial<
       </li>
     ))}
   </ul>
-  <FoodSection class="feeding-prices">
-    {home ? (
-      <summary>{activities.copy.animalFoodTitle[locale]}</summary>
-    ) : (
-      <h3>{activities.copy.animalFoodTitle[locale]}</h3>
-    )}
+  <div>
+    <h3>{activities.copy.animalFoodTitle[locale]}</h3>
     <dl class="animal-food-list">
       {animalFood.map((food) => (
         <div>
@@ -106,6 +97,6 @@ const includedExtras: Partial<
         </div>
       ))}
     </dl>
-  </FoodSection>
+  </div>
   <p class="activity-footnote">{activities.copy.extrasFootnote[locale]}</p>
 </section>

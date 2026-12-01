@@ -15,9 +15,7 @@ import HomeVisitGuide from "../home/HomeVisitGuide.astro";
 import HeroVideo from "../site/HeroVideo.astro";
 import ShopMap from "../site/ShopMap.astro";
 import AnimalPartyMap from "../site/AnimalPartyMap.astro";
-import ActivityExtras from "../site/ActivityExtras.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
-import ActivityPhotoDialog from "../site/ActivityPhotoDialog.astro";
 import crownedFox from "../../assets/club/crowned-fox.png";
 import membershipCard from "../../assets/club/membership-card.png";
 import { loadPage } from "../../lib/content/load-page";
@@ -141,7 +139,6 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
     <AnimalPartyMap locale={locale} venue={page.venue} home />
   </div>
   <ShopMap locale={locale} activities={activities} home />
-  <ActivityExtras locale={locale} activities={activities} home />
   <ActivityAdmission locale={locale} activities={activities} home />
   <HomeVisitGuide
     locale={locale}
@@ -225,5 +222,4 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
       ))}
     </section>
   )}
-  <ActivityPhotoDialog locale={locale} />
 </SiteLayout>
