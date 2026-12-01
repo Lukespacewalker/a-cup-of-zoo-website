@@ -142,6 +142,23 @@ const choices = [
     </div>
   </dl>
 </div>
+<section class="pass-payment" id="payment-methods">
+  <h2>{t("การชำระเงิน", "Payment methods")}</h2>
+  <p>
+    <strong>
+      {t(
+        "รับเงินสด (บาทไทย) และพร้อมเพย์",
+        "We accept cash (Thai baht) and PromptPay.",
+      )}
+    </strong>
+  </p>
+  <p>
+    {t(
+      "ยังไม่รับบัตรเครดิต (Visa, Mastercard และ American Express) รวมถึง Alipay และ WeChat Pay",
+      "We currently don’t accept credit cards (Visa, Mastercard or American Express), Alipay or WeChat Pay.",
+    )}
+  </p>
+</section>
 <div class="activity-passes">
   {choices.map((choice) => (
     <article
@@ -217,6 +234,28 @@ const choices = [
 <style>
   .pass-summary {
     display: none;
+  }
+
+  .pass-payment {
+    margin-block-end: 0.85rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    line-height: 1.5;
+    scroll-margin-block-start: 1rem;
+  }
+
+  .pass-payment h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .pass-payment p {
+    margin: 0.15rem 0 0;
+  }
+
+  .pass-payment p + p {
+    color: var(--muted-text);
   }
 
   .activity-passes {
@@ -352,7 +391,7 @@ const choices = [
   @media (max-width: 1020px) {
     .pass-summary {
       display: block;
-      margin-block-end: 1.5rem;
+      margin-block-end: 0.65rem;
       padding: 0.25rem 0.65rem;
       background: var(--paper);
       color: var(--ink);

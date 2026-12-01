@@ -23,7 +23,6 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
-const paymentTitle = t("การชำระเงิน", "Payment methods");
 const [page, activities, events] = await Promise.all([
   loadPage(),
   loadStorefrontContent("activities", activitiesSeed, Astro.locals),
@@ -63,8 +62,8 @@ const options = [
     "Opening hours, map & directions · Khlong 6",
   )}
   description={t(
-    "ดูเวลาเปิดร้าน วิธีชำระเงิน แพ็กเกจสำหรับครอบครัว ข้อมูลการเยี่ยมชมเป็นกลุ่ม และวิธีเดินทางไป A Cup of Zoo คลอง 6 ปทุมธานี",
-    "Check opening hours, payment methods, family packages, group visit information and directions to A Cup of Zoo in Khlong 6, Pathum Thani.",
+    "ดูเวลาเปิดร้าน แพ็กเกจสำหรับครอบครัว ข้อมูลการเยี่ยมชมเป็นกลุ่ม และวิธีเดินทางไป A Cup of Zoo คลอง 6 ปทุมธานี",
+    "Check opening hours, family packages, group visit information and directions to A Cup of Zoo in Khlong 6, Pathum Thani.",
   )}
   page={page}
   includeJsonLd
@@ -78,9 +77,6 @@ const options = [
       <nav class="visit-jump" aria-label={t("ในหน้านี้", "On this page")}>
         <a href="#visit-hours">
           {t("เวลาเปิดร้าน", "Opening hours")} <ArrowIcon direction="down" />
-        </a>
-        <a href="#visit-payment">
-          {paymentTitle} <ArrowIcon direction="down" />
         </a>
         {content && (
           <>
@@ -161,26 +157,6 @@ const options = [
           class="visit-hours-photo"
         />
       )}
-    </section>
-
-    <section id="visit-payment" class="visit-editorial visit-payment">
-      <h2>{paymentTitle}</h2>
-      <div class="visit-payment-copy">
-        <p>
-          <strong>
-            {t(
-              "รับเงินสด (บาทไทย) และพร้อมเพย์",
-              "We accept cash (Thai baht) and PromptPay.",
-            )}
-          </strong>
-        </p>
-        <p>
-          {t(
-            "ยังไม่รับบัตรเครดิต (Visa, Mastercard และ American Express) รวมถึง Alipay และ WeChat Pay",
-            "We currently don’t accept credit cards (Visa, Mastercard or American Express), Alipay or WeChat Pay.",
-          )}
-        </p>
-      </div>
     </section>
 
     {content && (
@@ -411,26 +387,6 @@ const options = [
     color: var(--ink);
   }
 
-  .visit-payment {
-    gap: 0.35rem var(--visit-gap);
-    border-block-end: 1px solid var(--line);
-    padding-block-end: 1.25rem;
-  }
-
-  .visit-payment h2 {
-    margin: 0;
-    font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
-  }
-
-  .visit-payment-copy p {
-    margin: 0;
-  }
-
-  .visit-payment-copy p + p {
-    margin-block-start: 0.35rem;
-    color: var(--muted-text);
-  }
-
   .visit-address h2 {
     font-size: clamp(1.75rem, 1.15rem + 2vw, 2.75rem);
   }
@@ -478,11 +434,6 @@ const options = [
   }
 
   @container (width > 43.75rem) {
-    .visit-payment {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      align-items: baseline;
-    }
-
     .visit-options {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

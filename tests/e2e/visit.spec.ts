@@ -9,7 +9,7 @@ test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   await expect(page.locator('footer a[href="tel:+66922791890"]')).toBeVisible();
 });
 
-test("mobile Visit shows visit options, hours, payment, and the map in order", async ({ page }) => {
+test("mobile Visit shows visit options, hours, and the map in order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/visit/");
 
@@ -18,7 +18,6 @@ test("mobile Visit shows visit options, hours, payment, and the map in order", a
   expect(await sections.evaluateAll(elements => elements.map(element => element.id))).toEqual([
     "visit-options",
     "visit-hours",
-    "visit-payment",
     "visit-location",
   ]);
   await expect(main.locator("#visit-hours .hours")).toBeVisible();
@@ -43,7 +42,7 @@ test("mobile Visit shows visit options, hours, payment, and the map in order", a
   await expect(page).toHaveURL("/activities/#passes");
 });
 
-test("visit shortcuts lead to localized payment and car-free directions", async ({ page }) => {
+test("visit shortcuts lead to localized car-free directions", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   for (const locale of ["th", "en"]) {
     const english = locale === "en";
@@ -54,20 +53,8 @@ test("visit shortcuts lead to localized payment and car-free directions", async 
     );
 
     const shortcuts = page.getByRole("navigation", { name: english ? "On this page" : "ในหน้านี้" });
-    const paymentLabel = english ? "Payment methods" : "การชำระเงิน";
-    await shortcuts.getByRole("link", { name: paymentLabel }).focus();
+    await shortcuts.getByRole("link", { name: english ? "From Bangkok" : "เดินทางจากกรุงเทพฯ" }).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(`${path}#visit-payment`);
-    const payment = page.locator("#visit-payment");
-    await expect(payment.getByRole("heading", { name: paymentLabel, level: 2 })).toBeInViewport();
-    await expect(payment).toContainText(english ? "cash (Thai baht) and PromptPay" : "เงินสด (บาทไทย) และพร้อมเพย์");
-    await expect(payment).toContainText(
-      english
-        ? /don’t accept credit cards.*Visa, Mastercard or American Express.*Alipay or WeChat Pay/
-        : /ยังไม่รับบัตรเครดิต.*Visa, Mastercard และ American Express.*Alipay และ WeChat Pay/,
-    );
-
-    await shortcuts.getByRole("link", { name: english ? "From Bangkok" : "เดินทางจากกรุงเทพฯ" }).click();
     await expect(page).toHaveURL(`${path}#from-bangkok`);
     const transit = page.locator("#from-bangkok");
     await expect(transit.getByRole("heading", { level: 3 })).toBeInViewport();
@@ -83,10 +70,12 @@ test("visit shortcuts lead to localized payment and car-free directions", async 
   }
 });
 
-test("mobile visitors can open Maps and compare prices before scrolling through photos", async ({ page }) => {
+test("mobile visitors can open Maps and see prices and payment before package photos", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto(`${prefix}/visit/`);
+    const paymentLabel = prefix ? "Payment methods" : "การชำระเงิน";
+    await expect(page.locator("main").getByText(paymentLabel, { exact: true })).toHaveCount(0);
     const directions = await page.locator(".visit-directions").getAttribute("href");
     const shortcut = page.locator(".sticky-cta").getByRole("link", { name: /Google Maps/ });
     await expect(shortcut).toBeInViewport();
@@ -103,6 +92,14 @@ test("mobile visitors can open Maps and compare prices before scrolling through 
       await expect(summary.getByText(price, { exact: true })).toBeInViewport({ ratio: 1 });
     }
     await expect(summary).toContainText(await page.locator("#free-zone .activity-pass__includes").innerText());
+    const payment = page.locator("#passes .pass-summary + #payment-methods");
+    await expect(payment.getByRole("heading", { name: paymentLabel, level: 2 })).toBeInViewport();
+    await expect(payment).toContainText(prefix ? "cash (Thai baht) and PromptPay" : "เงินสด (บาทไทย) และพร้อมเพย์");
+    await expect(payment).toContainText(
+      prefix
+        ? /don’t accept credit cards.*Visa, Mastercard or American Express.*Alipay or WeChat Pay/
+        : /ยังไม่รับบัตรเครดิต.*Visa, Mastercard และ American Express.*Alipay และ WeChat Pay/,
+    );
     await expect(page.locator(".sticky-cta .visit-link")).toHaveAttribute("href", `${prefix}/visit/`);
     await page.locator("#outdoor-pass .activity-pass__hours a").click();
     await expect(page).toHaveURL(`${prefix}/visit/#visit-hours`);
