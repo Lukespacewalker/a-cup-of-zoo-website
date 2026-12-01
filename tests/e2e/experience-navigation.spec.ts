@@ -22,7 +22,10 @@ test("first-time visitors see pet admission, prices, hours and directions on arr
       await expect(page.locator("#passes-title")).toBeInViewport();
       await summary.getByRole("link", { name: prefix ? "Holiday hours" : "เช็กวันหยุด" }).click();
       await expect(page).toHaveURL(prefix + "/visit/#visit-hours");
-      await expect(page.locator("#visit-hours")).toContainText(prefix ? "public holiday" : "วันหยุดนักขัตฤกษ์");
+      const schedule = page.locator("#visit-hours");
+      await expect(schedule.getByRole("heading", { name: prefix ? "Public holiday hours" : "เวลาเปิด–ปิดวันหยุดนักขัตฤกษ์" })).toBeVisible();
+      await expect(schedule.locator('.hours + .hours-exceptions time[datetime="2027-01-01"]').locator("..")).toContainText(prefix ? "New Year’s Day" : "วันขึ้นปีใหม่");
+      await expect(schedule.getByRole("link", { name: /Facebook/i })).toHaveCount(0);
       await page.goto(prefix + "/");
       await summary.locator('a[href$="#from-bangkok"]').click();
       await expect(page.locator("#from-bangkok h3")).toBeInViewport();

@@ -11,6 +11,32 @@ export const petWelcome = {
 // Known source strings only: changed CMS Thai text is never silently treated as translated.
 const source = fixtureVenue.content;
 const translations: Record<string, string> = {
+  วันขึ้นปีใหม่: "New Year’s Day",
+  วันมาฆบูชา: "Makha Bucha Day",
+  ชดเชยวันมาฆบูชา: "Makha Bucha substitute holiday",
+  วันจักรี: "Chakri Memorial Day",
+  วันสงกรานต์: "Songkran",
+  วันแรงงานแห่งชาติ: "National Labour Day",
+  ชดเชยวันแรงงานแห่งชาติ: "Labour Day substitute holiday",
+  วันฉัตรมงคล: "Coronation Day",
+  "วันพืชมงคล (รอยืนยันวันที่ตามประกาศสำนักพระราชวัง)":
+    "Royal Ploughing Ceremony Day (date pending confirmation by the Royal Household Bureau)",
+  วันวิสาขบูชา: "Visakha Bucha Day",
+  "วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี":
+    "H.M. Queen Suthida’s Birthday",
+  วันอาสาฬหบูชา: "Asalha Bucha Day",
+  วันเข้าพรรษา: "Buddhist Lent Day",
+  ชดเชยวันอาสาฬหบูชา: "Asalha Bucha substitute holiday",
+  วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว: "H.M. the King’s Birthday",
+  วันแม่แห่งชาติ: "Mother’s Day",
+  วันนวมินทรมหาราช: "King Bhumibol Adulyadej Memorial Day",
+  วันปิยมหาราช: "Chulalongkorn Day",
+  ชดเชยวันปิยมหาราช: "Chulalongkorn Day substitute holiday",
+  วันพ่อแห่งชาติและวันชาติ: "Father’s Day and National Day",
+  ชดเชยวันพ่อแห่งชาติและวันชาติ:
+    "Father’s Day and National Day substitute holiday",
+  วันรัฐธรรมนูญ: "Constitution Day",
+  วันสิ้นปี: "New Year’s Eve",
   [source.locationLabel]: "Khlong 6, Pathum Thani",
   [source.addressLine!]:
     "27/8 Moo 3, Liap Khlong L 5–6 Road, Soi Sutthiphan 11, Khlong Hok, Khlong Luang, Pathum Thani 12120, Thailand",
@@ -76,6 +102,10 @@ export function localizedVenue(
     ...venue,
     content: {
       ...venue.content,
+      hoursExceptions: venue.content.hoursExceptions.map((entry) => ({
+        ...entry,
+        note: englishSourceText(entry.note, entry.note),
+      })),
       displayName: englishSourceText(venue.content.displayName, "A Cup of Zoo"),
       locationLabel: englishSourceText(
         venue.content.locationLabel,

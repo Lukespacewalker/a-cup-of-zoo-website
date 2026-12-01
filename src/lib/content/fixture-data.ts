@@ -61,7 +61,15 @@ export const fixtureVenue: PublicVenueDto = {
     facebookUrl: "https://www.facebook.com/Acupofzoocafe/",
     timezone: "Asia/Bangkok",
     regularHours: hours,
-    hoursExceptions: [],
+    hoursExceptions: [
+      {
+        date: "2027-01-01",
+        closed: false,
+        opens: "10:00",
+        closes: "19:00",
+        note: "วันขึ้นปีใหม่",
+      },
+    ],
     holidayNote:
       "หากวันอังคารตรงกับวันหยุดนักขัตฤกษ์ ร้านเปิดตามปกติ แนะนำให้เช็กประกาศบนเพจร้านก่อนเดินทาง",
     hoursVerification: "source_verified",
