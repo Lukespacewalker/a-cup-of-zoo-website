@@ -84,7 +84,7 @@ const options = [
               {t("แผนที่ร้าน", "Map")} <ArrowIcon direction="down" />
             </a>
             <a href="#from-bangkok">
-              {t("เดินทางจากกรุงเทพฯ", "From Bangkok")}{" "}
+              {t("เดินทางด้วยขนส่งสาธารณะ", "By public transport")}{" "}
               <ArrowIcon direction="down" />
             </a>
           </>
@@ -172,9 +172,17 @@ const options = [
           <p class="visit-location-label">{content.locationLabel}</p>
           {content.addressLine && <p>{content.addressLine}</p>}
           {maps && (
-            <a class="button visit-directions" href={maps}>
-              {t("ดูเส้นทาง", "Directions")} <ArrowIcon />
-            </a>
+            <>
+              <p>
+                {t(
+                  "ถ้าเดินทางด้วยรถยนต์ ใช้หมุดร้านด้านล่างเพื่อนำทางได้เลย",
+                  "If you’re driving, use the café’s pin below for directions.",
+                )}
+              </p>
+              <a class="button visit-directions" href={maps}>
+                {t("เปิด Google Maps", "Open Google Maps")} <ArrowIcon />
+              </a>
+            </>
           )}
           <div class="visit-contacts">
             {phones.map((phone) => {

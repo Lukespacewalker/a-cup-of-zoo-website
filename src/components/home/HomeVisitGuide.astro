@@ -75,10 +75,17 @@ const phones = venuePhones(content);
             <p class="guide-location">{content.locationLabel}</p>
             {content.addressLine && <p>{content.addressLine}</p>}
             {maps && (
-              <a class="button guide-map" href={maps}>
-                {t("นำทางด้วย Google Maps", "Directions on Google Maps")}{" "}
-                <ArrowIcon />
-              </a>
+              <>
+                <p>
+                  {t(
+                    "ถ้าเดินทางด้วยรถยนต์ ใช้หมุดร้านด้านล่างเพื่อนำทางได้เลย",
+                    "If you’re driving, use the café’s pin below for directions.",
+                  )}
+                </p>
+                <a class="button guide-map" href={maps}>
+                  {t("เปิด Google Maps", "Open Google Maps")} <ArrowIcon />
+                </a>
+              </>
             )}
             {phones.length > 0 && (
               <ul class="guide-phones">

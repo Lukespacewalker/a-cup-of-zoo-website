@@ -25,9 +25,12 @@ test("the homepage guides visitors from the animals to activities, passes and ar
       await expect(page.locator("#visit-hours")).toContainText("10:00–19:00");
       const guide = page.locator("#visit-guide");
       await expect(guide).toContainText(prefix ? "Khlong 6, Pathum Thani" : "คลอง 6 ปทุมธานี");
-      await expect(guide.locator(".guide-map")).toHaveAttribute("href", (await page.locator("footer .footer-directions").getAttribute("href"))!);
+      await expect(guide).toContainText(prefix ? "If you’re driving" : "ถ้าเดินทางด้วยรถยนต์");
+      const map = guide.getByRole("link", { name: prefix ? "Open Google Maps" : "เปิด Google Maps", exact: true });
+      await expect(map).toHaveAttribute("href", (await page.locator("footer .footer-directions").getAttribute("href"))!);
       await expect(guide.locator('a[href^="tel:"]').first()).toBeVisible();
       const transit = page.locator("#from-bangkok");
+      await expect(transit.getByRole("heading", { name: prefix ? "By public transport" : "เดินทางด้วยขนส่งสาธารณะ", exact: true })).toBeVisible();
       await transit.locator("summary").click();
       await expect(transit).toContainText(prefix ? /taxi from Rangsit/i : /แท็กซี่จากสถานีรังสิต/);
       if (width === 390) {

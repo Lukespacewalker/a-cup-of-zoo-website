@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   await page.goto("/visit/");
-  await expect(page.getByRole("link", { name: "ดูเส้นทาง", exact: true }).first()).toHaveAttribute("href", /!1s0x311d832435d52fff:0xbc56f5d0ec0344ad/);
+  const location = page.locator("#visit-location");
+  await expect(location).toContainText("ถ้าเดินทางด้วยรถยนต์ ใช้หมุดร้านด้านล่างเพื่อนำทางได้เลย");
+  await expect(location.getByRole("link", { name: "เปิด Google Maps", exact: true })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/place\/.*!1s0x311d832435d52fff:0xbc56f5d0ec0344ad/);
   await expect(page.locator('a[href="tel:+66989838037"]').first()).toBeVisible();
   await expect(page.locator('a[href="tel:+66922791890"]').first()).toBeVisible();
   await expect(page.locator('footer a[href="tel:+66989838037"]')).toBeVisible();
@@ -42,7 +44,7 @@ test("mobile Visit shows visit options, hours, and the map in order", async ({ p
   await expect(page).toHaveURL("/activities/#passes");
 });
 
-test("visit shortcuts lead to localized car-free directions", async ({ page }) => {
+test("visit shortcuts lead to localized public transport directions", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   for (const locale of ["th", "en"]) {
     const english = locale === "en";
@@ -52,12 +54,13 @@ test("visit shortcuts lead to localized car-free directions", async ({ page }) =
       english ? "Your own dog, cat or other pet is welcome." : "พาหมา แมว หรือสัตว์เลี้ยงอื่น ๆ ของคุณมาเที่ยวด้วยได้",
     );
 
+    const transitLabel = english ? "By public transport" : "เดินทางด้วยขนส่งสาธารณะ";
     const shortcuts = page.getByRole("navigation", { name: english ? "On this page" : "ในหน้านี้" });
-    await shortcuts.getByRole("link", { name: english ? "From Bangkok" : "เดินทางจากกรุงเทพฯ" }).focus();
+    await shortcuts.getByRole("link", { name: transitLabel, exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`${path}#from-bangkok`);
     const transit = page.locator("#from-bangkok");
-    await expect(transit.getByRole("heading", { level: 3 })).toBeInViewport();
+    await expect(transit.getByRole("heading", { level: 3, name: transitLabel, exact: true })).toBeInViewport();
     await expect(transit).toContainText(english ? "Take a taxi or book a ride" : "เรียกแท็กซี่หรือรถผ่านแอป");
     await expect(transit.getByRole("listitem")).toHaveCount(2);
     await expect(transit.getByRole("link", { name: english ? "Red Line timetable" : "ตารางเดินรถสายสีแดง" })).toHaveAttribute(
@@ -76,7 +79,8 @@ test("mobile visitors can open Maps and see prices and payment before package ph
     await page.goto(`${prefix}/visit/`);
     const paymentLabel = prefix ? "Payment methods" : "การชำระเงิน";
     await expect(page.locator("main")).not.toContainText(prefix ? "PromptPay" : "พร้อมเพย์");
-    const directions = await page.locator(".visit-directions").getAttribute("href");
+    const map = page.locator("#visit-location").getByRole("link", { name: prefix ? "Open Google Maps" : "เปิด Google Maps", exact: true });
+    const directions = await map.getAttribute("href");
     const shortcut = page.locator(".sticky-cta").getByRole("link", { name: /Google Maps/ });
     await expect(shortcut).toBeInViewport();
     await expect(shortcut).toHaveAttribute("href", directions!);
