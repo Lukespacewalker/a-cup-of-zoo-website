@@ -63,6 +63,7 @@ const t = translator(Astro.props.locale);
     const photo = photos[index];
     const thumbnail = photo.querySelector("img")!;
     image.src = photo.href;
+    image.alt = thumbnail.alt;
     image.style.setProperty(
       "--photo-width",
       `${Math.min(640, Number(thumbnail.getAttribute("width")) * 2)}px`,
@@ -91,6 +92,7 @@ const t = translator(Astro.props.locale);
     event.preventDefault();
     opener = link;
     photos = Array.from(gallery.querySelectorAll(photoSelector));
+    dialog.toggleAttribute("data-single", photos.length === 1);
     showPhoto(photos.indexOf(link));
     dialog.showModal();
   });
@@ -153,11 +155,9 @@ const t = translator(Astro.props.locale);
   }
 
   .activity-photo-dialog::backdrop {
-    background: rgb(21 25 17 / 80%);
-  }
-
-  :global(body:has(.activity-photo-dialog[open])) {
     overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(21 25 17 / 80%);
   }
 
   .activity-photo-dialog img {
@@ -214,6 +214,20 @@ const t = translator(Astro.props.locale);
 
   .activity-photo-dialog button:hover {
     background: var(--garden-field);
+  }
+
+  .activity-photo-dialog[data-single]
+    :is([data-counter], [data-next], [data-previous]) {
+    display: none;
+  }
+
+  .activity-photo-dialog[data-single] .activity-photo-dialog__top {
+    justify-content: end;
+  }
+
+  .activity-photo-dialog[data-single] .activity-photo-dialog__bottom {
+    grid-template-areas: "caption";
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .activity-photo-dialog h2,

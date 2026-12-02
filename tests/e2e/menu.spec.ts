@@ -189,11 +189,11 @@ test("activities explain separate admission, benefits, children and all feeding 
   await expect(page.locator('iframe, a[href*="heyzine"]')).toHaveCount(0);
 });
 
-test("home compares the four entry choices in compact cards without repeating optional activities", async ({ page }) => {
+test("home presents the full illustrated admission cards and links to optional activities", async ({ page }) => {
   for (const [path, english] of [["/", false], ["/en/", true]] as const) {
     await page.goto(path + "#passes");
     const passes = page.locator("#passes");
-    const cards = passes.locator(".activity-passes--compact .activity-pass");
+    const cards = passes.locator(".activity-passes .activity-pass");
     await expect(cards.locator("h3")).toHaveText(["Free Zone", "Indoor", "Outdoor", "All Zone Pass"]);
     await expect(passes.locator("#free-zone")).toContainText(english ? "At least 1 food or drink order" : "ขั้นต่ำ 1 ออร์เดอร์ต่อท่าน");
     await expect(passes.locator("#one-zone")).toContainText("249");
@@ -205,11 +205,25 @@ test("home compares the four entry choices in compact cards without repeating op
       await expect(passes.locator(`#${id} .activity-pass__benefits`)).toContainText(english ? /unlimited time/i : "ไม่จำกัดเวลา");
     }
     await expect(passes.locator("a[href='#visit-hours']")).toHaveCount(1);
-    await expect(cards.locator("[data-activity-photo], .activity-pass__extras")).toHaveCount(0);
+    const paymentMethod = english ? "PromptPay" : "พร้อมเพย์";
+    await expect(passes.locator(".pass-summary #payment-methods")).toContainText(paymentMethod);
+    await expect(page.getByText(paymentMethod, { exact: false })).toHaveCount(1);
+    await expect(passes).not.toContainText(english ? "Payment methods" : "การชำระเงิน");
+    for (const [id, count] of [["free-zone", 6], ["one-zone", 3], ["outdoor-pass", 3], ["all-zone", 6]] as const) {
+      await expect(passes.locator(`#${id} [data-activity-photo] img`)).toHaveCount(count);
+    }
+    const photos = passes.locator("#one-zone [data-activity-photo]");
+    await photos.first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator("[data-counter]")).toHaveText("1 / 3");
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("heading")).toHaveText((await photos.nth(1).getAttribute("data-caption"))!);
+    await page.keyboard.press("Escape");
+    await expect(photos.first()).toBeFocused();
     await expect(page.locator("#experiences")).toHaveCount(0);
-    await passes.locator(".activity-passes__details").click();
-    await expect(page).toHaveURL(path + "activities/#passes");
-    await expect(page.locator("#payment-methods")).toBeVisible();
+    await cards.first().getByRole("link", { name: english ? "Optional extras" : "กิจกรรมซื้อเพิ่มเติม" }).click();
+    await expect(page).toHaveURL(path + "activities/#experiences");
     await expect(page.locator("#experiences .experience-list > li")).toHaveCount(5);
   }
 });

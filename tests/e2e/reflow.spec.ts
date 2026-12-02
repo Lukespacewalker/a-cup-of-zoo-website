@@ -134,7 +134,7 @@ test.describe("enlarged text", () => {
       ...["/", "/en/"].map((path) => ({
         width: 320,
         path,
-        regions: ".hero-actions, .home-cafe, .party-highlights, #garden-story, #passes, #visit-guide, .club-invitation, .footer-social",
+        regions: ".hero-actions, .home-cafe, .home-pets, .party-highlights, #garden-story, #passes, #visit-guide, .club-invitation, .footer-social",
       })),
       {
         width: 768,

@@ -134,7 +134,7 @@ test("map and every place link remain available without JavaScript", async ({ br
   await page.goto("/activities/#garden");
   const map = page.locator("[data-shop-map]");
   await expect(map.locator(".shop-map-illustration")).toBeVisible();
-  await expect(map.locator(".map-static-stops a")).toHaveCount(20);
+  await expect(map.locator(".map-static-stops > li > a")).toHaveCount(20);
   await expect(map.locator(".map-detail")).toHaveCount(0);
   await expect(page.locator("#free-zone")).toContainText("1 ออร์เดอร์ต่อท่าน");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -167,12 +167,32 @@ test("the food and drinks covers open the owner’s Heyzine books in a new tab",
   }
 });
 
-test("home café photos introduce the visit and club artwork follows the visitor guide", async ({ page }) => {
+test("home dining and pet sections introduce the visit and club artwork follows the visitor guide", async ({ page }) => {
   for (const {width, route} of [{width: 320, route: "/"}, {width: 1440, route: "/en/"}]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(route);
     const photos = page.locator(".home-cafe-photos img");
-    await expect(photos).toHaveCount(2);
+    await expect(photos).toHaveCount(4);
+    await expect(page.locator("#cafe-at-a-glance .cafe-link")).toHaveAttribute("href", route + "cafe/");
+    const petSection = page.locator("#cafe-at-a-glance + #pet-friendly");
+    await page.locator('.hero-lede a[href="#pet-friendly"]').click();
+    await expect(petSection.getByRole("heading", { level: 2 })).toBeInViewport();
+    await expect(petSection).toContainText(route === "/" ? /น้องหมา น้องแมว หรือสัตว์เลี้ยงตัวอื่น/ : /dog, cat or another pet/);
+    await expect(page.locator(".home-cafe-photos")).toContainText(route === "/" ? "ครัวซองต์" : "croissant");
+    await expect(petSection.locator(".home-pets-album img")).toHaveCount(2);
+    await expect(petSection.getByRole("heading", { level: 3 })).toHaveCount(0);
+    const dogRoomPhoto = petSection.locator("figure").filter({ hasText: route === "/" ? "ทักทายกันในห้องน้องหมา" : "Saying hello in the dog room" });
+    await expect(dogRoomPhoto.getByRole("img")).toHaveAttribute("src", /dog-room-hello/);
+    for (const photo of [...await photos.all(), ...await petSection.getByRole("img").all()]) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(photo).toHaveAttribute("alt", /\S/);
+      const ratioDifference = await photo.evaluate((img: HTMLImageElement) =>
+        Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight));
+      expect(ratioDifference).toBeLessThan(0.02);
+    }
+    await petSection.getByRole("link").click();
+    await expect(page.locator("#visit-guide")).toBeInViewport();
     await expect(page.locator("#visit-guide + .club-invitation")).toHaveCount(1);
     const invitation = page.locator(".club-invitation");
     for (const className of ["club-invitation__mascot", "club-invitation__card"]) {

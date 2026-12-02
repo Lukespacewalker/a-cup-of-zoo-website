@@ -1,6 +1,11 @@
 ---
 import { Image } from "astro:assets";
+import petIllustration from "../../assets/menu/bring-your-pet.webp";
 import sharedTable from "../../assets/menu/cafe-shared-table.webp";
+import dogRoom from "../../assets/owner-brief/dog-room-hello.png";
+import cafePets from "../../assets/site/cats-and-dog.png";
+import croissant from "../../assets/site/croissant.png";
+import drinks from "../../assets/site/drinks.png";
 import { experienceImages } from "../../lib/content/experience-images";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 import ArrowIcon from "../site/ArrowIcon.astro";
@@ -10,45 +15,136 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = translator(locale);
+const diningPhotos = [
+  {
+    src: sharedTable,
+    alt: t(
+      "กาแฟลาเต้ท่ามกลางอาหารหลายจานบนโต๊ะ",
+      "A latte surrounded by lunch dishes on the table",
+    ),
+    caption: t("มื้อกลางวันกับกาแฟ", "Lunch and coffee"),
+  },
+  {
+    src: croissant,
+    alt: t(
+      "ครัวซองต์สีทองบนถาด มีธงรูปจิ้งจอกปักอยู่",
+      "A golden croissant on a tray with a little fox flag",
+    ),
+    caption: t("ครัวซองต์ของร้าน", "A café croissant"),
+  },
+  {
+    src: drinks,
+    alt: t(
+      "เครื่องดื่มเย็นสองแก้ว แก้วหนึ่งท็อปด้วยวิปครีมและเกล็ดน้ำตาล",
+      "Two cold drinks, one topped with whipped cream and sprinkles",
+    ),
+    caption: t("เครื่องดื่มเย็น ๆ", "Something cool to sip"),
+  },
+  {
+    src: experienceImages.table,
+    alt: t(
+      "โต๊ะไม้ริมหน้าต่างที่มองออกไปเห็นต้นไม้ในสวน",
+      "A wooden table by the café window looking out onto the garden",
+    ),
+    caption: t("โต๊ะริมสวนญี่ปุ่น", "A table by the Japanese garden"),
+  },
+];
+const cafeSnapshots = [
+  {
+    src: cafePets,
+    alt: t(
+      "แมวสองตัวอยู่ข้างน้องหมาขนยาวในคาเฟ่",
+      "Two cats nestled beside a long-haired café dog",
+    ),
+    caption: t("แก๊งขนฟูประจำร้าน", "Our fluffy café residents"),
+  },
+  {
+    src: dogRoom,
+    alt: t(
+      "ผู้หญิงนั่งเล่นกับน้องหมาเช็ตแลนด์ ชีพด็อกสองตัว มีแมวสีส้มนั่งล้อมอยู่",
+      "A woman sits with two Shetland Sheepdogs and ginger cats in the dog room",
+    ),
+    caption: t("ทักทายกันในห้องน้องหมา", "Saying hello in the dog room"),
+  },
+];
 ---
 
 <section id="cafe-at-a-glance" class="home-cafe" aria-labelledby="table-title">
   <div class="home-cafe-copy">
     <h2 id="table-title">
-      {t("กินข้าวริมสวนญี่ปุ่น", "Lunch by the Japanese garden")}
+      {t("หิวหรือยัง มานั่งริมสวนกัน", "Hungry? Pull up a chair by the garden")}
     </h2>
     <p>
       {t(
-        "เลือกโต๊ะในร้านหรือที่นั่งริมสวน จะสั่งอาหารมื้อใหญ่ หรือแวะจิบกาแฟกับของหวานก่อนเดินไปหาน้องสัตว์ก็ได้",
-        "Take a table indoors or by the garden. Settle in for a meal or have coffee and dessert before you visit the animals.",
+        "เลือกโต๊ะที่มองเห็นสวนญี่ปุ่น สั่งจานโปรดมาแบ่งกัน แล้วเก็บที่ท้องไว้อีกนิดให้ครัวซองต์สักชิ้นกับเครื่องดื่มเย็น ๆ สักแก้ว",
+        "Take a table overlooking the Japanese garden, order a few dishes to share and save a little room for a croissant and something cold to sip.",
       )}
     </p>
-    <a class="cafe-link" href={localePath("/cafe/", locale)}>
-      {t("ดูคาเฟ่และเมนู", "Café & menus")} <ArrowIcon />
+  </div>
+  <a class="cafe-link" href={localePath("/cafe/", locale)}>
+    {t("เปิดเมนูหาของอร่อย", "Take a peek at the menu")} <ArrowIcon />
+  </a>
+  <div class="home-cafe-photos">
+    {diningPhotos.map(({ src, alt, caption }) => (
+      <figure>
+        <Image
+          src={src}
+          alt={alt}
+          widths={[200, 320, 400, 640, 800]}
+          sizes="auto, (max-width: 687px) 46vw, (max-width: 1264px) 24vw, 300px"
+          format="webp"
+          loading="lazy"
+        />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section
+  id="pet-friendly"
+  class="home-pets"
+  aria-labelledby="pet-friendly-title"
+>
+  <div class="home-pets-copy">
+    <h2 id="pet-friendly-title">
+      {t("พาน้องมาเที่ยวด้วยกันได้นะ", "Your pet can come, too")}
+    </h2>
+    <p>
+      {t(
+        "มา A Cup of Zoo คราวหน้า ชวนน้องหมา น้องแมว หรือสัตว์เลี้ยงตัวอื่นที่บ้านมาด้วยได้เลย เราดีใจที่ได้เจอทั้งคุณทั้งน้อง",
+        "Coming to A Cup of Zoo? Bring your dog, cat or another pet from home. We’d love to see you both.",
+      )}
+    </p>
+    <a class="cafe-link" href="#visit-guide">
+      {t("ดูเวลาเปิดและเส้นทางมาร้าน", "Find hours and directions")}{" "}
+      <ArrowIcon direction="down" />
     </a>
   </div>
-  <div class="home-cafe-photos">
-    <Image
-      src={sharedTable}
-      alt={t(
-        "อาหารหลายจานกับถ้วยกาแฟบนโต๊ะของร้าน",
-        "Lunch dishes and coffee at the café",
-      )}
-      widths={[320, 480, 800]}
-      sizes="(max-width: 700px) 50vw, 30vw"
-      format="webp"
-      loading="lazy"
-    />
-    <Image
-      src={experienceImages.garden}
-      alt={t(
-        "ทางเดินไม้ไปยังศาลากลางสวนญี่ปุ่น",
-        "A wooden walkway leading to a pavilion in the Japanese garden",
-      )}
-      widths={[320, 480, 800]}
-      sizes="(max-width: 700px) 40vw, 22vw"
-      format="webp"
-      loading="lazy"
-    />
+  <Image
+    src={petIllustration}
+    alt={t(
+      "ภาพวาดคนลูบคอน้องหมา ข้าง ๆ มีแมวโผล่หน้าออกมาจากกระเป๋า",
+      "Illustration of a visitor petting a dog beside a cat peeking out of its carrier",
+    )}
+    widths={[320, 480, 720, 1080]}
+    sizes="auto, (max-width: 687px) 92vw, (max-width: 1264px) 44vw, 540px"
+    format="webp"
+    loading="lazy"
+  />
+  <div class="home-pets-album">
+    {cafeSnapshots.map(({ src, alt, caption }) => (
+      <figure>
+        <Image
+          src={src}
+          alt={alt}
+          widths={[240, 360, 480, 720, 1080]}
+          sizes="auto, (max-width: 543px) 88vw, (max-width: 800px) 43vw, 360px"
+          format="webp"
+          loading="lazy"
+        />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    ))}
   </div>
 </section>

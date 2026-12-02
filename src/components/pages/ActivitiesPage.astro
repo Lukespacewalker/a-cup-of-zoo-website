@@ -9,7 +9,6 @@ import ShopMap from "../site/ShopMap.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
 import ActivityExtras from "../site/ActivityExtras.astro";
-import ActivityPhotoDialog from "../site/ActivityPhotoDialog.astro";
 import ContentUnavailable from "../content/ContentUnavailable.astro";
 import { loadPage } from "../../lib/content/load-page";
 import { translator, type Locale } from "../../lib/i18n/locale";
@@ -48,5 +47,4 @@ const { passes } = activityView(activities, locale);
   <ActivityAdmission locale={locale} activities={activities} />
   <ShopMap locale={locale} activities={activities} />
   <ActivityExtras locale={locale} activities={activities} />
-  <ActivityPhotoDialog locale={locale} />
 </SiteLayout>

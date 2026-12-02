@@ -79,8 +79,8 @@ test("every numbered map stop and each facility can be explored, including place
             : route === "/"
               ? /^#[\w-]+$/
               : new RegExp(`^${prefix}/(?:(?:activities|animals|visit)/|#garden-story$)`);
-        await expect(panel.locator("a")).toHaveAttribute("href", destination);
-        const href = await panel.locator("a").getAttribute("href");
+        await expect(panel.locator(".cafe-link")).toHaveAttribute("href", destination);
+        const href = await panel.locator(".cafe-link").getAttribute("href");
         if (href?.startsWith("#")) {
           await expect(page.locator(href)).toHaveCount(1);
         }
@@ -94,7 +94,7 @@ test("every numbered map stop and each facility can be explored, including place
       await expect(map.locator('[data-map-panel="kurama"] .map-stop-note')).toHaveText(
         prefix ? "Free to explore" : "เดินชมฟรี",
       );
-      await expect(map.locator('[data-map-panel="boats"] a')).toHaveAttribute("href", route === "/" ? "#free-zone" : `${prefix}/activities/#free-zone`);
+      await expect(map.locator('[data-map-panel="boats"] .cafe-link')).toHaveAttribute("href", route === "/" ? "#free-zone" : `${prefix}/activities/#free-zone`);
       for (const id of ["restroom", "parking", "parking-rear"]) {
         await map.locator("[data-map-select]").selectOption(id);
         await expect(map.locator(`[data-map-panel="${id}"]`)).toBeVisible();
@@ -110,7 +110,7 @@ test("animal links on the shop map open the matching animal profile", async ({ p
   for (const [route, animal] of [["/activities/", "fox"], ["/en/", "turtle"]]) {
     await page.goto(route + "#garden");
     await page.locator("[data-map-select]").selectOption(animal);
-    await page.locator(`[data-map-panel="${animal}"] a`).click();
+    await page.locator(`[data-map-panel="${animal}"] .cafe-link`).click();
     const prefix = route.startsWith("/en/") ? "/en" : "";
     await expect(page).toHaveURL(route.includes("activities") ? `${prefix}/animals/#party-${animal}` : `${prefix}/#party-${animal}`);
     await expect(page.locator(`#party-${animal} [data-party-heading]`)).toBeInViewport();
@@ -120,7 +120,7 @@ test("animal links on the shop map open the matching animal profile", async ({ p
 test("home packages follow the map, and activities packages precede the map", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/`);
-    await expect(page.locator("#garden #garden-story article")).toHaveCount(3);
+    await expect(page.locator("#garden [data-map-heading] + .shop-map-toolbar + .shop-map-explorer")).toHaveCount(1);
     await expect(page.locator("#garden ~ #passes .activity-pass")).toHaveCount(4);
     await expect(page.locator("#experiences")).toHaveCount(0);
     await expect(page.locator("[data-shop-map]")).toHaveCount(1);
@@ -159,6 +159,64 @@ test("hover previews, click pins the selected stop, and keyboard close restores 
   await expect(map.locator("[data-map-overview]")).toBeVisible();
 });
 
+test("map photos scroll, open in the selected album and return focus to the photo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/activities/#garden");
+  const map = page.locator("[data-shop-map]");
+  const overview = map.locator("[data-map-overview] [data-activity-gallery]");
+  expect(await overview.locator("a").count()).toBeGreaterThan(1);
+  await map.getByRole("button", { name: "Scroll photos forward" }).click();
+  await expect.poll(() => overview.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await map.getByRole("button", { name: "Scroll photos back" }).click();
+  await expect.poll(() => overview.evaluate(el => el.scrollLeft)).toBeLessThan(1);
+  await map.getByRole("combobox").selectOption("cafe");
+  const gallery = map.locator('[data-map-panel="cafe"] [data-activity-gallery]');
+  const photos = gallery.getByRole("link");
+  const last = photos.last();
+  const count = await photos.count();
+  for (const photo of await photos.all()) {
+    await photo.focus();
+    await expect(photo).toBeInViewport();
+  }
+  expect(await gallery.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("[data-counter]")).toHaveText(`${count} / ${count}`);
+  await expect(dialog.locator("img")).toHaveAttribute("src", await last.evaluate(link => (link as HTMLAnchorElement).href));
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.locator("img")).toHaveAttribute("src", await photos.first().evaluate(link => (link as HTMLAnchorElement).href));
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(last).toBeFocused();
+});
+
+test("the map's fallback can open full photos without scripting", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/#garden");
+  const cafe = page.locator(".map-static-stops > li").filter({ has: page.getByRole("link", { name: "1. Café & Restaurant" }) });
+  await cafe.locator("summary").press("Enter");
+  const photo = cafe.getByRole("link", { name: /Enlarge photo/ }).first();
+  const href = await photo.getAttribute("href");
+  const response = page.waitForResponse(response => response.url() === new URL(href!, page.url()).href && response.request().isNavigationRequest());
+  await photo.press("Enter");
+  expect((await response).headers()["content-type"]).toMatch(/^image\//);
+  await context.close();
+});
+
+test("opening a photo pins its hover preview while the dialog is in use", async ({ page }) => {
+  await page.goto("/activities/#garden");
+  const map = page.locator("[data-shop-map]");
+  await map.locator('[data-map-pin="goat"]').hover();
+  const photo = map.locator('[data-map-panel="goat"] [data-activity-photo]').first();
+  await photo.click();
+  await expect(map.locator('[data-map-pin="goat"]')).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("dialog").getByRole("button", { name: "ปิดภาพขยาย" }).click();
+  await expect(photo).toBeFocused();
+});
+
 test("a hovered stop link navigates even when another pin still has keyboard focus", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 1440, height: 1000 }]) {
     await page.setViewportSize(viewport);
@@ -166,7 +224,7 @@ test("a hovered stop link navigates even when another pin still has keyboard foc
     const map = page.locator("[data-shop-map]");
     await map.locator('[data-map-pin="fox"]').click();
     await map.locator('[data-map-pin="goat"]').hover();
-    await map.locator('[data-map-panel="goat"] a').click();
+    await map.locator('[data-map-panel="goat"] .cafe-link').click();
     await expect(page).toHaveURL("/activities/#goat-milk");
     await expect(page.locator("#goat-milk h3")).toBeInViewport();
   }
@@ -185,7 +243,7 @@ test("keyboard activation reaches map details and closing returns to the source 
   await page.keyboard.press("Enter");
   await expect(panel.getByRole("heading")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(panel.getByRole("link")).toBeFocused();
+  await expect(panel.locator("[data-activity-photo]").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(fox).toBeFocused();
   await expect(fox).toBeInViewport();
@@ -225,7 +283,7 @@ test("mobile selection and zoom work without overflowing the page", async ({ pag
       expect(bounds.verticalScroll).toBeLessThanOrEqual(1);
       await map.locator("[data-map-select]").selectOption("indoor");
       await expect(map.locator('[data-map-panel="indoor"]')).toBeVisible();
-      await expect(map.locator('[data-map-panel="indoor"] a')).toHaveAttribute("href", "#animal-zones");
+      await expect(map.locator('[data-map-panel="indoor"] .cafe-link')).toHaveAttribute("href", "#animal-zones");
       if (width < 760) {
         // Measure together: smooth anchor scrolling can move the page between calls.
         const gap = await map.evaluate(el => {

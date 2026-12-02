@@ -2,7 +2,8 @@
 import type { StorefrontActivities } from "../../lib/content/storefront-activities";
 import { Image } from "astro:assets";
 import illustration from "../../assets/owner-brief/shop-map.webp";
-import HomeActivityGuide from "../home/HomeActivityGuide.astro";
+import MapPhotoGallery from "./MapPhotoGallery.astro";
+import { shopMapPhotos } from "../../lib/content/shop-map-photos";
 import { shopMapCrop, shopMapStops } from "../../lib/content/shop-map";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 import ArrowIcon from "./ArrowIcon.astro";
@@ -15,6 +16,7 @@ interface Props {
 }
 const { locale, activities, home = false } = Astro.props;
 const t = translator(locale);
+const photos = shopMapPhotos(locale);
 const stops = shopMapStops(
   locale,
   activities.mapStops,
@@ -43,7 +45,11 @@ const alt = t(
   id="garden"
   aria-labelledby="shop-map-title"
 >
-  <div class:list={["shop-map", { shell: !home }]} data-shop-map>
+  <div
+    class:list={["shop-map", { shell: !home }]}
+    id={home ? "garden-story" : undefined}
+    data-shop-map
+  >
     <header class="shop-map-heading" data-map-heading>
       {!home && (
         <p class="chapter-label">
@@ -56,7 +62,6 @@ const alt = t(
           : t("มาครั้งเดียว เที่ยวได้หลายมุม", "One visit, plenty to explore")}
       </h2>
     </header>
-    {home && <HomeActivityGuide locale={locale} activities={activities} />}
     <div class="shop-map-toolbar" data-map-controls hidden>
       <p id="shop-map-help">
         {t(
@@ -142,13 +147,12 @@ const alt = t(
           </select>
         </div>
         <div class="map-overview" data-map-overview>
-          <span class="map-overview-icon">
-            <MapIcon name="tree" />
-          </span>
-          <p class="chapter-label">
-            {t("ค่อย ๆ เดิน ค่อย ๆ รู้จัก", "Take your time. Look around.")}
-          </p>
           <h3>{t("เลือกมุมโปรดของคุณ", "Pick your favourite spot")}</h3>
+          <MapPhotoGallery
+            photos={photos.overview}
+            label={t("ภาพบรรยากาศตามแผนที่", "Photos from around the café")}
+            locale={locale}
+          />
           <p data-map-controls hidden>
             {t(
               "เลือกหมุดบนแผนที่ หรือเลือกจากรายชื่อด้านบน เพื่อดูรูป กิจกรรม และข้อมูลของแต่ละจุด",
@@ -194,17 +198,7 @@ const alt = t(
               data-map-panel={stop.id}
               hidden
             >
-              {stop.image ? (
-                <Image
-                  class="map-stop-photo"
-                  src={stop.image}
-                  alt={stop.title}
-                  widths={[360, 600]}
-                  sizes="(max-width: 759px) 90vw, 350px"
-                  format="webp"
-                  loading="lazy"
-                />
-              ) : (
+              {!photos.byStop[stop.id] && (
                 <div class="map-stop-symbol">
                   <MapIcon name={stop.icon} />
                 </div>
@@ -216,6 +210,13 @@ const alt = t(
                 {stop.group}
               </p>
               <h3 tabindex="-1">{stop.title}</h3>
+              {photos.byStop[stop.id] && (
+                <MapPhotoGallery
+                  photos={photos.byStop[stop.id]}
+                  label={stop.title}
+                  locale={locale}
+                />
+              )}
               <p>{stop.copy}</p>
               <p class="map-stop-note">{stop.note}</p>
               <a class="cafe-link" href={stopHref(stop)}>
@@ -252,6 +253,16 @@ const alt = t(
                   {stop.number ? `${stop.number}. ` : ""}
                   {stop.title}
                 </a>
+                {photos.byStop[stop.id] && (
+                  <details>
+                    <summary>{t("ดูภาพ", "View photos")}</summary>
+                    <MapPhotoGallery
+                      photos={photos.byStop[stop.id]}
+                      label={stop.title}
+                      locale={locale}
+                    />
+                  </details>
+                )}
               </li>
             ))}
           </ul>
@@ -363,6 +374,19 @@ const alt = t(
         !explorer.contains(event.target)
       )
         show(selected);
+    });
+    // Keep a hover-previewed gallery mounted until the visitor closes the photo.
+    content.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const panel = event.target
+        .closest("[data-activity-photo]")
+        ?.closest<HTMLElement>("[data-map-panel]");
+      const id = panel?.dataset.mapPanel;
+      if (id && selected !== id)
+        choose(
+          id,
+          pins.find((pin) => pin.dataset.mapPin === id),
+        );
     });
     select.addEventListener("change", () => choose(select.value, select));
     map

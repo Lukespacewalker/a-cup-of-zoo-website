@@ -75,7 +75,7 @@ test("mobile visitors can open Maps and see prices and payment before package ph
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto(`${prefix}/visit/`);
     const paymentLabel = prefix ? "Payment methods" : "การชำระเงิน";
-    await expect(page.locator("main").getByText(paymentLabel, { exact: true })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(prefix ? "PromptPay" : "พร้อมเพย์");
     const directions = await page.locator(".visit-directions").getAttribute("href");
     const shortcut = page.locator(".sticky-cta").getByRole("link", { name: /Google Maps/ });
     await expect(shortcut).toBeInViewport();
@@ -92,8 +92,9 @@ test("mobile visitors can open Maps and see prices and payment before package ph
       await expect(summary.getByText(price, { exact: true })).toBeInViewport({ ratio: 1 });
     }
     await expect(summary).toContainText(await page.locator("#free-zone .activity-pass__includes").innerText());
-    const payment = page.locator("#passes .pass-summary + #payment-methods");
-    await expect(payment.getByRole("heading", { name: paymentLabel, level: 2 })).toBeInViewport();
+    const payment = summary.locator("#payment-methods");
+    await expect(payment).toBeInViewport();
+    await expect(page.locator("main")).not.toContainText(paymentLabel);
     await expect(payment).toContainText(prefix ? "cash (Thai baht) and PromptPay" : "เงินสด (บาทไทย) และพร้อมเพย์");
     await expect(payment).toContainText(
       prefix

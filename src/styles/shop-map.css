@@ -79,6 +79,7 @@
 .shop-map-board {
   position: relative;
   width: 100%;
+  container-type: inline-size;
   overflow: hidden;
   isolation: isolate;
 }
@@ -137,9 +138,10 @@
   position: absolute;
   left: 50%;
   bottom: calc(100% + 0.3rem);
-  transform: translateX(-50%);
+  /* Align the same fraction of the label and board so edge pins keep their labels inside. */
+  transform: translateX(calc(-1 * var(--pin-x)));
   width: max-content;
-  max-width: 12rem;
+  max-width: min(12rem, 92cqi);
   padding: 0.35rem 0.65rem;
   border-radius: 3px;
   background: #3f382b;
@@ -170,6 +172,9 @@
   padding: clamp(1.2rem, 2.4vw, 2rem);
   min-width: 0;
 }
+.shop-map-details:has(.shop-map-picker[hidden]) {
+  position: static;
+}
 .shop-map-picker label {
   display: block;
   font-size: 0.85rem;
@@ -192,20 +197,6 @@
 }
 .map-overview {
   padding-top: 2rem;
-}
-.map-overview-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  color: var(--leaf);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  margin-bottom: 1.4rem;
-}
-.map-overview-icon svg {
-  width: 30px;
-  height: 30px;
 }
 .shop-map-details h3 {
   font-weight: 400;
@@ -260,16 +251,12 @@
   z-index: 1;
   box-shadow: 0 2px 8px #0002;
 }
-.map-stop-photo {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.25;
-  object-fit: cover;
-  margin-bottom: 1.4rem;
-}
-.map-stop-content [data-map-panel="fox"] .map-stop-photo {
-  object-fit: contain;
-  background: #fff;
+.map-stop-content .chapter-label {
+  padding-inline-end: 3.25rem;
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  margin-block: 0;
 }
 .map-stop-symbol {
   display: flex;
@@ -314,7 +301,7 @@
   padding-left: 1.2rem;
   font-size: 0.85rem;
 }
-.map-static-stops a {
+.map-static-stops > li > a {
   display: inline-block;
   padding-block: 0.5rem;
 }
@@ -355,18 +342,11 @@
   .map-overview {
     padding-top: 1.2rem;
   }
-  .map-overview-icon {
-    display: none;
-  }
   .map-key {
     display: flex;
     flex-wrap: wrap;
     gap: 0.7rem 1rem;
     font-size: 0.75rem;
-  }
-  .map-stop-photo {
-    max-height: 260px;
-    aspect-ratio: 1.6;
   }
   .map-stop-content article > p {
     max-width: 36rem;
@@ -389,34 +369,13 @@
     width: 13px;
     height: 13px;
   }
-  :is(
-      [data-map-pin="desert"],
-      [data-map-pin="parking"],
-      [data-map-pin="sweet-garden"],
-      [data-map-pin="goat"]
-    )
-    .map-pin-label {
-    left: 0;
-    transform: none;
-  }
-  :is(
-      [data-map-pin="koi"],
-      [data-map-pin="boats"],
-      [data-map-pin="rabbit"],
-      [data-map-pin="bridge"]
-    )
-    .map-pin-label {
-    right: 0;
-    left: auto;
-    transform: none;
-  }
   :is([data-map-pin="parking-rear"], [data-map-pin="bridge"]) .map-pin-label {
     top: calc(100% + 0.3rem);
     bottom: auto;
   }
   .map-pin-label {
     font-size: 0.7rem;
-    max-width: 9rem;
+    max-width: min(9rem, 92cqi);
   }
 }
 @media (prefers-reduced-motion: reduce) {

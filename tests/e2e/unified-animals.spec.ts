@@ -24,7 +24,7 @@ test("both languages and home use the same 14-party ballot and keep old links wo
       const board = page.locator("[data-party-board]");
       await expect(board).toHaveAttribute("data-party-enhanced", "true");
       await expect(board.locator("#animal-parties-title")).toHaveText(
-        prefix ? "Our dogs, cats and exotic animals" : "หมา แมว และสัตว์เอ็กโซติกของเรา",
+        prefix ? "Say hello to the café crew" : "มาทักทายแก๊งขนฟูและผองเพื่อน",
       );
       await expect(board.locator(".party-intro p")).toContainText(
         prefix ? /meerkats.*illustrated map/ : /เมียร์แคท.*แผนภาพ/,
@@ -52,16 +52,19 @@ test("both languages and home use the same 14-party ballot and keep old links wo
         await expect(board.locator('[data-party-sheet="dog"] h3')).toBeFocused();
         await page.goto(prefix + path);
       }
-      const fullSize = board.getByRole("link", {
-        name: prefix ? "View full-size illustration" : "ดูภาพขนาดเต็ม",
-      });
-      const imageHref = await fullSize.getAttribute("href");
-      expect(imageHref).toContain("animal-friends-gouache");
-      const illustration = await request.get(
-        new URL(imageHref!, page.url()).href,
-      );
-      expect(illustration.ok()).toBe(true);
-      expect(illustration.headers()["content-type"]).toContain("image/webp");
+      const labeledAsset = `animal-friends-names-${prefix ? "en" : "th"}`;
+      const illustratedMap = board.locator(".party-map-art img");
+      await expect(illustratedMap).toHaveAttribute("src", new RegExp(labeledAsset));
+      for (const [name, asset] of [
+        [prefix ? "Full-size illustration with names" : "ดูภาพเต็มพร้อมชื่อสัตว์", labeledAsset],
+        [prefix ? "Full-size illustration without labels" : "ดูภาพเต็มแบบไม่มีป้ายชื่อ", "animal-friends-illustrated"],
+      ]) {
+        const link = board.getByRole("link", { name, exact: true });
+        await expect(link).toHaveAttribute("href", new RegExp(asset));
+        const illustration = await request.get(await link.getAttribute("href") as string);
+        expect(illustration.ok()).toBe(true);
+        expect(illustration.headers()["content-type"]).toContain("image/webp");
+      }
       await expect(board.locator("[data-party-sheet]:visible")).toHaveCount(0);
       await expect(board.locator("dialog")).toHaveCount(0);
       await board.locator('[data-party-pin="prairie-dog"]').click();
@@ -186,6 +189,16 @@ test("the homepage group directory reaches members without JavaScript", async ({
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
   const page = await context.newPage();
   await page.goto("/en/#animal-family");
+  for (const [name, file] of [
+    ["Full-size illustration with names", "animal-friends-names-en"],
+    ["Full-size illustration without labels", "animal-friends-illustrated"],
+  ]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(file));
+    const image = page.locator("img");
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+    await page.goBack();
+  }
   const directory = page.locator(".party-directory");
   await directory.locator("summary").click();
   await expect(directory.getByRole("link")).toHaveCount(14);
@@ -205,7 +218,7 @@ test("home aligns both maps and both pages show the illustrated podium", async (
   );
   await page.goto("/");
   const heading = page.getByRole("heading", {
-    name: "หมา แมว และสัตว์เอ็กโซติกของเรา",
+    name: "มาทักทายแก๊งขนฟูและผองเพื่อน",
   });
   await expect(heading).toBeVisible();
   const map = page.locator("[data-shop-map]");
@@ -250,14 +263,14 @@ test("home aligns both maps and both pages show the illustrated podium", async (
   }
   expect(new Set([first.crop, second.crop, third.crop]).size).toBe(3);
   const artwork = /^url\("(.+)"\)$/.exec(first.source)?.[1] ?? "";
-  expect(artwork).toContain("animal-friends-gouache");
-  const mapVariants = await page.locator(".party-map-art img").evaluate((img) =>
-    (img as HTMLImageElement).srcset.split(",").map((variant) => {
-      const [src] = variant.trim().split(" ");
-      return new URL(src, location.href).href;
-    }),
+  expect(artwork).toContain("animal-friends-illustrated");
+  const cleanMap = await page.getByRole("link", {
+    name: "Full-size illustration without labels",
+  }).evaluate((link: HTMLAnchorElement) => link.href);
+  expect(artwork).toBe(cleanMap);
+  await expect(page.locator(".party-map-art img")).toHaveAttribute(
+    "srcset", /animal-friends-names-en/,
   );
-  expect(mapVariants).toContain(artwork);
   expect((await page.request.get(artwork)).ok()).toBe(true);
 
   counts = { fish: 12, dog: 12, civet: 3 };

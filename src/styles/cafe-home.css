@@ -111,6 +111,13 @@
   line-height: 1.85;
   color: #fffaf0;
 }
+.hero-lede a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.hero-lede a:focus-visible {
+  outline-color: currentColor;
+}
 .hero-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -140,37 +147,71 @@
 }
 .home-cafe {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.4fr);
-  align-items: center;
-  gap: clamp(1rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(1rem, 2.5vw, 2rem);
   padding-block: clamp(2rem, 5vw, 4rem);
-  border-block-end: 1px solid var(--line);
 }
-.home-cafe h2 {
+.home-cafe h2,
+.home-pets h2 {
   margin: 0;
   font-size: clamp(1.7rem, 1.15rem + 1.8vw, 2.7rem);
 }
-.home-cafe-copy p {
-  max-inline-size: 34rem;
-  margin: 0.65rem 0;
+.home-cafe-copy p,
+.home-pets-copy p {
+  max-inline-size: 40rem;
+  margin: 0.5rem 0 0;
 }
 .home-cafe-photos {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(0.4rem, 1vw, 0.9rem);
-  align-items: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.3vw, 1.1rem);
+}
+.home-cafe-photos figure,
+.home-pets-album figure {
+  min-inline-size: 0;
+  margin: 0;
 }
 .home-cafe-photos img {
   display: block;
   inline-size: 100%;
-  block-size: clamp(9rem, 16vw, 14rem);
-  object-fit: cover;
+  block-size: auto;
 }
-.home-cafe-photos img:first-child {
-  object-position: center 30%;
+.home-cafe-photos figcaption,
+.home-pets-album figcaption {
+  margin-block-start: 0.4rem;
+  color: var(--muted-text);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
-.home-cafe-photos img:last-child {
-  block-size: clamp(8rem, 14vw, 12.5rem);
+.home-pets {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  background: var(--garden-field);
+}
+.home-pets-copy {
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+.home-pets-copy .cafe-link {
+  margin-block-start: 0.75rem;
+}
+.home-pets img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.home-pets-album {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 22.5rem));
+  justify-content: center;
+  align-items: start;
+  gap: clamp(0.8rem, 2.4vw, 2rem);
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 .cafe-news {
   padding-block: 3rem;
@@ -231,12 +272,30 @@
   .hero-actions a:nth-child(n + 3) {
     border-block-start: 1px solid var(--line);
   }
+  .home-cafe,
+  .home-pets {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .home-cafe {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.75rem;
+  }
+  .home-cafe > a {
+    justify-self: start;
+  }
+  .home-cafe-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+}
+@container (inline-size < 34rem) {
+  .home-pets-album {
+    grid-template-columns: minmax(0, 26rem);
   }
 }
 @container (inline-size < 18rem) {
+  .home-cafe-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .hero-actions {
     grid-template-columns: 1fr;
   }

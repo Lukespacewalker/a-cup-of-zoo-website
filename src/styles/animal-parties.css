@@ -238,89 +238,89 @@
     0 2px 5px #40382c2e;
 }
 
-/* Crop centers and diameters in pixels of the full gouache artwork. */
+/* Face centers and crop diameters in the 1536 × 1024 garden illustration. */
 .party-leaders [data-party-link="dog"] {
-  --crop-x: 274;
-  --crop-y: 366;
-  --crop-size: 174;
+  --crop-x: 1145;
+  --crop-y: 641;
+  --crop-size: 91;
 }
 
 .party-leaders [data-party-link="cat"] {
-  --crop-x: 1200;
-  --crop-y: 324;
-  --crop-size: 200;
+  --crop-x: 1121;
+  --crop-y: 148;
+  --crop-size: 92;
 }
 
 .party-leaders [data-party-link="bird"] {
-  --crop-x: 1769;
-  --crop-y: 202;
-  --crop-size: 200;
+  --crop-x: 645;
+  --crop-y: 60;
+  --crop-size: 69;
 }
 
 .party-leaders [data-party-link="civet"] {
-  --crop-x: 2009;
-  --crop-y: 408;
-  --crop-size: 112;
+  --crop-x: 740;
+  --crop-y: 894;
+  --crop-size: 91;
 }
 
 .party-leaders [data-party-link="fox"] {
-  --crop-x: 1038;
-  --crop-y: 729;
-  --crop-size: 157;
+  --crop-x: 680;
+  --crop-y: 382;
+  --crop-size: 79;
 }
 
 .party-leaders [data-party-link="meerkat"] {
-  --crop-x: 1576;
-  --crop-y: 676;
-  --crop-size: 127;
+  --crop-x: 1050;
+  --crop-y: 360;
+  --crop-size: 54;
 }
 
 .party-leaders [data-party-link="prairie-dog"] {
-  --crop-x: 1958;
-  --crop-y: 712;
-  --crop-size: 158;
+  --crop-x: 1295;
+  --crop-y: 426;
+  --crop-size: 54;
 }
 
 .party-leaders [data-party-link="rabbit"] {
-  --crop-x: 1208;
-  --crop-y: 945;
-  --crop-size: 158;
+  --crop-x: 486;
+  --crop-y: 107;
+  --crop-size: 60;
 }
 
 .party-leaders [data-party-link="goat"] {
-  --crop-x: 1739;
-  --crop-y: 905;
-  --crop-size: 155;
+  --crop-x: 200;
+  --crop-y: 107;
+  --crop-size: 76;
 }
 
 .party-leaders [data-party-link="snake"] {
-  --crop-x: 186;
-  --crop-y: 1095;
-  --crop-size: 146;
+  --crop-x: 939;
+  --crop-y: 598;
+  --crop-size: 88;
 }
 
 .party-leaders [data-party-link="iguana"] {
-  --crop-x: 643;
-  --crop-y: 1031;
-  --crop-size: 174;
+  --crop-x: 603;
+  --crop-y: 582;
+  --crop-size: 85;
 }
 
 .party-leaders [data-party-link="turtle"] {
-  --crop-x: 1081;
-  --crop-y: 1156;
-  --crop-size: 118;
+  --crop-x: 389;
+  --crop-y: 846;
+  --crop-size: 98;
 }
 
 .party-leaders [data-party-link="fish"] {
-  --crop-x: 398;
-  --crop-y: 1380;
-  --crop-size: 146;
+  --crop-x: 111;
+  --crop-y: 815;
+  --crop-size: 105;
 }
 
 .party-leaders [data-party-link="poultry"] {
-  --crop-x: 2025;
-  --crop-y: 1132;
-  --crop-size: 163;
+  --crop-x: 508;
+  --crop-y: 411;
+  --crop-size: 67;
 }
 
 .party-leader-name {
@@ -375,8 +375,8 @@
   left: var(--pin-x);
   display: grid;
   place-items: center;
-  /* The closest markers are separated by about 9.3% of the map width. */
-  width: clamp(24px, 8.6cqi, 44px);
+  /* Keep each target within the gap between neighboring animal groups. */
+  width: clamp(24px, 10cqi, 44px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -400,6 +400,15 @@
 .party-map-pin:not([aria-current]) .party-pin-check,
 .party-map-pin[aria-current] .party-pin-add {
   display: none;
+}
+
+.party-map-pin span {
+  width: min(100%, clamp(20px, 3cqi, 30px));
+}
+
+.party-map-pin svg {
+  width: 65%;
+  height: 65%;
 }
 
 .party-map-pin:is(:hover, :focus-visible, [aria-current]) span {
@@ -426,6 +435,12 @@
 .party-directory {
   flex: 1 0 100%;
   border-block-start: 1px solid var(--line);
+}
+
+.party-map-editions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
 }
 
 .party-directory summary {

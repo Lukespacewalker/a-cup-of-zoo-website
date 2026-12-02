@@ -1,0 +1,162 @@
+---
+import { getImage } from "astro:assets";
+import type { MapPhoto } from "../../lib/content/shop-map-photos";
+import { translator, type Locale } from "../../lib/i18n/locale";
+import ActivityPhoto from "./ActivityPhoto.astro";
+import ControlIcon from "./ControlIcon.astro";
+
+interface Props {
+  photos: MapPhoto[];
+  label: string;
+  locale: Locale;
+}
+
+const { photos, label, locale } = Astro.props;
+const t = translator(locale);
+---
+
+<div data-map-album>
+  <ul class="map-photos" data-activity-gallery aria-label={label}>
+    {photos.map(async ({ image, title }) => {
+      const width = Math.min(image.width, 960);
+      const optimized =
+        image.format === "webp" && image.width <= width
+          ? image
+          : await getImage({ src: image, width, format: "webp" });
+      return (
+        <li>
+          <ActivityPhoto
+            image={{
+              src: optimized.src,
+              width,
+              height: Math.round((width * image.height) / image.width),
+              format: "webp",
+            }}
+            title={title}
+            locale={locale}
+            captioned={false}
+          />
+        </li>
+      );
+    })}
+  </ul>
+  {photos.length > 2 && (
+    <div class="map-photo-nav" hidden>
+      <span>{t(`${photos.length} ภาพ`, `${photos.length} photos`)}</span>
+      <button
+        type="button"
+        data-map-photo-back
+        aria-label={t("เลื่อนรูปย้อนกลับ", "Scroll photos back")}
+      >
+        <ControlIcon name="previous" />
+      </button>
+      <button
+        type="button"
+        data-map-photo-forward
+        aria-label={t("เลื่อนดูรูปถัดไป", "Scroll photos forward")}
+      >
+        <ControlIcon name="next" />
+      </button>
+    </div>
+  )}
+</div>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>(
+    "[data-map-album]",
+  )) {
+    const controls = gallery.querySelector<HTMLElement>(".map-photo-nav");
+    if (!controls) continue;
+    const track = gallery.querySelector<HTMLUListElement>("ul")!;
+    const back = controls.querySelector<HTMLButtonElement>(
+      "[data-map-photo-back]",
+    )!;
+    const forward = controls.querySelector<HTMLButtonElement>(
+      "[data-map-photo-forward]",
+    )!;
+    const sync = () => {
+      back.setAttribute("aria-disabled", String(track.scrollLeft < 1));
+      forward.setAttribute(
+        "aria-disabled",
+        String(track.scrollLeft + track.clientWidth >= track.scrollWidth - 1),
+      );
+    };
+    for (const [button, direction] of [
+      [back, -1],
+      [forward, 1],
+    ] as const) {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+        track.scrollBy({ left: direction * track.clientWidth * 0.75 });
+      });
+    }
+    track.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(track);
+    controls.hidden = false;
+    sync();
+  }
+</script>
+
+<style>
+  .map-photos {
+    display: flex;
+    align-items: end;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+    padding: 0.25rem;
+    scroll-padding-inline: 0.25rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  .map-photos li {
+    flex: 0 0 calc((100% - 0.5rem) / 3);
+    scroll-snap-align: start;
+  }
+  .map-photos li:first-child {
+    flex-basis: calc((100% - 0.5rem) / 3 * 2);
+  }
+  .map-photos li:only-child {
+    flex-basis: 100%;
+  }
+  .map-photos :global(.activity-photo__frame img) {
+    display: block;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--milk);
+  }
+  .map-photos :global(a:focus-visible) {
+    outline-offset: 0;
+  }
+  .map-photo-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-block: -0.5rem 0.65rem;
+    font-size: 0.8rem;
+    color: var(--muted-text);
+  }
+  .map-photo-nav span {
+    margin-inline-end: auto;
+  }
+  .map-photo-nav button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--cocoa-deep);
+    background: var(--milk);
+    cursor: pointer;
+  }
+  .map-photo-nav button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .map-photo-nav button:not([aria-disabled="true"]):hover {
+    color: var(--on-button);
+    background: var(--button);
+  }
+</style>
