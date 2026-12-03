@@ -1,0 +1,116 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import FarmBreadcrumbs from "../site/FarmBreadcrumbs.astro";
+import FarmListingGrid from "../site/FarmListingGrid.astro";
+import { farmGroupPath } from "../../lib/content/farm-groups";
+import type { loadFarmGroup } from "../../lib/content/load-farm";
+import { loadPage } from "../../lib/content/load-page";
+import { listingImage } from "../../lib/content/listings";
+import { localePath, translator, type Locale } from "../../lib/i18n/locale";
+import "../../styles/farm.css";
+
+interface Props {
+  locale: Locale;
+  result: Awaited<ReturnType<typeof loadFarmGroup>>;
+}
+const { locale, result } = Astro.props;
+const t = translator(locale);
+const page = await loadPage();
+const group = result.status === 200 ? result.group : null;
+const text = result.status === 200 ? result.text : null;
+const cover = group?.cover;
+const image = cover && listingImage(cover.url);
+const alternate = group?.translations.find((item) => item.locale !== locale);
+const current =
+  group && text
+    ? { title: text.title, href: farmGroupPath(locale, group.slug) }
+    : undefined;
+const unavailableTitle =
+  result.status === 503
+    ? t("ยังโหลดกลุ่มสัตว์ไม่ได้", "Unable to load this group")
+    : t("ไม่พบกลุ่มสัตว์นี้", "Group unavailable");
+---
+
+<SiteLayout
+  page={page}
+  locale={locale}
+  title={text?.title ?? unavailableTitle}
+  description={
+    text?.description.slice(0, 160) ||
+    t("ประกาศสัตว์จาก A Cup of Zoo", "Animal listings from A Cup of Zoo")
+  }
+  noIndex={group?.demo}
+  alternatePath={
+    group && alternate ? farmGroupPath(alternate.locale, group.slug) : undefined
+  }
+>
+  <FarmBreadcrumbs locale={locale} current={current} />
+  {result.status === 200 ? (
+    <>
+      <header
+        class:list={[
+          "farm-group-intro",
+          { "farm-group-intro--with-cover": image },
+        ]}
+      >
+        <div>
+          {result.group.demo && (
+            <p class="farm-demo-label">
+              {t(
+                "กลุ่มตัวอย่าง · สำหรับดูรูปแบบประกาศ",
+                "Demo group · Preview of the listing format",
+              )}
+            </p>
+          )}
+          <h1>{result.text.title}</h1>
+          {result.text.description && (
+            <p class="farm-description">{result.text.description}</p>
+          )}
+        </div>
+        {cover && image && (
+          <img
+            class="farm-group-intro__cover"
+            src={image}
+            alt={locale === "th" ? cover.altTh : cover.altEn}
+            width={cover.width ?? 800}
+            height={cover.height ?? 800}
+          />
+        )}
+      </header>
+      {result.listings.length ? (
+        <section class="farm-collection" aria-labelledby="group-listings-title">
+          <h2 id="group-listings-title">
+            {t("สัตว์ในกลุ่มนี้", "Animals in this group")}
+          </h2>
+          <FarmListingGrid
+            locale={locale}
+            listings={result.listings}
+            demo={result.group.demo}
+          />
+        </section>
+      ) : (
+        <section class="farm-empty">
+          <h2>
+            {t(
+              "ตอนนี้ยังไม่มีประกาศในกลุ่มนี้",
+              "No listings in this group right now",
+            )}
+          </h2>
+          <a class="button secondary" href={localePath("/farm/", locale)}>
+            {t("กลับหน้าฟาร์ม", "Back to the farm")}
+          </a>
+        </section>
+      )}
+    </>
+  ) : (
+    <section class="farm-empty">
+      <h1>{unavailableTitle}</h1>
+      {result.status === 503 && (
+        <p>{t("กรุณาลองใหม่อีกครั้ง", "Please try again shortly.")}</p>
+      )}
+      <a class="button secondary" href={localePath("/farm/", locale)}>
+        {t("กลับหน้าฟาร์ม", "Back to the farm")}
+      </a>
+    </section>
+  )}
+</SiteLayout>

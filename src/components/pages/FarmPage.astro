@@ -3,13 +3,11 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
 import ControlIcon from "../site/ControlIcon.astro";
 import PageHero from "../site/PageHero.astro";
+import FarmCard from "../site/FarmCard.astro";
+import FarmListingGrid from "../site/FarmListingGrid.astro";
 import garden from "../../assets/watercolor/animal-friends-garden.webp";
 import { loadPage } from "../../lib/content/load-page";
-import {
-  listingImage,
-  listingPath,
-  listingPrice,
-} from "../../lib/content/listings";
+import { farmGroupPath } from "../../lib/content/farm-groups";
 import type { loadFarmIndex } from "../../lib/content/load-farm";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
 import "../../styles/farm.css";
@@ -20,7 +18,7 @@ interface Props {
 const { locale, result } = Astro.props;
 const t = translator(locale);
 const page = await loadPage();
-const { listings } = result;
+const { groups, listings } = result;
 const unavailable = result.status === 503;
 ---
 
@@ -58,7 +56,7 @@ const unavailable = result.status === 503;
         {t("ลองใหม่", "Try again")}
       </a>
     </section>
-  ) : listings.length === 0 ? (
+  ) : groups.length === 0 && listings.length === 0 ? (
     <section class="farm-empty">
       <ControlIcon name="heart" class="farm-empty__mark" />
       <h2>{t("ยังไม่มีประกาศในตอนนี้", "No listings just yet")}</h2>
@@ -73,55 +71,44 @@ const unavailable = result.status === 503;
       </a>
     </section>
   ) : (
-    <section
-      class="farm-grid"
-      aria-label={t("ประกาศสัตว์หาบ้าน", "Animal listings")}
-    >
-      {listings.map((listing) => {
-        const text = listing.translations.find(
-          (translation) => translation.locale === locale,
-        );
-        if (!text) return null;
-        const photo =
-          listing.assets.find((asset) => asset.role === "cover") ??
-          listing.assets[0];
-        const src = photo && listingImage(photo.url);
-        return (
-          <article class="farm-card">
-            <a
-              class="farm-card__photo"
-              href={listingPath(locale, text.slug)}
-              aria-label={text.title}
-            >
-              {src ? (
-                <img
-                  src={src}
-                  alt={locale === "th" ? photo.altTh : photo.altEn}
-                  width={photo.width ?? 800}
-                  height={photo.height ?? 800}
-                  loading="lazy"
+    <>
+      {groups.length > 0 && (
+        <section class="farm-collection" aria-labelledby="farm-groups-title">
+          <h2 id="farm-groups-title">
+            {t("เลือกกลุ่มสัตว์", "Browse by animal group")}
+          </h2>
+          <div class="farm-grid">
+            {groups.map((group) => {
+              const text = group.translations.find(
+                (item) => item.locale === locale,
+              );
+              if (!text) return null;
+              return (
+                <FarmCard
+                  id={`group-${group.id}`}
+                  locale={locale}
+                  href={farmGroupPath(locale, group.slug)}
+                  title={text.title}
+                  description={text.description}
+                  photo={group.cover}
+                  demo={group.demo}
                 />
-              ) : (
-                <span>{t("รอภาพจากร้าน", "Photo coming soon")}</span>
-              )}
-            </a>
-            <div class="farm-card__text">
-              <p class="farm-price">
-                {listingPrice(listing.priceMinor, locale)}
-              </p>
-              <h2>
-                <a href={listingPath(locale, text.slug)}>{text.title}</a>
-              </h2>
-              <p class="farm-card__description">{text.description}</p>
-              <a class="farm-detail-link" href={listingPath(locale, text.slug)}>
-                {t("รู้จักน้องให้มากขึ้น", "Meet this little friend")}{" "}
-                <ArrowIcon />
-              </a>
-            </div>
-          </article>
-        );
-      })}
-    </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {listings.length > 0 && (
+        <section class="farm-collection" aria-labelledby="farm-listings-title">
+          <h2 id="farm-listings-title">
+            {groups.length > 0
+              ? t("ประกาศสัตว์อื่น ๆ", "Other animal listings")
+              : t("ประกาศสัตว์หาบ้าน", "Animal listings")}
+          </h2>
+          <FarmListingGrid locale={locale} listings={listings} />
+        </section>
+      )}
+    </>
   )}
   <aside class="farm-note">
     <h2>{t("คุยกันก่อนพากลับบ้าน", "Let's talk before collection")}</h2>

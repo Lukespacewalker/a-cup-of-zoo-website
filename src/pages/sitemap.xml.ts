@@ -7,7 +7,7 @@ import {
 import { configuredSite, sitemapXml } from "../lib/seo/metadata";
 import { bilingualPaths, localePath } from "../lib/i18n/locale";
 import { canIndex } from "../lib/seo/indexing";
-import { listingGateway, listingPath } from "../lib/content/listings";
+import { farmSitemapPaths, listingGateway } from "../lib/content/listings";
 
 const staticPaths = [
   ...bilingualPaths,
@@ -31,7 +31,8 @@ export const GET: APIRoute = async ({ site, url }) => {
   try {
     const posts = await gatewayFromRuntime().listPosts();
     const listings = listingGateway(config);
-    const [thaiListings, englishListings] = await Promise.all([
+    const [groups, thaiListings, englishListings] = await Promise.all([
+      listings.listGroups(),
       listings.list("th"),
       listings.list("en"),
     ]);
@@ -42,16 +43,7 @@ export const GET: APIRoute = async ({ site, url }) => {
         .map(
           (post) => `/news/${encodeURIComponent(thaiTranslation(post).slug)}/`,
         ),
-      ...thaiListings.flatMap((item) =>
-        item.translations
-          .filter((t) => t.locale === "th")
-          .map((t) => listingPath(t.locale, t.slug)),
-      ),
-      ...englishListings.flatMap((item) =>
-        item.translations
-          .filter((t) => t.locale === "en")
-          .map((t) => listingPath(t.locale, t.slug)),
-      ),
+      ...farmSitemapPaths(groups, { th: thaiListings, en: englishListings }),
     ];
     const body = sitemapXml(origin, urls);
     return new Response(body, {

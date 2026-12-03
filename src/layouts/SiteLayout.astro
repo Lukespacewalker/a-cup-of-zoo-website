@@ -24,6 +24,8 @@ interface Props {
   page: Pick<PageData, "environment" | "venue">;
   includeJsonLd?: boolean;
   locale?: Locale;
+  noIndex?: boolean;
+  alternatePath?: string;
 }
 const {
   title,
@@ -31,7 +33,10 @@ const {
   page,
   includeJsonLd = false,
   locale = localeFromPath(Astro.url.pathname),
+  noIndex = false,
+  alternatePath,
 } = Astro.props;
+if (noIndex) Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
 const t = translator(locale);
 const translatedContact = localizedVenue(page.venue, locale)?.content;
 const footerAddress =
@@ -70,13 +75,14 @@ const previewFont =
       environment={page.environment}
       venue={includeJsonLd ? localizedVenue(page.venue, locale) : null}
       locale={locale}
+      noIndex={noIndex}
     />
   </head>
   <body>
     <a class="skip-link" href="#content">
       {t("ข้ามไปเนื้อหา", "Skip to content")}
     </a>
-    <Header />
+    <Header alternatePath={alternatePath} />
     <main id="content">
       <div class="shell">
         {Astro.locals.storefrontContentFallback && (

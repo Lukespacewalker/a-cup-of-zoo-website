@@ -1,0 +1,38 @@
+---
+import {
+  listingPath,
+  listingPrice,
+  type FarmListing,
+} from "../../lib/content/listings";
+import type { Locale } from "../../lib/i18n/locale";
+import FarmCard from "./FarmCard.astro";
+
+interface Props {
+  locale: Locale;
+  listings: FarmListing[];
+  demo?: boolean;
+}
+const { locale, listings, demo } = Astro.props;
+---
+
+<div class="farm-grid">
+  {listings.map((listing) => {
+    const text = listing.translations.find((item) => item.locale === locale);
+    if (!text) return null;
+    const photo =
+      listing.assets.find((asset) => asset.role === "cover") ??
+      listing.assets[0];
+    return (
+      <FarmCard
+        id={`listing-${listing.id}`}
+        locale={locale}
+        href={listingPath(locale, text.slug)}
+        title={text.title}
+        description={text.description}
+        photo={photo}
+        demo={demo}
+        price={demo ? undefined : listingPrice(listing.priceMinor, locale)}
+      />
+    );
+  })}
+</div>

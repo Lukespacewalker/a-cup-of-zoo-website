@@ -1,0 +1,56 @@
+---
+import type { AssetDto } from "@lukespace-cms/client";
+import type { Locale } from "../../lib/i18n/locale";
+import { translator } from "../../lib/i18n/locale";
+import { listingImage } from "../../lib/content/listings";
+
+interface Props {
+  id: string;
+  locale: Locale;
+  href: string;
+  title: string;
+  description: string;
+  photo?: AssetDto | null;
+  demo?: boolean;
+  price?: string;
+}
+const { id, locale, href, title, description, photo, demo, price } =
+  Astro.props;
+const t = translator(locale);
+const src = photo && listingImage(photo.url);
+const labelId = `${id}-title`;
+const demoId = `${id}-demo`;
+---
+
+<a
+  class="farm-card-link"
+  href={href}
+  aria-labelledby={demo ? `${labelId} ${demoId}` : labelId}
+>
+  <article class="farm-card">
+    {src && photo ? (
+      <img
+        class="farm-card__photo"
+        src={src}
+        alt={locale === "th" ? photo.altTh : photo.altEn}
+        width={photo.width ?? 800}
+        height={photo.height ?? 800}
+        loading="lazy"
+      />
+    ) : (
+      <div class="farm-card__photo farm-card__photo--empty">
+        {t("รอภาพจากร้าน", "Photo coming soon")}
+      </div>
+    )}
+    <header class="farm-card__text">
+      <h3 id={labelId}>{title}</h3>
+      {demo && (
+        <p id={demoId} class="farm-demo-label">
+          {t("ตัวอย่าง", "Demo")}
+        </p>
+      )}
+      {!demo && price && <p class="farm-price">{price}</p>}
+    </header>
+    {description && <p class="farm-card__description">{description}</p>}
+  </article>
+</a>

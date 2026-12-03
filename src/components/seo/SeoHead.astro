@@ -17,6 +17,7 @@ interface Props {
   environment: "local" | "staging" | "production";
   venue?: PublicVenueDto | null;
   locale?: Locale;
+  noIndex?: boolean;
 }
 const {
   title,
@@ -24,14 +25,17 @@ const {
   environment,
   venue = null,
   locale = "th",
+  noIndex = false,
 } = Astro.props;
 const t = translator(locale);
-const indexable = canIndex(
-  Astro.url,
-  Astro.site,
-  runtimeConfig().searchIndexing,
-  Astro.response.status,
-);
+const indexable =
+  !noIndex &&
+  canIndex(
+    Astro.url,
+    Astro.site,
+    runtimeConfig().searchIndexing,
+    Astro.response.status,
+  );
 const site = indexable ? configuredSite(Astro.site) : null;
 const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 const shareUrl =

@@ -1,0 +1,35 @@
+---
+import { localePath, translator, type Locale } from "../../lib/i18n/locale";
+
+interface Crumb {
+  title: string;
+  href: string;
+}
+interface Props {
+  locale: Locale;
+  group?: Crumb;
+  current?: Crumb;
+}
+const { locale, group, current } = Astro.props;
+const t = translator(locale);
+---
+
+<nav class="farm-breadcrumb" aria-label={t("เส้นทางหน้า", "Breadcrumbs")}>
+  <ol role="list">
+    <li>
+      <a href={localePath("/farm/", locale)}>{t("ฟาร์ม", "Farm")}</a>
+    </li>
+    {group && (
+      <li>
+        <a href={group.href}>{group.title}</a>
+      </li>
+    )}
+    {current && (
+      <li>
+        <a href={current.href} aria-current="page">
+          {current.title}
+        </a>
+      </li>
+    )}
+  </ol>
+</nav>

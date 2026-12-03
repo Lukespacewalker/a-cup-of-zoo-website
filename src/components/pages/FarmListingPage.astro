@@ -1,12 +1,14 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
+import FarmBreadcrumbs from "../site/FarmBreadcrumbs.astro";
 import { loadPage } from "../../lib/content/load-page";
 import {
   listingImage,
   listingPath,
   listingPrice,
 } from "../../lib/content/listings";
+import { farmGroupPath } from "../../lib/content/farm-groups";
 import type { loadFarmListing } from "../../lib/content/load-farm";
 import { venuePhones } from "../../lib/business/contact";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
@@ -18,14 +20,16 @@ interface Props {
 const { locale, result } = Astro.props;
 const t = translator(locale);
 const page = await loadPage();
-const { listing } = result;
+const { listing, text, group } =
+  result.status === 200 ? result : { listing: null, text: null, group: null };
 const unavailable = result.status === 503;
-const text = listing?.translations.find(
-  (translation) => translation.locale === locale,
-);
 const alternate = listing?.translations.find(
-  (translation) => translation.locale !== locale,
+  (translation) =>
+    translation.locale !== locale &&
+    (!group ||
+      group.translations.some((item) => item.locale === translation.locale)),
 );
+const groupText = group?.translations.find((item) => item.locale === locale);
 const photos =
   listing?.assets
     .filter((asset) => listingImage(asset.url))
@@ -46,20 +50,24 @@ const phones = venuePhones(page.venue?.content);
     text?.description.slice(0, 160) ||
     t("ประกาศสัตว์จาก A Cup of Zoo", "Animal listings from A Cup of Zoo")
   }
+  noIndex={group?.demo}
+  alternatePath={
+    alternate ? listingPath(alternate.locale, alternate.slug) : undefined
+  }
 >
-  <nav class="farm-breadcrumb" aria-label={t("เส้นทางหน้า", "Breadcrumb")}>
-    <a href={localePath("/farm/", locale)}>
-      <ArrowIcon direction="left" /> {t("ประกาศทั้งหมด", "All listings")}
-    </a>
-    {alternate && (
-      <a
-        href={listingPath(alternate.locale, alternate.slug)}
-        lang={alternate.locale}
-      >
-        {alternate.locale === "en" ? "Read in English" : "อ่านภาษาไทย"}
-      </a>
-    )}
-  </nav>
+  <FarmBreadcrumbs
+    locale={locale}
+    group={
+      group && groupText
+        ? { title: groupText.title, href: farmGroupPath(locale, group.slug) }
+        : undefined
+    }
+    current={
+      text
+        ? { title: text.title, href: listingPath(locale, text.slug) }
+        : undefined
+    }
+  />
   {!listing || !text ? (
     <section class="farm-empty">
       <h1>
@@ -134,11 +142,20 @@ const phones = venuePhones(page.venue?.content);
         )}
       </div>
       <div class="farm-listing__body">
-        <p class="eyebrow">A CUP OF ZOO · FARM</p>
+        {group?.demo && (
+          <p class="farm-demo-label">
+            {t(
+              "ประกาศตัวอย่าง · ไม่เปิดขาย",
+              "Demo listing · Unavailable for purchase",
+            )}
+          </p>
+        )}
         <h1>{text.title}</h1>
-        <p class="farm-price farm-price--large">
-          {listingPrice(listing.priceMinor, locale)}
-        </p>
+        {!group?.demo && (
+          <p class="farm-price farm-price--large">
+            {listingPrice(listing.priceMinor, locale)}
+          </p>
+        )}
         <div class="farm-description">{text.description}</div>
         {text.details.length > 0 && (
           <ul>
@@ -147,23 +164,25 @@ const phones = venuePhones(page.venue?.content);
             ))}
           </ul>
         )}
-        <div class="farm-enquiry">
-          <h2>{t("สนใจน้องตัวนี้?", "Interested in this little one?")}</h2>
-          <p>
-            {t(
-              "แจ้งชื่อประกาศกับทีมงาน เพื่อสอบถามข้อมูลและนัดรับ",
-              "Share the listing title with our team to enquire and arrange collection.",
-            )}
-          </p>
-          <a class="button" href="https://line.me/R/ti/p/%40acupofzoo">
-            {t("ทัก LINE ร้าน", "Message us on LINE")} <ArrowIcon />
-          </a>
-          {phones.map((phone) => (
-            <a class="farm-phone" href={`tel:${phone.e164}`}>
-              {t("โทร", "Call")} {phone.display}
+        {!group?.demo && (
+          <div class="farm-enquiry">
+            <h2>{t("สนใจน้องตัวนี้?", "Interested in this little one?")}</h2>
+            <p>
+              {t(
+                "แจ้งชื่อประกาศกับทีมงาน เพื่อสอบถามข้อมูลและนัดรับ",
+                "Share the listing title with our team to enquire and arrange collection.",
+              )}
+            </p>
+            <a class="button" href="https://line.me/R/ti/p/%40acupofzoo">
+              {t("ทัก LINE ร้าน", "Message us on LINE")} <ArrowIcon />
             </a>
-          ))}
-        </div>
+            {phones.map((phone) => (
+              <a class="farm-phone" href={`tel:${phone.e164}`}>
+                {t("โทร", "Call")} {phone.display}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   )}

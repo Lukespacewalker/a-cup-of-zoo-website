@@ -8,6 +8,10 @@ import {
   bilingualPaths,
   translator,
 } from "../../lib/i18n/locale";
+interface Props {
+  alternatePath?: string;
+}
+const { alternatePath } = Astro.props;
 const locale = localeFromPath(Astro.url.pathname);
 const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
@@ -27,11 +31,11 @@ const currentSection = (url: string) => {
   if (currentPath.startsWith(url))
     return url === href("/cafe/") ? "true" : "page";
 };
-const counterpart = bilingualPaths.includes(basePath(currentPath));
-const switchHref = localePath(
-  counterpart ? currentPath : "/",
-  locale === "th" ? "en" : "th",
-);
+const counterpart =
+  Boolean(alternatePath) || bilingualPaths.includes(basePath(currentPath));
+const alternateLocale = locale === "th" ? "en" : "th";
+const switchHref =
+  alternatePath ?? localePath(counterpart ? currentPath : "/", alternateLocale);
 const switchCode = locale === "en" ? "TH" : "EN";
 const switchText = counterpart ? switchCode : `${switchCode} · Home`;
 const switchLanguage = locale === "en" ? "Thai" : "English";
@@ -63,6 +67,7 @@ const switchLanguage = locale === "en" ? "Thai" : "English";
       class="language-switch"
       data-equivalent={counterpart ? "true" : "false"}
       href={switchHref}
+      hreflang={alternateLocale}
       lang="en"
       aria-label={`${switchText} (${switchLanguage})`}
     >

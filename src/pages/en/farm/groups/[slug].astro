@@ -1,0 +1,8 @@
+---
+import FarmGroupPage from "../../../../components/pages/FarmGroupPage.astro";
+import { loadFarmGroup } from "../../../../lib/content/load-farm";
+const result = await loadFarmGroup("en", Astro.params.slug ?? "");
+Astro.response.status = result.status;
+---
+
+<FarmGroupPage locale="en" result={result} />
