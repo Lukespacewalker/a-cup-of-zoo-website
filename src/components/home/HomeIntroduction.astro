@@ -17,6 +17,7 @@ const { locale } = Astro.props;
 const t = translator(locale);
 const diningPhotos = [
   {
+    area: "lunch",
     src: sharedTable,
     alt: t(
       "กาแฟลาเต้ท่ามกลางอาหารหลายจานบนโต๊ะ",
@@ -25,6 +26,7 @@ const diningPhotos = [
     caption: t("มื้อกลางวันกับกาแฟ", "Lunch and coffee"),
   },
   {
+    area: "pastry",
     src: croissant,
     alt: t(
       "ครัวซองต์สีทองบนถาด มีธงรูปจิ้งจอกปักอยู่",
@@ -33,6 +35,7 @@ const diningPhotos = [
     caption: t("ครัวซองต์ของร้าน", "A café croissant"),
   },
   {
+    area: "drinks",
     src: drinks,
     alt: t(
       "เครื่องดื่มเย็นสองแก้ว แก้วหนึ่งท็อปด้วยวิปครีมและเกล็ดน้ำตาล",
@@ -41,6 +44,7 @@ const diningPhotos = [
     caption: t("เครื่องดื่มเย็น ๆ", "Something cool to sip"),
   },
   {
+    area: "seats",
     src: experienceImages.table,
     alt: t(
       "โต๊ะไม้ริมหน้าต่างที่มองออกไปเห็นต้นไม้ในสวน",
@@ -85,13 +89,17 @@ const cafeSnapshots = [
     {t("เปิดเมนูหาของอร่อย", "Take a peek at the menu")} <ArrowIcon />
   </a>
   <div class="home-cafe-photos">
-    {diningPhotos.map(({ src, alt, caption }) => (
-      <figure>
+    {diningPhotos.map(({ area, src, alt, caption }) => (
+      <figure class={area}>
         <Image
           src={src}
           alt={alt}
-          widths={[200, 320, 400, 640, 800]}
-          sizes="auto, (max-width: 687px) 46vw, (max-width: 1264px) 24vw, 300px"
+          widths={[160, 240, 320, 480, 640, 800, 1080]}
+          sizes={
+            area === "lunch" || area === "seats"
+              ? "auto, (max-width: 750px) 56vw, (max-width: 1264px) 42vw, 500px"
+              : "auto, (max-width: 750px) 36vw, (max-width: 1264px) 19vw, 220px"
+          }
           format="webp"
           loading="lazy"
         />

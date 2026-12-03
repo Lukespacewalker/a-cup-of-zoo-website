@@ -20,7 +20,7 @@ import crownedFox from "../../assets/club/crowned-fox.png";
 import membershipCard from "../../assets/club/membership-card.png";
 import { loadPage } from "../../lib/content/load-page";
 import { translator, localePath, type Locale } from "../../lib/i18n/locale";
-import { localizedVenue, petWelcome } from "../../lib/i18n/venue";
+import { localizedVenue } from "../../lib/i18n/venue";
 interface Props {
   locale: Locale;
 }
@@ -30,8 +30,8 @@ const href = (path: string) => localePath(path, locale);
 const heroPosterSrc = "/videos/homepage-hero-poster.webp";
 const mobileHero = {
   media: "(width <= 700px)",
-  posterSrc: "/videos/homepage-hero-mobile-poster.webp",
-  videoSrc: "/videos/homepage-hero-mobile-dissolve.mp4?ranges=1",
+  posterSrc: "/videos/homepage-hero-mobile-poster.webp?v=landscape",
+  videoSrc: "/videos/homepage-hero-mobile-dissolve.mp4?ranges=1&v=landscape",
 };
 const [page, activities, club, events] = await Promise.all([
   loadPage({ includePosts: locale === "th" }),
@@ -90,27 +90,38 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
         mobile={mobileHero}
       />
       <div class="hero-copy">
-        <p class="hero-eyebrow">
-          A Cup of Zoo · <span lang="en">Pet-friendly café</span>
+        <p class="hero-eyebrow" lang="en">
+          A Cup of Zoo · Pet-friendly café
         </p>
         <h1 id="home-title">
-          {t("วันนี้กินอะไรดี…", "What’s good to eat today?")}
-          <br />
+          {t("วันนี้กินอะไรดี…", "What’s good to eat today?")}{" "}
           <span>{t("มีเพื่อนรออยู่", "Friends are waiting")}</span>
         </h1>
         <p class="hero-lede">
           {t(
-            "คาเฟ่และร้านอาหารสำหรับคนรักสัตว์ ที่คลอง 6 ปทุมธานี แวะกินข้าว เดินเล่นในสวนญี่ปุ่น แล้วมารู้จักน้องหมา น้องแมว และสัตว์เอ็กโซติกของร้าน",
-            "A café and restaurant for animal lovers in Khlong 6, Pathum Thani. Stay for lunch, explore the Japanese garden and meet our dogs, cats and exotic animals.",
+            "คาเฟ่สำหรับคนรักสัตว์ที่คลอง 6 ปทุมธานี มาทักทายน้องหมา น้องแมว และสัตว์เอ็กโซติก",
+            "A café for animal lovers in Khlong 6, Pathum Thani. Meet our dogs, cats and exotic animals.",
           )}
           <br />
-          <strong>
-            <a href="#pet-friendly">{petWelcome[locale]}</a>
-          </strong>
+          <a href="#pet-friendly">
+            {t("พาสัตว์เลี้ยงที่บ้านมาด้วยได้นะ", "Bring your pet along, too.")}
+          </a>
         </p>
       </div>
+      <a
+        class="hero-scroll"
+        href="#home-shortcuts"
+        aria-label={t(
+          "เลื่อนลงไปที่เมนูสำรวจหน้าแรก",
+          "Scroll to homepage shortcuts",
+        )}
+      >
+        <ArrowIcon direction="down" />
+      </a>
     </section>
     <nav
+      id="home-shortcuts"
+      tabindex="-1"
       class="hero-actions"
       aria-label={t("สำรวจหน้าแรก", "Explore this page")}
       data-hero-actions

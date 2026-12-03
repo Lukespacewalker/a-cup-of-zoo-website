@@ -1,25 +1,19 @@
 /* Homepage composition. */
 .garden-hero {
-  position: relative;
   isolation: isolate;
-  min-height: clamp(26rem, 55svh, 38rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding-block: 1.75rem 1rem;
-  padding-inline: var(--page-inset);
-  color: #fffaf0;
+  min-block-size: min(56.25vw, 74svh, 64rem);
   background: #302a23;
+  color: #fff;
 }
-.hero-media,
+.hero-media {
+  grid-area: 1 / 1;
+  position: relative;
+}
 .hero-media__scene {
   position: absolute;
   inset: 0;
-}
-.hero-media {
-  pointer-events: none;
-}
-.hero-media__scene {
-  z-index: -1;
   overflow: hidden;
 }
 .hero-media__scene img,
@@ -36,37 +30,42 @@
 [data-hero-media][data-ready="true"] video {
   opacity: 1;
 }
-.hero-media__scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(24 24 18 / 0.78),
-      rgb(24 24 18 / 0.4) 55%,
-      transparent 80%
-    ),
-    linear-gradient(0deg, rgb(24 24 18 / 0.67), transparent 68%);
-}
-.hero-media__toggle {
-  position: absolute;
+.hero-media__toggle,
+.hero-scroll {
   display: grid;
   place-items: center;
-  inset-inline-end: var(--page-inset);
-  bottom: 1.5rem;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid #fff9;
+  border: 1px solid #fffc;
   border-radius: 50%;
-  background: #25251c66;
+  background: #24251dc9;
   color: #fff;
   font: inherit;
   font-size: 1.1rem;
   cursor: pointer;
-  pointer-events: auto;
-  z-index: 4;
+}
+.hero-media__toggle {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: clamp(0.65rem, 2vw, 1.5rem);
+  inset-inline-end: var(--page-gutter);
+}
+.hero-scroll {
+  grid-area: 1 / 1;
+  z-index: 1;
+  place-self: end;
+  margin: 0 var(--page-inset) clamp(1rem, 2.2vw, 2.25rem) 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scroll svg {
+    animation: hero-scroll-hint 1.3s ease-in-out 3;
+  }
+}
+@keyframes hero-scroll-hint {
+  50% {
+    transform: translateY(3px);
+  }
 }
 .hero-media__toggle[hidden] {
   display: none;
@@ -74,44 +73,60 @@
 .hero-media__toggle svg {
   display: block;
 }
-.hero-media__toggle:hover {
-  background: #25251ccc;
+.hero-media__toggle:hover,
+.hero-scroll:hover {
+  background: #25251c;
+  color: white;
 }
-.hero-media__toggle:focus-visible {
+.hero-media__toggle:focus-visible,
+.hero-scroll:focus-visible {
   outline-color: white;
 }
 .hero-copy {
-  align-self: center;
-  max-width: 43rem;
-  padding-block: 0.5rem 1.25rem;
+  --fade: clamp(2.5rem, 7vw, 6rem);
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: end;
+  margin-block-start: 3.75rem;
+  padding: var(--fade) var(--page-inset) clamp(1rem, 2.2vw, 2.25rem);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 67%) var(--fade),
+    rgb(0 0 0 / 83%)
+  );
   overflow-wrap: anywhere;
 }
 .hero-eyebrow {
+  margin: 0 0 0.25rem;
   font-size: 0.9rem;
-  margin: 0 0 0.65rem;
+  line-height: 1.4;
   letter-spacing: 0.035em;
 }
 .garden-hero h1 {
-  color: #fffaf0;
+  color: inherit;
   font-family: var(--font);
   font-weight: 400;
-  font-size: clamp(2.3rem, 1rem + 2.8vw, 3.75rem);
+  font-size: clamp(1.65rem, 0.95rem + 3vw, 3.75rem);
   line-height: 1.32;
   margin: 0;
   text-wrap: balance;
   letter-spacing: -0.025em;
 }
 .garden-hero h1 span {
+  display: inline-block;
+  max-inline-size: 100%;
   color: #fff2d7;
 }
 .hero-lede {
-  max-width: 36rem;
-  font-size: 1.03rem;
-  margin: 0.65rem 0 1rem;
-  line-height: 1.85;
-  color: #fffaf0;
+  font-size: clamp(0.94rem, 0.85rem + 0.4vw, 1.15rem);
+  margin: 0.25rem calc(44px + 0.75rem) 0 0;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .hero-lede a {
+  display: inline-block;
+  text-wrap: balance;
   color: inherit;
   text-underline-offset: 0.2em;
 }
@@ -121,7 +136,7 @@
 .hero-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block-end: 1px solid var(--line);
+  border-block: 1px solid var(--line);
 }
 .hero-actions a {
   display: flex;
@@ -165,8 +180,23 @@
 .home-cafe-photos {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.6rem, 1.3vw, 1.1rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.48fr) minmax(0, 0.95fr);
+  grid-template-areas: "lunch pastry seats" "lunch drinks seats";
+  align-items: start;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+.home-cafe-photos .lunch {
+  grid-area: lunch;
+}
+.home-cafe-photos .pastry {
+  grid-area: pastry;
+}
+.home-cafe-photos .drinks {
+  grid-area: drinks;
+}
+.home-cafe-photos .seats {
+  grid-area: seats;
+  align-self: end;
 }
 .home-cafe-photos figure,
 .home-pets-album figure {
@@ -226,37 +256,15 @@
   margin-top: 1rem;
   padding-top: 1rem;
 }
-@media (max-width: 860px) {
-  .garden-hero {
-    min-height: clamp(20rem, 50svh, 30rem);
-    padding-block: 2rem;
-  }
-  .hero-copy {
-    max-width: 38rem;
-  }
-  .hero-media__toggle {
-    top: 0.65rem;
-    bottom: auto;
-  }
-  .hero-eyebrow {
-    padding-inline-end: 3rem;
-  }
-}
 @media (max-width: 700px) {
-  .hero-media__scene::after {
-    background: linear-gradient(
-      0deg,
-      rgb(25 25 19 / 0.9),
-      rgb(25 25 19 / 0.62) 60%,
-      rgb(25 25 19 / 0.45)
-    );
+  .garden-hero {
+    min-block-size: min(112vw, 74svh);
   }
   .garden-hero h1 {
-    font-size: clamp(2rem, 1rem + 4.8vw, 3rem);
+    font-size: clamp(1.4rem, 1.1rem + 1.8vw, 1.7rem);
   }
-  .hero-lede {
-    font-size: 0.97rem;
-    line-height: 1.7;
+  .hero-media__scene :is(img, video) {
+    object-position: 48% center;
   }
 }
 @container (inline-size < 43rem) {
@@ -283,8 +291,14 @@
     justify-self: start;
   }
   .home-cafe-photos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas:
+      "lunch lunch lunch pastry pastry"
+      "drinks drinks seats seats seats";
+    margin-block-start: 0.5rem;
+  }
+  .home-cafe-photos .pastry {
+    align-self: end;
   }
 }
 @container (inline-size < 34rem) {
@@ -293,14 +307,17 @@
   }
 }
 @container (inline-size < 18rem) {
-  .home-cafe-photos {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hero-actions {
     grid-template-columns: 1fr;
   }
   .hero-actions a + a {
     border-inline-start: 0;
     border-block-start: 1px solid var(--line);
+  }
+}
+@container (inline-size < 16rem) {
+  .home-cafe-photos {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lunch" "pastry" "drinks" "seats";
   }
 }

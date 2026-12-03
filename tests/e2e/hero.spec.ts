@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const wideVideoPath = "/videos/homepage-hero-dissolve.mp4";
-const portraitVideoPath = "/videos/homepage-hero-mobile-dissolve.mp4";
+const mobileVideoPath = "/videos/homepage-hero-mobile-dissolve.mp4";
 
 test("only the home pages preload the poster selected for the viewport", async ({ page }) => {
   const preload = page.locator('head link[rel="preload"][as="image"][fetchpriority="high"]');
@@ -29,7 +29,42 @@ test("only the home pages preload the poster selected for the viewport", async (
   await expect(preload).toHaveCount(0);
 });
 
-test("mobile plays the portrait edit and tries the wide edit if it cannot load", async ({ page }) => {
+test("the welcome overlays the foot of the video and the scroll cue reaches the shortcuts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const { width, height, path } of [
+    { width: 390, height: 740, path: "/" },
+    { width: 600, height: 400, path: "/en/" },
+    { width: 1440, height: 900, path: "/en/" },
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    const media = (await page.locator("[data-hero-media]").boundingBox())!;
+    const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const petLink = (await page.locator('.hero-lede a').boundingBox())!;
+    const cue = page.locator(".hero-scroll");
+    const cueBox = (await cue.boundingBox())!;
+    expect(heading.y).toBeGreaterThan(media.y + media.height * 0.55);
+    expect(petLink.y + petLink.height).toBeLessThanOrEqual(media.y + media.height);
+    expect(petLink.x + petLink.width).toBeLessThan(cueBox.x);
+    await expect(page.locator(".hero-copy")).toHaveCSS("background-image", /linear-gradient/);
+    const nav = page.locator("#home-shortcuts");
+    expect((await nav.boundingBox())!.y).toBeCloseTo(media.y + media.height, 0);
+    if (width <= 700) {
+      const expectedHeight = Math.min(width * 1.12, height * 0.74);
+      expect(media.height).toBeCloseTo(expectedHeight, 0);
+    } else {
+      expect(media.height).toBeGreaterThan(height * 0.6);
+    }
+    await expect(cue.locator("svg")).toHaveCSS("animation-name", "none");
+    await cue.click();
+    await expect(page).toHaveURL(/#home-shortcuts$/);
+    await expect(nav).toBeInViewport();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link").first()).toBeFocused();
+  }
+});
+
+test("mobile plays the compact landscape edit and tries the desktop edit if it cannot load", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const video = page.locator("[data-hero-video]");
@@ -37,12 +72,13 @@ test("mobile plays the portrait edit and tries the wide edit if it cannot load",
 
   await page.goto("/en/");
   await control.click();
-  await expect(video).toHaveJSProperty("videoWidth", 608);
+  await expect(video).toHaveJSProperty("videoWidth", 768);
+  await expect(video).toHaveJSProperty("videoHeight", 432);
   await expect.poll(() => video.evaluate(
     (element: HTMLVideoElement) => new URL(element.currentSrc).pathname,
-  )).toBe(portraitVideoPath);
+  )).toBe(mobileVideoPath);
 
-  await page.route(url => url.pathname === portraitVideoPath, route => route.abort("failed"));
+  await page.route(url => url.pathname === mobileVideoPath, route => route.abort("failed"));
   await page.reload();
   await control.click();
   await expect(video).toHaveJSProperty("videoWidth", 1920);
@@ -85,8 +121,8 @@ test("resizing keeps the hero playback position and pause state", async ({ page 
   await expect.poll(currentTime).toBeGreaterThanOrEqual(7);
 
   await page.setViewportSize({ width: 700, height: 844 });
-  await expect.poll(currentPath).toBe(portraitVideoPath);
-  await expect(video).toHaveJSProperty("videoWidth", 608);
+  await expect.poll(currentPath).toBe(mobileVideoPath);
+  await expect(video).toHaveJSProperty("videoWidth", 768);
   await expect(hero).toHaveAttribute("data-ready", "true");
   await expect(video).toHaveJSProperty("paused", false);
   await expect.poll(currentTime).toBeGreaterThan(7);
@@ -104,7 +140,7 @@ test("resizing keeps the hero playback position and pause state", async ({ page 
 });
 
 for (const state of ["playing", "paused"] as const) {
-  test(`a rapid resize keeps the hero ${state} as the portrait request is abandoned`, async ({ page }) => {
+  test(`a rapid resize keeps the hero ${state} as the mobile request is abandoned`, async ({ page }) => {
     await page.setViewportSize({ width: 701, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     if (state === "paused") {
@@ -121,10 +157,10 @@ for (const state of ["playing", "paused"] as const) {
         }, { once: true });
       });
     }
-    let releasePortrait!: () => void;
-    const portraitReady = new Promise<void>(resolve => { releasePortrait = resolve; });
-    await page.route(url => url.pathname === portraitVideoPath, async route => {
-      await portraitReady;
+    let releaseMobile!: () => void;
+    const mobileReady = new Promise<void>(resolve => { releaseMobile = resolve; });
+    await page.route(url => url.pathname === mobileVideoPath, async route => {
+      await mobileReady;
       await route.abort("aborted");
     });
     const video = page.locator("[data-hero-video]");
@@ -138,7 +174,7 @@ for (const state of ["playing", "paused"] as const) {
       await video.evaluate((element: HTMLVideoElement) => { element.currentTime = 6; });
 
       await Promise.all([
-        page.waitForRequest(request => new URL(request.url()).pathname === portraitVideoPath),
+        page.waitForRequest(request => new URL(request.url()).pathname === mobileVideoPath),
         page.setViewportSize({ width: 700, height: 844 }),
       ]);
       if (state === "paused") {
@@ -148,7 +184,7 @@ for (const state of ["playing", "paused"] as const) {
       }
       await page.setViewportSize({ width: 701, height: 844 });
       await expect(video).toHaveJSProperty("videoWidth", 1920);
-      releasePortrait();
+      releaseMobile();
 
       await expect(state === "paused" ? play : pause).toBeVisible();
       await expect(video).toHaveJSProperty("paused", state === "paused");
@@ -158,7 +194,7 @@ for (const state of ["playing", "paused"] as const) {
         await expect.poll(currentTime).toBeGreaterThan(before);
       }
     } finally {
-      releasePortrait();
+      releaseMobile();
     }
   });
 }
@@ -189,7 +225,7 @@ test("hero autoplay waits for the poster while manual playback is available", as
   await page.setViewportSize({ width: 390, height: 844 });
   let releasePoster!: () => void;
   const posterReady = new Promise<void>(resolve => { releasePoster = resolve; });
-  await page.route("**/videos/homepage-hero-mobile-poster.webp", async route => {
+  await page.route(url => url.pathname === "/videos/homepage-hero-mobile-poster.webp", async route => {
     await posterReady;
     await route.continue();
   });

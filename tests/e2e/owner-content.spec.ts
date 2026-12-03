@@ -173,6 +173,10 @@ test("home dining and pet sections introduce the visit and club artwork follows 
     await page.goto(route);
     const photos = page.locator(".home-cafe-photos img");
     await expect(photos).toHaveCount(4);
+    const [lunch, pastry, drinks, seats] = await photos.evaluateAll(images =>
+      images.map(image => image.getBoundingClientRect().width));
+    expect(lunch).toBeGreaterThan(pastry * 1.25);
+    expect(seats).toBeGreaterThan(drinks * 1.25);
     await expect(page.locator("#cafe-at-a-glance .cafe-link")).toHaveAttribute("href", route + "cafe/");
     const petSection = page.locator("#cafe-at-a-glance + #pet-friendly");
     await page.locator('.hero-lede a[href="#pet-friendly"]').click();

@@ -17,8 +17,8 @@ const t = translator(locale);
       <source
         media={mobile.media}
         srcset={mobile.posterSrc}
-        width="540"
-        height="960"
+        width="768"
+        height="432"
       />
       <img
         data-hero-poster
@@ -67,12 +67,13 @@ const t = translator(locale);
     const poster = root.querySelector<HTMLImageElement>("[data-hero-poster]");
     const video = root.querySelector<HTMLVideoElement>("[data-hero-video]");
     const button = root.querySelector<HTMLButtonElement>("[data-hero-toggle]");
-    const portrait = video?.querySelector<HTMLSourceElement>("source[media]");
-    if (!poster || !video || !button || !portrait) continue;
+    const mobileSource =
+      video?.querySelector<HTMLSourceElement>("source[media]");
+    if (!poster || !video || !button || !mobileSource) continue;
     const playIcon = button.querySelector<HTMLElement>("[data-play-icon]")!;
     const pauseIcon = button.querySelector<HTMLElement>("[data-pause-icon]")!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const portraitViewport = window.matchMedia(portrait.media);
+    const mobileViewport = window.matchMedia(mobileSource.media);
     let failed = false;
     let wantsPlayback = false;
     let allowAutoplay = !motion.matches;
@@ -141,7 +142,7 @@ const t = translator(locale);
     video.addEventListener("error", fail);
     // The browser can try the desktop source when the mobile source fails.
     video.querySelector("source:last-of-type")?.addEventListener("error", fail);
-    portraitViewport.addEventListener("change", () => {
+    mobileViewport.addEventListener("change", () => {
       const position = pendingPosition ?? video.currentTime;
       // A source swap can already own a playback position before showing a frame.
       restoreFrame ||=

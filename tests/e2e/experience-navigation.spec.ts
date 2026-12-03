@@ -11,7 +11,17 @@ test("the homepage guides visitors from the animals to activities, passes and ar
       const anchors = ["#animal-family", "#garden", "#passes", "#visit-guide"];
       expect(await nav.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(anchors);
       expect(await page.locator(anchors.join(",")).evaluateAll(sections => sections.map(section => "#" + section.id))).toEqual(anchors);
-      await expect(page.locator(".hero-lede strong")).toContainText(prefix ? /dog, cat or other pet/ : /หมา แมว หรือสัตว์เลี้ยงอื่น/);
+      await expect(page.locator(".hero-eyebrow")).toHaveText("A Cup of Zoo · Pet-friendly café");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(prefix
+        ? "What’s good to eat today? Friends are waiting"
+        : "วันนี้กินอะไรดี… มีเพื่อนรออยู่");
+      const introduction = page.locator(".hero-lede");
+      await expect(introduction).toContainText(prefix ? "café for animal lovers" : "คาเฟ่สำหรับคนรักสัตว์");
+      await expect(introduction).toContainText(prefix ? "Khlong 6, Pathum Thani" : "คลอง 6 ปทุมธานี");
+      await expect(introduction).toContainText(prefix ? "dogs, cats and exotic animals" : "น้องหมา น้องแมว และสัตว์เอ็กโซติก");
+      await expect(introduction.locator('a[href="#pet-friendly"]')).toHaveAccessibleName(prefix
+        ? "Bring your pet along, too."
+        : "พาสัตว์เลี้ยงที่บ้านมาด้วยได้นะ");
       await nav.scrollIntoViewIfNeeded();
       await expect(page.locator(".sticky-cta")).toBeHidden();
       for (const anchor of anchors) {
