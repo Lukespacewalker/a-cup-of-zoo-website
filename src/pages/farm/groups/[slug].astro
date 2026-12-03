@@ -3,6 +3,8 @@ import FarmGroupPage from "../../../components/pages/FarmGroupPage.astro";
 import { loadFarmGroup } from "../../../lib/content/load-farm";
 const result = await loadFarmGroup("th", Astro.params.slug ?? "");
 Astro.response.status = result.status;
+if (result.status === 200 && result.group?.demo)
+  Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
 ---
 
 <FarmGroupPage locale="th" result={result} />

@@ -36,7 +36,6 @@ const {
   noIndex = false,
   alternatePath,
 } = Astro.props;
-if (noIndex) Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
 const t = translator(locale);
 const translatedContact = localizedVenue(page.venue, locale)?.content;
 const footerAddress =
