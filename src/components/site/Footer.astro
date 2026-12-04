@@ -158,9 +158,10 @@ const hashtags = [
         overviewVisible && !shortcuts.contains(document.activeElement);
     };
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const latest = entries[entries.length - 1];
         // Do not hide a focused link while the visitor uses the keyboard.
-        overviewVisible = entry.intersectionRatio >= 0.01;
+        overviewVisible = latest.intersectionRatio >= 0.01;
         sync();
       },
       { threshold: 0.01 },

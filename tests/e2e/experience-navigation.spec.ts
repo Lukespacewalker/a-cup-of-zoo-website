@@ -59,6 +59,39 @@ test("the homepage guides visitors from the animals to activities, passes and ar
   }
 });
 
+test("mobile visit shortcuts use the latest homepage visibility update", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const NativeObserver = window.IntersectionObserver;
+    window.IntersectionObserver = class extends NativeObserver {
+      constructor(private readonly notify: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super(notify, options);
+      }
+
+      override observe(target: Element) {
+        if (!target.matches("[data-home-overview]")) {
+          super.observe(target);
+          return;
+        }
+        document.addEventListener("test-home-overview-intersections", (event) => {
+          const ratios = (event as CustomEvent<number[]>).detail;
+          const entries = ratios.map((intersectionRatio) => ({ intersectionRatio, target })) as IntersectionObserverEntry[];
+          this.notify(entries, this);
+        });
+        this.notify([{ intersectionRatio: 1, target }] as IntersectionObserverEntry[], this);
+      }
+    };
+  });
+
+  await page.goto("/#passes");
+  const shortcuts = page.locator(".sticky-cta");
+  await expect(shortcuts).toBeHidden();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("test-home-overview-intersections", { detail: [1, 0] })));
+  await expect(shortcuts).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("test-home-overview-intersections", { detail: [0, 1] })));
+  await expect(shortcuts).toBeHidden();
+});
+
 test("the home arrival guide links to the complete holiday calendar in the selected language", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/visit/#visit-hours`);
