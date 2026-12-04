@@ -47,9 +47,13 @@ test("the homepage guides visitors from the animals to activities, passes and ar
       await transit.locator("summary").click();
       await expect(transit).toContainText(prefix ? /taxi from Rangsit/i : /แท็กซี่จากสถานีรังสิต/);
       if (width === 390) {
+        await nav.locator('a[href="#passes"]').click();
+        await expect(page).toHaveURL(home + "#passes");
+        await expect(page.locator("[data-home-overview]")).not.toBeInViewport();
         await expect(page.locator(".sticky-cta")).toBeVisible();
         await page.locator(".sticky-cta .visit-link").click();
         await expect(page).toHaveURL(home + "#visit-guide");
+        await expect(guide).toBeInViewport();
       }
     }
   }
