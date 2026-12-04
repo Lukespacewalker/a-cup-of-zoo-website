@@ -31,14 +31,6 @@ const phones = venuePhones(content);
       <h3 id="visit-hours-title">{t("เวลาเปิดร้าน", "Café opening hours")}</h3>
       {content ? (
         <>
-          {!content.regularHours.length && (
-            <p>
-              {t(
-                "สอบถามเวลาเปิดกับทางร้าน",
-                "Contact the café for regular opening hours.",
-              )}
-            </p>
-          )}
           <OpeningHours
             entries={content.regularHours}
             exceptions={content.hoursExceptions}

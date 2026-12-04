@@ -71,52 +71,6 @@
   letter-spacing: 0.04em;
 }
 
-.hours {
-  list-style: none;
-  padding: 0;
-}
-.hours li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  background: none;
-  border-bottom: 1px solid var(--line);
-  padding: 0.55rem 0;
-  margin: 0;
-}
-.opening-hours .hours {
-  display: block;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.opening-hours .hours li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1.5rem;
-  background: none;
-  padding: 0.3rem 0;
-  margin: 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.95rem;
-}
-.opening-hours .hours li span {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-.opening-hours .hours li span + span {
-  margin-inline-start: auto;
-}
-.opening-hours > p {
-  font-size: 0.85rem;
-  color: var(--muted-text);
-}
-.outdoor-hours {
-  border-left: 2px solid var(--leaf);
-  padding-left: 0.8rem;
-}
-
 .animal-visit-intro {
   margin: 3rem 0 1rem;
   padding: 1.5rem;

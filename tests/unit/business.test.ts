@@ -1,36 +1,97 @@
 import { expect, test } from "bun:test";
 import evidence from "../../reference-data/business-evidence.json";
 import { assessEvidence } from "../../src/lib/business/evidence";
-import { upcomingHolidayOpenings } from "../../src/lib/business/format-hours";
+import {
+  upcomingHolidayOpenings,
+  weeklyOpeningHours,
+} from "../../src/lib/business/format-hours";
 import { fixtureVenue } from "../../src/lib/content/fixture-data";
 
-test("home holiday openings include today in Bangkok through two calendar months, clamped at month end", () => {
+test("home holiday openings include today in Bangkok through three calendar months, clamped at month end", () => {
   const opening = fixtureVenue.content.hoursExceptions[0];
   const dates = [
-    "2027-12-30",
-    "2027-12-31",
-    "2028-01-01",
+    "2027-11-29",
+    "2027-11-30",
+    "2027-12-01",
     "2028-02-29",
     "2028-03-01",
   ];
   const entries = dates.map((date) => ({
     ...opening,
     date,
-    closed: date === "2028-01-01",
+    closed: date === "2027-12-01",
   }));
   expect(
-    upcomingHolidayOpenings(entries, new Date("2027-12-30T17:00:00Z")).map(
+    upcomingHolidayOpenings(entries, new Date("2027-11-29T17:00:00Z")).map(
       (e) => e.date,
     ),
-  ).toEqual(["2027-12-31", "2028-02-29"]);
+  ).toEqual(["2027-11-30", "2028-02-29"]);
   expect(
-    upcomingHolidayOpenings(entries, new Date("2027-12-30T16:59:59Z")).map(
+    upcomingHolidayOpenings(entries, new Date("2027-11-29T16:59:59Z")).map(
       (e) => e.date,
     ),
-  ).toEqual(["2027-12-30", "2027-12-31", "2028-02-29"]);
+  ).toEqual(["2027-11-29", "2027-11-30", "2028-02-29"]);
   expect(
     upcomingHolidayOpenings(entries, new Date("2028-03-02T00:00:00Z")),
   ).toEqual([]);
+});
+
+const regularHours = fixtureVenue.content.regularHours;
+
+test("weekly hours summarize identical ranges and name the exceptions in both languages", () => {
+  expect(weeklyOpeningHours(regularHours, "th")).toEqual([
+    { time: "10:00–19:00", label: "เปิดทุกวัน ยกเว้นวันอังคาร" },
+  ]);
+  expect(weeklyOpeningHours(regularHours, "en")).toEqual([
+    { time: "10:00–19:00", label: "Open every day except Tuesday" },
+  ]);
+  const everyDay = regularHours.map((entry) => ({
+    ...entry,
+    closed: false,
+    opens: "10:00",
+    closes: "19:00",
+  }));
+  expect(weeklyOpeningHours(everyDay, "th")).toEqual([
+    { time: "10:00–19:00", label: "เปิดทุกวัน" },
+  ]);
+});
+
+test("weekly hours list the opening days for a sparse or mixed schedule", () => {
+  const sparse = regularHours.map((entry) =>
+    entry.isoWeekday === 1 || entry.isoWeekday === 4
+      ? entry
+      : { ...entry, closed: true, opens: null, closes: null },
+  );
+  expect(weeklyOpeningHours(sparse, "th")).toEqual([
+    { time: "10:00–19:00", label: "เปิดวันจันทร์ วันพฤหัสบดี" },
+  ]);
+
+  const mixed = regularHours.map((entry) =>
+    entry.isoWeekday === 3
+      ? { ...entry, opens: "11:00", closes: "16:00" }
+      : entry,
+  );
+  expect(weeklyOpeningHours(mixed, "en")).toEqual([
+    {
+      time: "10:00–19:00",
+      label: "Open on Monday, Thursday, Friday, Saturday and Sunday",
+    },
+    { time: "11:00–16:00", label: "Open on Wednesday" },
+  ]);
+
+  expect(weeklyOpeningHours([regularHours[0]], "th")).toEqual([
+    { time: "10:00–19:00", label: "เปิดวันจันทร์" },
+  ]);
+  expect(weeklyOpeningHours([], "th")).toEqual([]);
+  const closed = regularHours.map((entry) => ({
+    ...entry,
+    closed: true,
+    opens: null,
+    closes: null,
+  }));
+  expect(weeklyOpeningHours(closed, "th")).toEqual([
+    { time: null, label: "ปิดทุกวัน" },
+  ]);
 });
 
 test("tiered admission is not converted into a universal free admission price", () => {

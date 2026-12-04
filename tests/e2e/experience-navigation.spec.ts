@@ -33,6 +33,9 @@ test("the homepage guides visitors from the animals to activities, passes and ar
       await expect(page.locator("#passes")).toContainText(/349/);
       await expect(page.locator("#passes")).toContainText(prefix ? /food or drink order/ : /ออร์เดอร์ต่อท่าน/);
       await expect(page.locator("#visit-hours")).toContainText("10:00–19:00");
+      const weekly = page.locator("#visit-hours .hours").getByRole("listitem");
+      await expect(weekly).toHaveCount(1);
+      await expect(weekly).toContainText(prefix ? "Open every day except Tuesday" : "เปิดทุกวัน ยกเว้นวันอังคาร");
       const guide = page.locator("#visit-guide");
       await expect(guide).toContainText(prefix ? "Khlong 6, Pathum Thani" : "คลอง 6 ปทุมธานี");
       await expect(guide).toContainText(prefix ? "If you’re driving" : "ถ้าเดินทางด้วยรถยนต์");
@@ -58,7 +61,7 @@ test("the home arrival guide links to the complete holiday calendar in the selec
     await page.locator('#visit-hours a[href$="/visit/#visit-hours"]').click();
     const schedule = page.locator("#visit-hours");
     await expect(schedule.getByRole("heading", { name: prefix ? "Public holiday hours" : "เวลาเปิด–ปิดวันหยุดนักขัตฤกษ์" })).toBeVisible();
-    await expect(schedule.locator('.hours + .hours-exceptions time[datetime="2027-01-01"]').locator("..")).toContainText(prefix ? "New Year’s Day" : "วันขึ้นปีใหม่");
+    await expect(schedule.locator('.hours-exceptions li:has(time[datetime="2027-01-01"])')).toContainText(prefix ? "New Year’s Day" : "วันขึ้นปีใหม่");
     await expect(schedule.getByRole("link", { name: /Facebook/i })).toHaveCount(0);
   }
 });

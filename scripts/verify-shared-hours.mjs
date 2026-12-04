@@ -7,9 +7,9 @@ try {
  for(const prefix of ["","/en"]){
   await page.goto("http://127.0.0.1:4321"+prefix+"/");
   await expect(page.locator(".hours")).toContainText("11:15–18:30");
-  const home=await page.locator(".opening-hours").innerText();
+  const home=await page.locator(".hours").innerText();
   await page.goto("http://127.0.0.1:4321"+prefix+"/visit/");
-  expect(await page.locator(".opening-hours").innerText()).toBe(home);
+  expect(await page.locator(".hours").innerText()).toBe(home);
  }
  console.log("PASS: changed disposable fixture hours render identically on Home and Visit, TH and EN.");
 } finally {await writeFile(file,original); await browser.close(); console.log("Original fixture bytes restored.");}
