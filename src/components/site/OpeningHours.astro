@@ -1,7 +1,7 @@
 ---
 import type { HoursEntry, HoursException } from "@lukespace-cms/client";
 import {
-  formatDay,
+  groupHolidayHours,
   upcomingHolidayOpenings,
   weeklyOpeningHours,
 } from "../../lib/business/format-hours";
@@ -22,17 +22,34 @@ const {
 } = Astro.props;
 const t = translator(locale);
 const weekly = weeklyOpeningHours(entries, locale);
-const holidays = (
-  upcoming ? upcomingHolidayOpenings(exceptions) : [...exceptions]
-).sort((a, b) => a.date.localeCompare(b.date));
-const dateLabel = new Intl.DateTimeFormat(t("th-TH", "en-GB"), {
-  weekday: "short",
+const holidayRanges = groupHolidayHours(
+  upcoming ? upcomingHolidayOpenings(exceptions) : exceptions,
+);
+const dateLocale = t("th-TH", "en-GB");
+const shortDate = new Intl.DateTimeFormat(dateLocale, {
   day: "numeric",
   month: "short",
+  timeZone: "UTC",
+});
+const yearLabel = new Intl.DateTimeFormat(dateLocale, {
   year: "numeric",
   timeZone: "UTC",
 });
-const Heading = upcoming ? "h4" : "h3";
+const HolidaySection = upcoming ? "div" : "details";
+const HolidayTitle = upcoming ? "h4" : "summary";
+const calendarRequested =
+  !upcoming && Astro.url.searchParams.get("holidays") === "open";
+const RangeHeading = upcoming ? "h5" : "h3";
+const YearHeading = upcoming ? "h6" : "h4";
+const holidayTitle = holidayRanges.some(({ time }) => time !== null)
+  ? t(
+      "วันหยุดนักขัตฤกษ์นี้ ร้านก็เปิดด้วยนะ",
+      "We’re open on these public holidays, too",
+    )
+  : t(
+      "เช็กเวลาเปิดร้านช่วงวันหยุดนักขัตฤกษ์",
+      "Check our public holiday hours",
+    );
 ---
 
 <div class="opening-hours">
@@ -59,45 +76,60 @@ const Heading = upcoming ? "h4" : "h3";
       `Outdoor animals return to their houses at ${outdoorReturnTime}.`,
     )}
   </p>
-  {holidays.length > 0 && (
-    <div class="hours-exceptions">
-      <Heading>
-        {upcoming
-          ? t(
-              "วันหยุดนักขัตฤกษ์นี้ ร้านก็เปิดด้วยนะ",
-              "We’re open on these public holidays, too",
-            )
-          : t("เวลาเปิด–ปิดวันหยุดนักขัตฤกษ์", "Public holiday hours")}
-      </Heading>
-      <ul class="holiday-list" role="list">
-        {holidays.map((entry) => (
-          <li>
-            <span class="holiday-date">
-              <time datetime={entry.date}>
-                {dateLabel.format(new Date(entry.date))}
-              </time>{" "}
-              · {entry.note}
-            </span>{" "}
-            <span class="holiday-hours">{formatDay(entry, locale)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+  {holidayRanges.length > 0 && (
+    <HolidaySection class="hours-exceptions" open={calendarRequested}>
+      <HolidayTitle class="holiday-title">{holidayTitle}</HolidayTitle>
+      <div
+        class="holiday-groups"
+        id={upcoming ? undefined : "holiday-calendar"}
+      >
+        {holidayRanges.map(({ time, years }) => {
+          const sharedYear = years.length === 1;
+          return (
+            <div class="holiday-group">
+              <RangeHeading class="holiday-range">
+                <span>{time ?? t("ปิด", "Closed")}</span>{" "}
+                {sharedYear && (
+                  <span class="holiday-year">
+                    {yearLabel.format(new Date(years[0][0].date))}
+                  </span>
+                )}
+              </RangeHeading>
+              {years.map((dates) => (
+                <div class="holiday-period">
+                  {!sharedYear && (
+                    <YearHeading class="holiday-year">
+                      {yearLabel.format(new Date(dates[0].date))}
+                    </YearHeading>
+                  )}
+                  <ul class="holiday-list" role="list">
+                    {dates.map((entry) => (
+                      <li>
+                        <time datetime={entry.date}>
+                          {shortDate.format(new Date(entry.date))}
+                        </time>{" "}
+                        · {entry.note}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </HolidaySection>
   )}
 </div>
 
 <style>
-  .hours,
-  .holiday-list {
+  .hours {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-
-  .hours {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 0.5rem;
   }
 
   .hours-card {
@@ -131,41 +163,79 @@ const Heading = upcoming ? "h4" : "h3";
     margin-block-start: 1rem;
   }
 
-  .hours-exceptions :is(h3, h4) {
+  .holiday-title {
     margin: 0 0 0.35rem;
     font-size: 1.05rem;
     line-height: 1.4;
   }
 
-  .holiday-list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
-    column-gap: 1rem;
+  summary.holiday-title {
+    inline-size: fit-content;
+    min-block-size: 44px;
+    margin: 0;
+    padding-block: 0.6rem;
+    cursor: pointer;
+    color: var(--leaf);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .holiday-list li {
+  summary.holiday-title:focus-visible {
+    outline: 2px solid var(--fox-ink);
+    outline-offset: 3px;
+  }
+
+  .holiday-groups {
+    display: grid;
+    gap: 0.9rem;
+    scroll-margin-block-start: 4rem;
+  }
+
+  .holiday-group {
+    overflow-wrap: anywhere;
+  }
+
+  .holiday-range {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     column-gap: 0.65rem;
-    padding-block: 0.3rem;
-    border-block-start: 1px solid var(--line);
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .holiday-year {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted-text);
+  }
+
+  .holiday-period + .holiday-period {
+    margin-block-start: 0.6rem;
+  }
+
+  .holiday-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     font-size: 0.95rem;
     line-height: 1.45;
   }
 
-  .holiday-date {
-    flex: 1 1 9rem;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+  .holiday-list:has(> li + li) {
+    columns: 9.25rem;
+    column-gap: 0.85rem;
   }
 
-  .holiday-date time,
-  .holiday-hours {
+  .holiday-list li {
+    break-inside: avoid;
+    padding-block: 0.1rem;
+  }
+
+  .holiday-list time {
     font-weight: 600;
-  }
-
-  .holiday-hours {
-    font-variant-numeric: tabular-nums;
   }
 </style>

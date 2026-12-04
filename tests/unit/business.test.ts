@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import evidence from "../../reference-data/business-evidence.json";
 import { assessEvidence } from "../../src/lib/business/evidence";
 import {
+  groupHolidayHours,
   upcomingHolidayOpenings,
   weeklyOpeningHours,
 } from "../../src/lib/business/format-hours";
@@ -34,6 +35,30 @@ test("home holiday openings include today in Bangkok through three calendar mont
   expect(
     upcomingHolidayOpenings(entries, new Date("2028-03-02T00:00:00Z")),
   ).toEqual([]);
+});
+
+test("holiday hours group dates by the full opening range and keep closures separate", () => {
+  const opening = fixtureVenue.content.hoursExceptions[0];
+  const dates = [
+    { ...opening, date: "2027-01-02" },
+    { ...opening, date: "2026-12-30", closes: "16:00" },
+    { ...opening, date: "2026-12-29" },
+    { ...opening, date: "2026-12-31", closed: true, opens: null, closes: null },
+    { ...opening, date: "2027-01-01" },
+  ];
+
+  expect(groupHolidayHours(dates)).toEqual([
+    { time: "10:00–19:00", years: [[dates[2]], [dates[4], dates[0]]] },
+    { time: "10:00–16:00", years: [[dates[1]]] },
+    { time: null, years: [[dates[3]]] },
+  ]);
+  expect(dates.map(({ date }) => date)).toEqual([
+    "2027-01-02",
+    "2026-12-30",
+    "2026-12-29",
+    "2026-12-31",
+    "2027-01-01",
+  ]);
 });
 
 const regularHours = fixtureVenue.content.regularHours;

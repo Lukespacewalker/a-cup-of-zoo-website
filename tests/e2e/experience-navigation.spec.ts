@@ -57,11 +57,28 @@ test("the homepage guides visitors from the animals to activities, passes and ar
 
 test("the home arrival guide links to the complete holiday calendar in the selected language", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
-    await page.goto(prefix + "/#visit-guide");
-    await page.locator('#visit-hours a[href$="/visit/#visit-hours"]').click();
+    await page.goto(`${prefix}/visit/#visit-hours`);
     const schedule = page.locator("#visit-hours");
-    await expect(schedule.getByRole("heading", { name: prefix ? "Public holiday hours" : "เวลาเปิด–ปิดวันหยุดนักขัตฤกษ์" })).toBeVisible();
-    await expect(schedule.locator('.hours-exceptions li:has(time[datetime="2027-01-01"])')).toContainText(prefix ? "New Year’s Day" : "วันขึ้นปีใหม่");
+    const disclosure = schedule.locator("details.hours-exceptions");
+    const summary = disclosure.locator("summary");
+    const calendar = disclosure.locator("#holiday-calendar");
+    await expect(summary).toHaveText(prefix ? "We’re open on these public holidays, too" : "วันหยุดนักขัตฤกษ์นี้ ร้านก็เปิดด้วยนะ");
+    await expect(disclosure).toHaveJSProperty("open", false);
+    await expect(calendar).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(calendar).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(calendar).toBeHidden();
+
+    await page.goto(prefix + "/#visit-guide");
+    await page.locator('#visit-hours a[href$="/visit/?holidays=open#holiday-calendar"]').click();
+    await expect(page).toHaveURL(`${prefix}/visit/?holidays=open#holiday-calendar`);
+    await expect(calendar).toBeVisible();
+    const holidayGroup = calendar.locator(".holiday-group");
+    await expect(holidayGroup).toHaveCount(1);
+    await expect(holidayGroup.getByRole("heading")).toHaveText(prefix ? "10:00–19:00 2027" : /10:00–19:00.*2570/);
+    await expect(holidayGroup.locator('li:has(time[datetime="2027-01-01"])')).toContainText(prefix ? "New Year’s Day" : "วันขึ้นปีใหม่");
     await expect(schedule.getByRole("link", { name: /Facebook/i })).toHaveCount(0);
   }
 });

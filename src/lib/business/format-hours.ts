@@ -44,8 +44,23 @@ function openingTime(entry: DayHours) {
     : `${entry.opens}–${entry.closes}`;
 }
 
-export function formatDay(entry: DayHours, locale: Locale) {
-  return openingTime(entry) ?? translator(locale)("ปิด", "Closed");
+export function groupHolidayHours(entries: HoursException[]) {
+  const ranges = new Map<string | null, Map<string, HoursException[]>>();
+  for (const entry of [...entries].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  )) {
+    const time = openingTime(entry);
+    const year = entry.date.slice(0, 4);
+    const years = ranges.get(time) ?? new Map<string, HoursException[]>();
+    const dates = years.get(year) ?? [];
+    dates.push(entry);
+    years.set(year, dates);
+    ranges.set(time, years);
+  }
+  return Array.from(ranges, ([time, years]) => ({
+    time,
+    years: [...years.values()],
+  }));
 }
 
 export function weeklyOpeningHours(entries: HoursEntry[], locale: Locale) {

@@ -41,7 +41,7 @@ const phones = venuePhones(content);
           {content.hoursExceptions.length > 0 && (
             <a
               class="cafe-link"
-              href={localePath("/visit/#visit-hours", locale)}
+              href={`${localePath("/visit/", locale)}?holidays=open#holiday-calendar`}
             >
               {t("ดูปฏิทินวันหยุดทั้งหมด", "Full holiday calendar")}{" "}
               <ArrowIcon />
