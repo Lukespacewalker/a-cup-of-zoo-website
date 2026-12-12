@@ -14,6 +14,12 @@ html:has(.food-catalog, .drink-catalog) {
 #menu-categories {
   scroll-margin-top: 8rem;
 }
+.food-catalog .food-section {
+  scroll-margin-top: 0;
+}
+#menu-categories:has(+ .food-catalog) {
+  scroll-margin-top: 0.75rem;
+}
 .food-section__heading {
   margin-bottom: 1.15rem;
 }

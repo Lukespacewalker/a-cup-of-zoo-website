@@ -17,13 +17,13 @@ const t = translator(locale);
 const href = (path: string) => localePath(path, locale);
 const links = [
   ["/cafe/", t("คาเฟ่", "Café")],
-  ["/animals/", t("เพื่อนสัตว์", "Animal friends")],
-  ["/activities/", t("กิจกรรม & แพ็กเกจ", "Activities & passes")],
+  ["/animals/", t("เพื่อนสัตว์", "Animals")],
+  ["/activities/", t("กิจกรรมและราคา", "Activities & passes")],
   ["/news/", t("ข่าว", "News (Thai)")],
-  ["/events/", t("ทัวร์กลุ่ม & ร่วมงาน", "Group tours & collaborations")],
-  ["/club/", t("สมาชิก Zoo Clubs", "Zoo Clubs membership")],
-  ["/visit/", t("เวลาทำการ/แผนที่", "Hours & directions")],
+  ["/events/", t("ทัวร์และร่วมงาน", "Groups & events")],
+  ["/club/", "Zoo Clubs"],
   ["/farm/", t("ฟาร์มของเรา", "Our farm")],
+  ["/visit/", t("เวลาเปิดและแผนที่", "Hours & directions")],
 ];
 const currentPath = Astro.url.pathname;
 const currentSection = (url: string) => {
@@ -148,18 +148,22 @@ const switchLanguage = locale === "en" ? "Thai" : "English";
   }
   const menuButton = document.querySelector<HTMLButtonElement>(".menu-button");
   const nav = document.querySelector<HTMLElement>("#site-nav");
-  if (menuButton && nav && "popover" in HTMLElement.prototype) {
-    const compact = matchMedia("(max-width: 1050px)");
+  const header = nav?.closest("header");
+  if (menuButton && nav && header && "popover" in HTMLElement.prototype) {
     const firstLink = nav.querySelector("a");
     const syncLayout = () => {
+      // The container query accounts for the page gutters and text size.
+      const compact =
+        getComputedStyle(nav).getPropertyValue("--compact-nav").trim() === "1";
+      if (compact === nav.hasAttribute("popover")) return;
       const active = document.activeElement;
-      nav.toggleAttribute("popover", compact.matches);
-      if (compact.matches && nav.contains(active)) {
+      nav.toggleAttribute("popover", compact);
+      if (compact && nav.contains(active)) {
         menuButton.focus({ preventScroll: true });
-      } else if (!compact.matches && active === menuButton) {
+      } else if (!compact && active === menuButton) {
         firstLink?.focus({ preventScroll: true });
       } else if (
-        !compact.matches &&
+        !compact &&
         active instanceof HTMLElement &&
         nav.contains(active)
       ) {
@@ -167,7 +171,7 @@ const switchLanguage = locale === "en" ? "Thai" : "English";
       }
     };
     syncLayout();
-    compact.addEventListener("change", syncLayout);
+    new ResizeObserver(syncLayout).observe(header);
     nav.dataset.enhanced = "";
 
     let closing = false;

@@ -61,7 +61,7 @@ test("school and brand enquiries have separate entry points in both languages", 
 
     if (width === 390) await page.locator(".menu-button").click();
     const nav = page.locator("#site-nav");
-    const routes = ["cafe", "animals", "activities", "news", "events", "club", "visit", "farm"];
+    const routes = ["cafe", "animals", "activities", "news", "events", "club", "farm", "visit"];
     expect(await nav.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(
       routes.map(route => `${route === "news" ? "" : prefix}/${route}/`),
     );
@@ -74,7 +74,7 @@ test("school and brand enquiries have separate entry points in both languages", 
 });
 
 test("desktop navigation fits at its compact and full-width breakpoints", async ({ page }) => {
-  for (const width of [1051, 1271]) {
+  for (const width of [1051, 1100, 1232, 1271, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/events/", "/en/events/"]) {
       await page.goto(path);
@@ -86,7 +86,11 @@ test("desktop navigation fits at its compact and full-width breakpoints", async 
         const navBox = element.getBoundingClientRect();
         const logo = header.querySelector(".wordmark")!.getBoundingClientRect();
         const tools = header.querySelector(".header-tools")!.getBoundingClientRect();
-        return navBox.left >= logo.right && navBox.right <= tools.left && tools.right <= innerWidth;
+        const links = Array.from(element.querySelectorAll("a"), link => link.getBoundingClientRect());
+        return navBox.left >= logo.right && navBox.right <= tools.left && tools.right <= innerWidth
+          && links.length === 8 && links.every(link =>
+            link.left >= navBox.left - 1 && link.right <= navBox.right + 1
+            && Math.abs(link.top - links[0].top) < 1 && link.height <= 45);
       });
       expect(fits, `${path} at ${width}px`).toBe(true);
     }

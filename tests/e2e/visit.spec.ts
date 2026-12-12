@@ -11,18 +11,18 @@ test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   await expect(page.locator('footer a[href="tel:+66922791890"]')).toBeVisible();
 });
 
-test("mobile Visit shows visit options, hours, and the map in order", async ({ page }) => {
+test("mobile Visit shows hours first, then visit options and the map", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/visit/");
 
   const main = page.locator("main");
   const sections = main.locator("section[id^='visit-']");
   expect(await sections.evaluateAll(elements => elements.map(element => element.id))).toEqual([
-    "visit-options",
     "visit-hours",
+    "visit-options",
     "visit-location",
   ]);
-  await expect(main.locator("#visit-hours .hours")).toBeVisible();
+  await expect(main.locator("#visit-hours .hours")).toBeInViewport({ ratio: 1 });
 
   const options = main.locator("#visit-options");
   const packages = options.getByRole("link", { name: "ดูแพ็กเกจ", exact: true });
@@ -56,7 +56,7 @@ test("visit shortcuts lead to localized public transport directions", async ({ p
 
     const transitLabel = english ? "By public transport" : "เดินทางด้วยขนส่งสาธารณะ";
     const shortcuts = page.getByRole("navigation", { name: english ? "On this page" : "ในหน้านี้" });
-    await shortcuts.getByRole("link", { name: transitLabel, exact: true }).focus();
+    await shortcuts.getByRole("link", { name: english ? transitLabel : "ขนส่งสาธารณะ", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`${path}#from-bangkok`);
     const transit = page.locator("#from-bangkok");
@@ -77,6 +77,8 @@ test("mobile visitors can open Maps and see prices and payment before package ph
   for (const prefix of ["", "/en"]) {
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto(`${prefix}/visit/`);
+    await expect(page.locator("#visit-hours .hours")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#visit-hours summary")).toBeInViewport({ ratio: 1 });
     const paymentLabel = prefix ? "Payment methods" : "การชำระเงิน";
     await expect(page.locator("main")).not.toContainText(prefix ? "PromptPay" : "พร้อมเพย์");
     const map = page.locator("#visit-location").getByRole("link", { name: prefix ? "Open Google Maps" : "เปิด Google Maps", exact: true });

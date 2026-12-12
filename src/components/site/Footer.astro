@@ -25,9 +25,10 @@ interface Props {
 }
 const { mapsUrl, phones, addressLine, addressLang, facebookUrl } = Astro.props;
 const maps = allowedExternalUrl(mapsUrl, "maps");
-const onHomePage = basePath(Astro.url.pathname) === "/";
-const onVisitPage =
-  basePath(Astro.url.pathname).replace(/\/$/, "") === "/visit";
+const path = basePath(Astro.url.pathname).replace(/\/$/, "");
+const onHomePage = path === "";
+const onVisitPage = path === "/visit";
+const onFoodPage = path === "/cafe/food";
 const hashtags = [
   "#Petcafe",
   "#Acupofzoo",
@@ -133,8 +134,13 @@ const hashtags = [
   </nav>
 </footer>
 <nav class="sticky-cta" aria-label={t("ทางลัดมาเที่ยว", "Visit shortcuts")}>
-  <a class="button secondary" href={href("/cafe/food/")}>
-    {t("ดูเมนูอาหาร", "Food menu")}
+  <a
+    class="button secondary"
+    href={onFoodPage ? "#menu-categories" : href("/cafe/food/")}
+  >
+    {onFoodPage
+      ? t("เลือกหมวดอาหาร", "Food categories")
+      : t("ดูเมนูอาหาร", "Food menu")}
   </a>
   {onVisitPage ? (
     <a class="visit-link" href={maps ?? "#visit-hours"}>

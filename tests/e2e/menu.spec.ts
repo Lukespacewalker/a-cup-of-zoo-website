@@ -47,7 +47,7 @@ test("all food and prices are server rendered with optional menu-book links", as
   page.on("request", (request) => requests.push(request.url()));
   await page.goto("/cafe/food/");
   await expect(page.getByRole("heading", { name: "เมนูอาหาร", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "เลือกหมวดอาหาร" })).toHaveAttribute("href", "#menu-categories");
+  await expect(page.locator("#menu-top").getByRole("link", { name: "เลือกหมวดอาหาร" })).toHaveAttribute("href", "#menu-categories");
   await expect(page.locator("[data-menu-code]")).toHaveCount(47);
   await expect(page.locator('[data-menu-code="B3"]')).toContainText("189 บาท");
   await expect(page.locator('[data-menu-code="R9"]')).toContainText("129 บาท");
@@ -147,15 +147,27 @@ test("signature dishes have matching photos and prices ahead of the category nav
     expect(stacked[2].top).toBeGreaterThan(stacked[0].top);
 
     const categories = page.locator("#signature + nav#menu-categories");
-    await page.getByRole("link", { name: locale.browse }).click();
+    await page.locator("#menu-top").getByRole("link", { name: locale.browse }).click();
     await expect(page).toHaveURL(/#menu-categories$/);
     await expect(categories).toBeInViewport();
+    await categories.locator('a[href="#plant-based"]').click();
+    await expect(page).toHaveURL(/#plant-based$/);
+    await expect(page.locator("#plant-based h2")).toBeInViewport({ ratio: 1 });
+    const shortcut = page.locator(".sticky-cta").getByRole("link", {
+      name: locale.path.startsWith("/en/") ? "Food categories" : "เลือกหมวดอาหาร",
+      exact: true,
+    });
+    await expect(shortcut).toHaveAttribute("href", "#menu-categories");
+    await shortcut.click();
+    await expect(page).toHaveURL(/#menu-categories$/);
+    await expect(categories).toBeInViewport({ ratio: 1 });
     await categories.locator('a[href="#signature"]').click();
     await expect(page).toHaveURL(/#signature$/);
     await expect(signature.getByRole("heading", { level: 2 })).toBeInViewport();
 
     await page.setViewportSize({ width: 1440, height: 900 });
     const sideBySide = await positions();
+    await expect(shortcut).toBeHidden();
     expect(sideBySide[0].top).toBe(sideBySide[2].top);
     expect(sideBySide[2].left).toBeGreaterThan(sideBySide[0].left);
   }
@@ -249,6 +261,11 @@ test("activities compare all four entry choices with larger photos", async ({ pa
     expect((await image.boundingBox())!.width).toBeGreaterThan(75);
     await expect(passes).not.toContainText(english ? "With a One Zone Pass, choose either" : "One Zone Pass เลือก Indoor หรือ Outdoor");
     await expect(page.locator("#outdoor-pass")).toContainText("249");
+    for (const id of ["one-zone", "outdoor-pass", "all-zone"]) {
+      await expect(passes.locator(`#${id} .activity-pass__benefits`)).toContainText(
+        english ? /unlimited time/i : "ไม่จำกัดเวลา",
+      );
+    }
     const photos = page.locator("#one-zone [data-activity-photo]");
     const first = photos.first();
     const second = photos.nth(1);

@@ -273,6 +273,8 @@
   }
   .hero-actions a {
     min-block-size: 3.25rem;
+    padding-inline: 0.5rem;
+    gap: 0.25rem;
   }
   .hero-actions a:nth-child(odd) {
     border-inline-start: 0;
@@ -306,7 +308,7 @@
     grid-template-columns: minmax(0, 26rem);
   }
 }
-@container (inline-size < 18rem) {
+@container (inline-size < 20rem) {
   .hero-actions {
     grid-template-columns: 1fr;
   }

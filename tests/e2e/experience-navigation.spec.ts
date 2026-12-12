@@ -8,6 +8,16 @@ test("the homepage guides visitors from the animals to activities, passes and ar
       const home = prefix + "/";
       await page.goto(home);
       const nav = page.locator("[data-hero-actions]");
+      if (width === 320 && !prefix) {
+        await page.evaluate(() => document.fonts.ready);
+        const labels = nav.getByRole("link");
+        await expect(labels).toHaveText(["รู้จักน้องสัตว์", "แผนผังร้าน", "ดูแพ็กเกจ", "เวลาและที่ตั้ง"]);
+        expect(await labels.evaluateAll(links => links.map(link => {
+          const range = document.createRange();
+          range.selectNodeContents(link.firstChild!);
+          return range.getClientRects().length;
+        }))).toEqual([1, 1, 1, 1]);
+      }
       const anchors = ["#animal-family", "#garden", "#passes", "#visit-guide"];
       expect(await nav.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(anchors);
       expect(await page.locator(anchors.join(",")).evaluateAll(sections => sections.map(section => "#" + section.id))).toEqual(anchors);

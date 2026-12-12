@@ -125,7 +125,7 @@ export function shopMapStops(
       group: overrides["parking-rear"].group[locale],
       copy: overrides["parking-rear"].copy[locale],
       note: overrides["parking-rear"].note[locale],
-      path: "/visit/",
+      path: "/visit/#visit-location",
       link: overrides["parking-rear"].link[locale],
     },
     {
@@ -272,7 +272,7 @@ export function shopMapStops(
       group: overrides["parking"].group[locale],
       copy: overrides["parking"].copy[locale],
       note: overrides["parking"].note[locale],
-      path: "/visit/",
+      path: "/visit/#visit-location",
       link: overrides["parking"].link[locale],
     },
   ].sort((a, b) => (a.number ?? 100) - (b.number ?? 100));

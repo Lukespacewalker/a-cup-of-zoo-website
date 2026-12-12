@@ -12,9 +12,12 @@
   clip-path: inset(50%);
 }
 .site-header {
+  container: site-header / inline-size;
+  --menu-top: min(5.5rem, 108px);
+  --menu-gutter: 0.8rem;
   width: var(--page);
   margin: 0 auto;
-  min-height: 5.4rem;
+  min-height: min(5.4rem, 102px);
   padding: 0.25rem 0 0.6rem;
   display: flex;
   flex-wrap: wrap;
@@ -30,6 +33,11 @@
   position: relative;
   top: auto;
   z-index: 30;
+}
+@supports selector(:popover-open) {
+  .site-header {
+    flex-wrap: nowrap;
+  }
 }
 .wordmark {
   display: block;
@@ -89,7 +97,8 @@
   background: var(--button-hover);
   color: var(--on-button-hover);
 }
-@media not all and (max-width: 1050px) {
+/* At 1050px the header has 986px left after its two page gutters. */
+@container site-header (width > 61.625rem) {
   .site-nav .visit-link {
     background: var(--button);
     color: var(--on-button);
@@ -102,6 +111,20 @@
   }
   .site-nav .visit-link .arrow-icon {
     margin-left: 0.6rem;
+  }
+}
+@container site-header (61.625rem < width < 73rem) {
+  .wordmark {
+    width: 128px;
+  }
+  .site-nav a {
+    padding-inline: 0.25rem;
+  }
+  .site-nav .visit-link {
+    padding-inline: 0.5rem;
+  }
+  .site-nav .visit-link .arrow-icon {
+    display: none;
   }
 }
 .header-tools {
@@ -264,8 +287,9 @@
   display: none;
 }
 
-@media (max-width: 1050px) {
+@container site-header (width <= 61.625rem) {
   .site-nav {
+    --compact-nav: 1;
     flex-basis: 100%;
     justify-content: flex-start;
   }
@@ -277,12 +301,6 @@
     display: none;
   }
   @supports selector(:popover-open) {
-    .site-header {
-      --menu-top: min(5.5rem, 108px);
-      --menu-gutter: 0.8rem;
-      flex-wrap: nowrap;
-      min-height: min(5.4rem, 102px);
-    }
     .menu-button {
       display: inline-flex;
     }

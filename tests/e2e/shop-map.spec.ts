@@ -105,6 +105,27 @@ test("every numbered map stop and each facility can be explored, including place
   }
 });
 
+test("both parking pins lead directly to the localized address and directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("https://www.google.com/maps?**", route => route.abort());
+  for (const prefix of ["", "/en"]) {
+    for (const route of ["/", "/activities/"]) {
+      const home = route === "/";
+      for (const [id, width] of [["parking", 390], ["parking-rear", 1440]] as const) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(prefix + route + "#garden");
+        await page.locator("[data-map-select]").selectOption(id);
+        const link = page.locator(`[data-map-panel="${id}"] .cafe-link`);
+        const target = home ? "#visit-location" : prefix + "/visit/#visit-location";
+        await expect(link).toHaveAttribute("href", target);
+        await link.click();
+        await expect(page).toHaveURL((home ? prefix + "/" : "") + target);
+        await expect(page.locator('#visit-location a[href*="google.com/maps/place"]')).toBeInViewport({ ratio: 1 });
+      }
+    }
+  }
+});
+
 test("animal links on the shop map open the matching animal profile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   for (const [route, animal] of [["/activities/", "fox"], ["/en/", "turtle"]]) {

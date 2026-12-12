@@ -42,11 +42,11 @@ const [page, activities, club, events] = await Promise.all([
 const content = localizedVenue(page.venue, locale)?.content;
 const shortcuts = [
   { id: "animal-family", label: t("รู้จักน้องสัตว์", "Meet the animals") },
-  { id: "garden", label: t("แผนผังและกิจกรรม", "Map & activities") },
-  { id: "passes", label: t("เทียบแพ็กเกจ", "Compare passes") },
+  { id: "garden", label: t("แผนผังร้าน", "Map & activities") },
+  { id: "passes", label: t("ดูแพ็กเกจ", "Compare passes") },
   {
     id: "visit-guide",
-    label: t("เวลาเปิดและการเดินทาง", "Hours & directions"),
+    label: t("เวลาและที่ตั้ง", "Hours & directions"),
   },
 ];
 const news = locale === "th" ? page.posts.slice(0, 2) : [];

@@ -58,7 +58,7 @@ const phones = venuePhones(content);
       )}
     </section>
     <div class="guide-arrival">
-      <section aria-labelledby="visit-address-title">
+      <section id="visit-location" aria-labelledby="visit-address-title">
         <h3 id="visit-address-title">
           {t("ที่ตั้งและเบอร์ติดต่อ", "Address & contact")}
         </h3>
@@ -131,7 +131,8 @@ const phones = venuePhones(content);
     gap: clamp(1.5rem, 4vw, 3rem);
   }
 
-  .visit-guide-body > section {
+  .visit-guide-body > section,
+  #visit-location {
     min-inline-size: 0;
     scroll-margin-block-start: 1rem;
   }

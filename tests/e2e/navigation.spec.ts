@@ -145,6 +145,27 @@ test("mobile header fits both languages at 200% default text size", async ({ pag
   }
 });
 
+test("large text switches a desktop header to the compact menu and back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/cafe/", "/en/cafe/"]) {
+    await page.goto(path);
+    const panel = page.locator("#site-nav");
+    const toggle = page.locator(".menu-button");
+    await expect(panel).not.toHaveAttribute("popover");
+    await panel.getByRole("link").first().focus();
+    const enlarged = await page.addStyleTag({ content: ":root { font-size: 32px; }" });
+    await expect(toggle).toBeFocused();
+    await expect(panel).toBeHidden();
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("link")).toHaveCount(8);
+    await expect(panel.getByRole("link").first()).toBeFocused();
+    await enlarged.evaluate(style => style.remove());
+    await expect(panel).not.toHaveAttribute("popover");
+    await expect(panel.getByRole("link").first()).toBeFocused();
+    await expect(toggle).toBeHidden();
+  }
+});
+
 test("header navigation opens and follows links without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({
     javaScriptEnabled: false,
@@ -201,7 +222,7 @@ test.describe("touch navigation", () => {
     await page.locator(".menu-button").tap();
     const nav = page.locator("#site-nav");
     await expect(nav.getByRole("link").first()).toBeFocused();
-    await nav.getByRole("link", { name: "Animal friends" }).tap();
+    await nav.getByRole("link", { name: "Animals", exact: true }).tap();
     await expect(page).toHaveURL("/en/animals/");
   });
 });

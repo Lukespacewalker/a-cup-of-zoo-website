@@ -27,7 +27,7 @@ const extrasHref = home
 const { passes, animalZones, experiences } = activityView(activities, locale);
 const oneZone = passes.find((pass) => pass.id === "one-zone")!;
 const allZone = passes.find((pass) => pass.id === "all-zone")!;
-const oneZoneTime = home ? oneZone.benefits.slice(0, 1) : [];
+const sharedBenefits = oneZone.benefits.slice(0, 2);
 const cafeOrder = activities.copy.cafeOrder[locale];
 const outdoorTime = storefrontText(activities.copy.outdoorTime[locale], {
   time: activities.admissionRules.outdoorReturnTime,
@@ -93,11 +93,7 @@ const choices = [
     includes: activities.copy.indoorIncludes[locale],
     withFreeZone: true,
     photos: indoor,
-    benefits: [
-      ...oneZoneTime,
-      oneZone.benefits[1],
-      activities.copy.indoorSocks[locale],
-    ],
+    benefits: [...sharedBenefits, activities.copy.indoorSocks[locale]],
   },
   {
     id: "outdoor-pass",
@@ -107,11 +103,7 @@ const choices = [
     includes: activities.copy.outdoorIncludes[locale],
     withFreeZone: true,
     photos: outdoor,
-    benefits: [
-      ...oneZoneTime,
-      oneZone.benefits[1],
-      activities.copy.outdoorEma[locale],
-    ],
+    benefits: [...sharedBenefits, activities.copy.outdoorEma[locale]],
   },
   {
     id: "all-zone",
@@ -120,7 +112,7 @@ const choices = [
     price: allZone.price,
     includes: "Free Zone + Indoor + Outdoor",
     photos: [...indoor, ...outdoor],
-    benefits: allZone.benefits.slice(home ? 0 : 1).map((benefit) =>
+    benefits: allZone.benefits.map((benefit) =>
       storefrontText(benefit, {
         basketValue:
           experiences.find(({ id }) => id === "basket")?.originalPrice ??

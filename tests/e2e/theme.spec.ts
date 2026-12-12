@@ -4,9 +4,9 @@ test("home actions and mobile navigation reach the menu and visit pages", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const actions = page.locator("[data-hero-actions]");
-  await expect(actions.getByRole("link", { name: "แผนผังและกิจกรรม" })).toBeInViewport();
-  await expect(actions.getByRole("link", { name: "เวลาเปิดและการเดินทาง" })).toBeInViewport();
-  await actions.getByRole("link", { name: "แผนผังและกิจกรรม" }).click();
+  await expect(actions.getByRole("link", { name: "แผนผังร้าน" })).toBeInViewport();
+  await expect(actions.getByRole("link", { name: "เวลาและที่ตั้ง" })).toBeInViewport();
+  await actions.getByRole("link", { name: "แผนผังร้าน" }).click();
   await expect(page.locator("#garden")).toBeInViewport();
   await page.locator('.home-cafe a[href="/cafe/"]').click();
   await page.getByRole("navigation", { name: "หน้าคาเฟ่และเมนู" }).getByRole("link", { name: "อาหาร", exact: true }).click();
@@ -19,7 +19,7 @@ test("home actions and mobile navigation reach the menu and visit pages", async 
   await expect(page.locator("#site-nav:popover-open")).toHaveCount(0);
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await page.getByRole("navigation", { name: "หลัก" }).getByRole("link", { name: "เวลาทำการ/แผนที่" }).click();
+  await page.getByRole("navigation", { name: "หลัก" }).getByRole("link", { name: "เวลาเปิดและแผนที่" }).click();
   await expect(page).toHaveURL(/\/visit\/$/);
 });
 
