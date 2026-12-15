@@ -2,7 +2,8 @@ import { fetchWithTimeout, readCmsJson } from "./fetch-with-timeout";
 import { runtimeConfig } from "./runtime-config";
 import { storefrontShapeProblem } from "./storefront-shape";
 
-type StorefrontSection = "food" | "drinks" | "activities" | "events" | "club";
+type StorefrontSection =
+  "food" | "drinks" | "activities" | "events" | "club" | "faq";
 
 export async function loadStorefrontContent<T extends object>(
   section: StorefrontSection,

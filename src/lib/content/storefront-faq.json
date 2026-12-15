@@ -1,0 +1,172 @@
+{
+  "groups": [
+    {
+      "id": "travel",
+      "title": {
+        "th": "การเดินทาง",
+        "en": "Getting here"
+      },
+      "items": [
+        {
+          "id": "parking",
+          "question": {
+            "th": "มีที่จอดรถไหม จอดได้กี่คัน",
+            "en": "Is there parking? How many cars can it hold?"
+          },
+          "answer": {
+            "th": "มีที่จอดรถ 3 โซน รวมกันจอดได้มากกว่า 50 คัน",
+            "en": "Our 3 parking areas have room for more than 50 cars in total."
+          }
+        },
+        {
+          "id": "parking-fee",
+          "question": {
+            "th": "จอดรถฟรีไหม",
+            "en": "Is parking free?"
+          },
+          "answer": {
+            "th": "จอดฟรีทุกโซนค่ะ",
+            "en": "Yes, parking is free in all 3 areas."
+          }
+        },
+        {
+          "id": "bus",
+          "question": {
+            "th": "รถบัสหรือรถตู้เข้ามาจอดได้ไหม",
+            "en": "Can buses and vans park at the café?"
+          },
+          "answer": {
+            "th": "ได้ค่ะ ทั้งรถบัสและรถตู้จอดที่ร้านได้",
+            "en": "Yes, both buses and vans can park here."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pets",
+      "title": {
+        "th": "สัตว์เลี้ยง",
+        "en": "Bringing your pet"
+      },
+      "items": [
+        {
+          "id": "pets",
+          "question": {
+            "th": "พาสัตว์เลี้ยงอะไรมาได้บ้าง จำกัดขนาดไหม",
+            "en": "Which pets can I bring? Are there size limits?"
+          },
+          "answer": {
+            "th": "พาน้องมาได้ทุกประเภท ไม่จำกัดสายพันธุ์ ขนาด หรือน้ำหนัก ในบริเวณที่มีพื้นที่จำกัด ขอให้ใช้สายจูงหรือรถเข็นสำหรับสัตว์เลี้ยง เพื่อไม่ให้รบกวนแขกท่านอื่นนะคะ",
+            "en": "All pets are welcome, with no breed, size or weight restrictions. In tight spaces, please use a leash or pet stroller so other guests have room too."
+          }
+        },
+        {
+          "id": "pet-areas",
+          "question": {
+            "th": "พาน้องเข้าโซนไหนได้บ้าง",
+            "en": "Where can my pet go?"
+          },
+          "answer": {
+            "th": "น้องเข้าได้ทั้งโซนคาเฟ่ในร่มและสวนกลางแจ้งค่ะ",
+            "en": "Your pet can join you in the indoor café and the outdoor garden."
+          }
+        },
+        {
+          "id": "pet-fee",
+          "question": {
+            "th": "มีค่าเข้าสำหรับสัตว์เลี้ยงไหม",
+            "en": "Is there a fee for pets?"
+          },
+          "answer": {
+            "th": "พาน้องมาได้ฟรี ไม่มีค่าใช้จ่ายเพิ่มค่ะ",
+            "en": "There’s no extra charge for bringing your pet."
+          }
+        }
+      ]
+    },
+    {
+      "id": "admission",
+      "title": {
+        "th": "ค่าเข้าชมและการจอง",
+        "en": "Admission & reservations"
+      },
+      "items": [
+        {
+          "id": "admission",
+          "question": {
+            "th": "เข้าคาเฟ่อย่างเดียวเสียค่าเข้าไหม",
+            "en": "Is there an entrance fee for the café?"
+          },
+          "answer": {
+            "th": "โซนคาเฟ่ไม่มีค่าเข้า {cafeOrder}",
+            "en": "There’s no entrance fee for the café. {cafeOrder}"
+          }
+        },
+        {
+          "id": "children",
+          "question": {
+            "th": "เด็กสูงเท่าไรเข้าฟรี",
+            "en": "What’s the height limit for free child admission?"
+          },
+          "answer": {
+            "th": "เด็กสูงต่ำกว่า {childHeightCm} ซม. เข้าฟรีทุกโซน โดยมีผู้ปกครองเข้าร่วมกิจกรรมด้วยอย่างน้อย {adultMinimum} คน หากเข้าโซน Indoor ต้องซื้อถุงเท้าใหม่ {socksPrice} บาท",
+            "en": "Children under {childHeightCm} cm tall enter all zones free with at least {adultMinimum} accompanying {adultNoun}. New socks are required for the indoor animal zones and cost {socksPrice} THB."
+          }
+        },
+        {
+          "id": "booking",
+          "question": {
+            "th": "ต้องจองล่วงหน้าไหม",
+            "en": "Do I need to book ahead?"
+          },
+          "answer": {
+            "th": "แวะมาได้เลย ไม่ต้องจองค่ะ ถ้ามากันมากกว่า 10 ท่าน แนะนำให้ทักมาจองล่วงหน้า จะได้มีโต๊ะเพียงพอสำหรับทุกคน",
+            "en": "Walk-ins are welcome. For groups of more than 10, we recommend messaging us ahead to reserve enough tables for everyone."
+          }
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "title": {
+        "th": "การใช้บริการ",
+        "en": "At the café"
+      },
+      "items": [
+        {
+          "id": "hours",
+          "question": {
+            "th": "ร้านเปิดวันไหนบ้าง วันหยุดนักขัตฤกษ์เปิดไหม",
+            "en": "When are you open, including public holidays?"
+          },
+          "answer": {
+            "th": "{weeklyHours} {holidayNote}",
+            "en": "{weeklyHours} {holidayNote}"
+          }
+        },
+        {
+          "id": "payment",
+          "question": {
+            "th": "ชำระเงินได้ทางไหนบ้าง",
+            "en": "How can I pay?"
+          },
+          "answer": {
+            "th": "รับเงินสดและเงินโอนค่ะ",
+            "en": "We accept cash and bank transfers."
+          }
+        },
+        {
+          "id": "accessibility",
+          "question": {
+            "th": "ผู้สูงอายุและผู้ใช้วีลแชร์มาเที่ยวได้ไหม",
+            "en": "Is the café suitable for older visitors and wheelchair users?"
+          },
+          "answer": {
+            "th": "ที่ร้านเหมาะกับผู้สูงอายุค่ะ แต่บริเวณสวนเป็นสวนหิน วีลแชร์จึงอาจเข้าถึงได้ไม่ครบทุกจุด",
+            "en": "Older visitors are welcome. The garden has rocky surfaces, so some areas may be difficult to reach by wheelchair."
+          }
+        }
+      ]
+    }
+  ]
+}

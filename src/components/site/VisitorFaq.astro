@@ -2,7 +2,11 @@
 import { Image } from "astro:assets";
 import type { PublicVenueDto } from "@lukespace-cms/client";
 import meerkats from "../../assets/watercolor/meerkats.png";
-import { visitorFaqs, type FaqView } from "../../lib/content/visitor-faq";
+import {
+  visitorFaqs,
+  type FaqView,
+  type StorefrontFaq,
+} from "../../lib/content/visitor-faq";
 import type { StorefrontActivities } from "../../lib/content/storefront-activities";
 import { localePath, translator, type Locale } from "../../lib/i18n/locale";
 import { serializeJsonLd } from "../../lib/seo/metadata";
@@ -12,12 +16,13 @@ interface Props {
   locale: Locale;
   venue: PublicVenueDto | null;
   activities: StorefrontActivities;
+  faq: StorefrontFaq;
   view: FaqView;
 }
-const { locale, venue, activities, view } = Astro.props;
+const { locale, venue, activities, view, faq } = Astro.props;
 const t = translator(locale);
 const full = view === "visit";
-const groups = visitorFaqs(venue, activities, locale, view);
+const groups = visitorFaqs(venue, activities, locale, view, faq);
 const faqSchema = full && {
   "@context": "https://schema.org",
   "@type": "FAQPage",

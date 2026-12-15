@@ -1,4 +1,5 @@
 ---
+import { faqSeed } from "../../lib/content/visitor-faq";
 import { loadStorefrontContent } from "../../lib/content/load-storefront-content";
 import {
   activitiesSeed,
@@ -18,9 +19,10 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = translator(locale);
-const [page, activities] = await Promise.all([
+const [page, activities, faq] = await Promise.all([
   loadPage(),
   loadStorefrontContent("activities", activitiesSeed, Astro.locals),
+  loadStorefrontContent("faq", faqSeed, Astro.locals),
 ]);
 const { passes } = activityView(activities, locale);
 ---
@@ -49,6 +51,7 @@ const { passes } = activityView(activities, locale);
   <ShopMap locale={locale} activities={activities} />
   <ActivityExtras locale={locale} activities={activities} />
   <VisitorFaq
+    faq={faq}
     view="activities"
     locale={locale}
     venue={page.venue}

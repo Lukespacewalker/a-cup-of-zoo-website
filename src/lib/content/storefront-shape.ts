@@ -9,6 +9,15 @@ const stableFields = new Set([
 const placeholders = (text: string) =>
   [...new Set(text.match(/\{[A-Za-z]+\}/g) ?? [])].sort().join(" ");
 
+// FAQ fields must retain each template token once, with no stray braces.
+function validFaqPlaceholders(template: string, candidate: string) {
+  const tokens = /\{[A-Za-z]+\}/g;
+  return (
+    !/[{}]/.test(candidate.replace(tokens, "")) &&
+    (candidate.match(tokens) ?? []).sort().join(" ") === placeholders(template)
+  );
+}
+
 export function storefrontShapeProblem(
   template: unknown,
   candidate: unknown,
@@ -63,7 +72,9 @@ export function storefrontShapeProblem(
     return typeof candidate === "string" &&
       candidate.length <= 4000 &&
       (!template.trim() || candidate.trim().length > 0) &&
-      placeholders(template) === placeholders(candidate)
+      (path[0] === "groups" || path[0] === "faq"
+        ? validFaqPlaceholders(template, candidate)
+        : placeholders(template) === placeholders(candidate))
       ? null
       : problem;
   }
