@@ -1,0 +1,194 @@
+---
+import { Image } from "astro:assets";
+import type { PublicVenueDto } from "@lukespace-cms/client";
+import meerkats from "../../assets/watercolor/meerkats.png";
+import { visitorFaqs, type FaqView } from "../../lib/content/visitor-faq";
+import type { StorefrontActivities } from "../../lib/content/storefront-activities";
+import { localePath, translator, type Locale } from "../../lib/i18n/locale";
+import { serializeJsonLd } from "../../lib/seo/metadata";
+import ArrowIcon from "./ArrowIcon.astro";
+
+interface Props {
+  locale: Locale;
+  venue: PublicVenueDto | null;
+  activities: StorefrontActivities;
+  view: FaqView;
+}
+const { locale, venue, activities, view } = Astro.props;
+const t = translator(locale);
+const full = view === "visit";
+const groups = visitorFaqs(venue, activities, locale, view);
+const faqSchema = full && {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  inLanguage: locale,
+  mainEntity: groups.flatMap(({ items }) =>
+    items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  ),
+};
+---
+
+<section
+  class:list={["visitor-faq", { "faq-full": full }]}
+  id="faq"
+  aria-labelledby="faq-title"
+>
+  <header>
+    <h2 id="faq-title">{t("คำถามที่พบบ่อย", "Frequently asked questions")}</h2>
+    <Image
+      src={meerkats}
+      alt=""
+      widths={[128, 256, 480]}
+      sizes="(max-width: 700px) 22vw, 180px"
+      format="webp"
+      loading="lazy"
+    />
+  </header>
+  {groups.map(({ title, items }) => (
+    <div class="faq-group">
+      {title && <h3>{title}</h3>}
+      {items.map(({ id, question, answer }) => (
+        <details id={`faq-${id}`}>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+          {id === "hours" && !!venue?.content.hoursExceptions.length && (
+            <a
+              class="cafe-link"
+              href={`${localePath("/visit/", locale)}?holidays=open#holiday-calendar`}
+            >
+              {t("ดูปฏิทินวันหยุด", "Check the holiday calendar")} <ArrowIcon />
+            </a>
+          )}
+          {id === "booking" && venue && (
+            <a
+              class="cafe-link"
+              href={localePath("/visit/#visit-location", locale)}
+            >
+              {t("ติดต่อร้านเพื่อจองโต๊ะ", "Contact us to reserve a table")}{" "}
+              <ArrowIcon />
+            </a>
+          )}
+        </details>
+      ))}
+      {!full && (
+        <a class="cafe-link faq-more" href={localePath("/visit/#faq", locale)}>
+          {t("ดูคำถามทั้งหมด", "See all questions")} <ArrowIcon />
+        </a>
+      )}
+    </div>
+  ))}
+  {faqSchema && (
+    <script type="application/ld+json" set:html={serializeJsonLd(faqSchema)} />
+  )}
+</section>
+
+<style>
+  .visitor-faq {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem clamp(2rem, 6vw, 5rem);
+    margin-block: clamp(2.5rem, 6vw, 5rem);
+    padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-block-start: 1rem;
+  }
+  .faq-full {
+    margin-block-end: 0;
+  }
+  header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+  }
+  h2 {
+    font-size: clamp(1.8rem, 1.1rem + 2vw, 3rem);
+    line-height: 1.25;
+    margin: 0;
+  }
+  header img {
+    inline-size: min(22vw, 8rem);
+    block-size: auto;
+  }
+  h3 {
+    margin: 0 0 0.45rem;
+    color: var(--leaf);
+    font-size: clamp(1.2rem, 1rem + 0.75vw, 1.55rem);
+  }
+  .faq-group {
+    min-inline-size: 0;
+  }
+  details {
+    border-block-end: 1px solid var(--line);
+    scroll-margin-block-start: 1rem;
+    overflow-wrap: anywhere;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--cocoa-deep);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "";
+    flex: none;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    margin-inline-start: 0.2rem;
+    border-block-end: 2px solid var(--fox-ink);
+    border-inline-end: 2px solid var(--fox-ink);
+    rotate: -45deg;
+  }
+  details[open] summary::before {
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--fox-ink);
+    outline-offset: 2px;
+  }
+  summary:hover,
+  details[open] summary {
+    color: var(--fox-ink);
+  }
+  details p {
+    margin: -0.4rem 0 1rem 1.75rem;
+    max-inline-size: 62ch;
+  }
+  details a {
+    margin: 0 0 1rem 1.75rem;
+  }
+  .faq-more {
+    margin-block-start: 1rem;
+  }
+  @media (width >= 48rem) {
+    .visitor-faq {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .faq-full {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .visitor-faq:not(.faq-full) header {
+      grid-column: auto;
+      flex-direction: column;
+      align-items: start;
+    }
+    .visitor-faq:not(.faq-full) img {
+      inline-size: min(70%, 11.25rem);
+    }
+  }
+</style>

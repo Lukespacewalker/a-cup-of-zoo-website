@@ -180,6 +180,10 @@ test.describe("enlarged text", () => {
     await page.setViewportSize({ width: 700, height: 320 });
     await expect(shortcuts).toHaveCSS("position", "static");
     await page.keyboard.press("Tab");
+    const faq = footer.getByRole("link", { name: "FAQs" });
+    await expect(faq).toBeFocused();
+    await expect(faq).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
     await expect(
       shortcuts.getByRole("link", { name: "Food menu" }),
     ).toBeFocused();

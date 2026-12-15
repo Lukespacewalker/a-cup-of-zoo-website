@@ -1,6 +1,10 @@
 import type { PostDto, PublicVenueDto } from "@lukespace-cms/client";
 import { admissionSummary } from "./activities-catalog";
-import { shopPhones } from "../business/contact";
+import {
+  cafePhoneE164,
+  eventTeamPhone,
+  farmPhoneE164,
+} from "../business/contact";
 import { animalRoster } from "./animal-roster";
 
 export const mapsUrl =
@@ -55,8 +59,8 @@ export const fixtureVenue: PublicVenueDto = {
     locationLabel: "คลอง 6 ปทุมธานี",
     addressLine:
       "27/8 ม.3 ถ.เลียบคลองแอล 5-6 ซอย สุทธิพันธ์ 11 ต.คลองหก อ.คลองหลวง ปทุมธานี 12120",
-    phoneE164: shopPhones[0].e164,
-    additionalPhoneE164s: [shopPhones[1].e164],
+    phoneE164: cafePhoneE164,
+    additionalPhoneE164s: [farmPhoneE164, eventTeamPhone.e164],
     mapsUrl,
     facebookUrl: "https://www.facebook.com/Acupofzoocafe/",
     timezone: "Asia/Bangkok",

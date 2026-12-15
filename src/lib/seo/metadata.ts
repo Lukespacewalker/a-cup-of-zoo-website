@@ -1,7 +1,7 @@
 import type { PublicVenueDto } from "@lukespace-cms/client";
 import { hoursAreStructured } from "../business/format-hours";
 import { allowedExternalUrl } from "../business/links";
-import { venuePhones } from "../business/contact";
+import { cafePhoneE164, venuePhones } from "../business/contact";
 import { socialProfiles } from "../business/social";
 import { localePath, type Locale } from "../i18n/locale";
 
@@ -40,6 +40,10 @@ export function pageTitle(title: string) {
   return title === "A Cup of Zoo" ? title : `${title} · A Cup of Zoo`;
 }
 
+export function serializeJsonLd(data: object) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function cafeJsonLd(
   venue: PublicVenueDto,
   site: URL | null = null,
@@ -58,8 +62,9 @@ export function cafeJsonLd(
       addressCountry: "TH",
     };
   }
-  const phones = venuePhones(venue.content).map((phone) => phone.e164);
-  if (phones.length) data.telephone = phones;
+  // The farm and events lines are for visitors only, regardless of CMS order.
+  if (venuePhones(venue.content).some(({ e164 }) => e164 === cafePhoneE164))
+    data.telephone = cafePhoneE164;
   data.sameAs = socialProfiles(venue.content.facebookUrl).map(
     (profile) => profile.url,
   );

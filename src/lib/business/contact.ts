@@ -1,10 +1,7 @@
 import type { VenueContentInput } from "@lukespace-cms/client";
 import type { Locale } from "../i18n/locale";
-// Initial contacts confirmed by the user. Explicit CMS fields can now replace them.
-export const shopPhones = [
-  { display: "098 983 8037", e164: "+66989838037" },
-  { display: "092 279 1890", e164: "+66922791890" },
-];
+export const cafePhoneE164 = "+66659956963";
+export const farmPhoneE164 = "+66894246908";
 
 // The owner's contact brief assigns this line to venue, marketing and events.
 export const eventTeamPhone = { display: "085 066 4451", e164: "+66850664451" };
@@ -12,8 +9,8 @@ export const eventTeamPhone = { display: "085 066 4451", e164: "+66850664451" };
 // The CMS supplies the numbers. Match the roles from the owner’s contact brief
 // by number so reordering the CMS fields cannot mislabel a line.
 const venuePhoneLabels: Partial<Record<string, Record<Locale, string>>> = {
-  "+66659956963": { th: "คาเฟ่", en: "Café" },
-  "+66894246908": { th: "ฟาร์มสัตว์", en: "Animal farm" },
+  [cafePhoneE164]: { th: "คาเฟ่", en: "Café" },
+  [farmPhoneE164]: { th: "ฟาร์มสัตว์", en: "Animal farm" },
   [eventTeamPhone.e164]: {
     th: "สถานที่ การตลาด และกิจกรรมสัมพันธ์",
     en: "Venue, marketing & events",
@@ -33,7 +30,8 @@ export function venuePhones(
   if (!content) return [];
   const numbers = [
     content.phoneE164,
-    ...(content.additionalPhoneE164s ?? [shopPhones[1].e164]),
+    // Older venues did not have the extra contact list.
+    ...(content.additionalPhoneE164s ?? ["+66922791890"]),
   ];
   return [
     ...new Set(

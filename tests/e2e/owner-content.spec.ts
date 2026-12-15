@@ -49,7 +49,7 @@ test("school and brand enquiries have separate entry points in both languages", 
 
     await page.locator('#events-top a[href="#group-visits"]').click();
     await expect(page).toHaveURL(`${events}#group-visits`);
-    await expect(page.locator('#group-visits a[href="tel:+66989838037"]')).toBeInViewport();
+    await expect(page.locator('#group-visits a[href="tel:+66659956963"]')).toBeInViewport();
     await page.locator('#events-top a[href="#collaborations"]').click();
     await expect(page).toHaveURL(`${events}#collaborations`);
     await expect(brand.locator('a[href="tel:+66850664451"]')).toBeInViewport();

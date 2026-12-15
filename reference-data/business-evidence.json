@@ -5,6 +5,15 @@
   "purpose": "Internal provenance for sourced menu, activities and business information. Historical sources retained.",
   "sources": [
     {
+      "id": "owner-faq-2026-12-15",
+      "type": "user_brief",
+      "url": null,
+      "checkedAt": "2026-12-15",
+      "verifiedAt": "2026-12-15",
+      "accessStatus": "provided_in_conversation",
+      "note": "เจ้าของยืนยันที่จอดรถฟรี 3 โซนรวมมากกว่า 50 คัน รถบัสและรถตู้จอดได้ นโยบายสัตว์เลี้ยง การจองสำหรับกลุ่มมากกว่า 10 ท่าน เงินสดและเงินโอน ข้อจำกัดวีลแชร์ในสวนหิน และเบอร์คาเฟ่ 065 995 6963 สำหรับ Schema ไม่ได้ระบุตำแหน่งโซนจอดรถที่สาม"
+    },
+    {
       "id": "user-brief",
       "type": "user_brief",
       "url": null,
@@ -138,14 +147,14 @@
     "hoursExceptions": [],
     "hoursVerification": "source_verified",
     "holidayNote": "ปิดวันอังคาร ยกเว้นตรงกับวันหยุดนักขัตฤกษ์",
-    "parkingNote": "มีที่จอดรถตามข้อมูลจากบรีฟ ยังไม่ยืนยันจำนวนที่จอดหรือค่าบริการ",
+    "parkingNote": "จอดฟรี 3 โซน รวมมากกว่า 50 คัน รถบัสและรถตู้จอดได้",
     "admissionPrice": null,
     "admissionText": "โซนคาเฟ่ไม่มีค่าเข้า ขั้นต่ำ 1 ออร์เดอร์ต่อคน; One Zone 249 บาท; All Zone 349 บาท",
     "coordinates": null,
     "placeId": null,
     "drivingTime": null,
     "publicTransitDirections": null,
-    "petBringPolicy": null,
+    "petBringPolicy": "พาสัตว์เลี้ยงทุกประเภทเข้าคาเฟ่ในร่มและสวนกลางแจ้งได้ฟรี ไม่จำกัดสายพันธุ์และน้ำหนัก ใช้สายจูงหรือรถเข็นในบริเวณที่มีพื้นที่จำกัด",
     "overallVerification": "source_verified_with_pending_details",
     "phoneNumbers": [
       "+66989838037",
@@ -249,11 +258,19 @@
     {
       "field": "parkingNote",
       "sourceIds": [
-        "user-brief"
+        "user-brief",
+        "owner-faq-2026-12-15"
       ],
-      "verificationStatus": "user_provided",
-      "approvedBy": null,
-      "approvedAt": null
+      "verificationStatus": "owner_confirmed",
+      "approvedBy": "owner",
+      "approvedAt": "2026-12-15"
+    },
+    {
+      "field": "petBringPolicy",
+      "sourceIds": ["owner-faq-2026-12-15"],
+      "verificationStatus": "owner_confirmed",
+      "approvedBy": "owner",
+      "approvedAt": "2026-12-15"
     },
     {
       "field": "menuCatalog",
@@ -296,11 +313,11 @@
     "Keep noindex until launch is explicitly authorized.",
     "Confirm production domain and CMS content before launch.",
     "Reconfirm time-sensitive package promotions and special opening days before launch.",
-    "Parking capacity/fees, transit and outside-pet policy remain unconfirmed.",
+    "For parking and outside pets, see owner-faq-2026-12-15. Confirm a third parking location before adding a map pin.",
     "admissionPrice stays null because there is no universal fee; use sourced multi-tier admissionText/packages.",
     "Internal provenance must not be exposed as public API content."
   ],
-  "updatedOn": "2026-09-26",
+  "updatedOn": "2026-12-15",
   "historicalConflicts": {
     "phone": {
       "facebook": "0989838037",
@@ -311,6 +328,7 @@
     }
   },
   "historicalReleaseRequirements": [
+    "Superseded for parking and pets by owner-faq-2026-12-15. Prior note: Parking capacity/fees, transit and outside-pet policy remain unconfirmed.",
     "ตรวจว่า Facebook candidate เป็นเพจของร้านจริงก่อนเปิด CTA",
     "เจ้าของยืนยันเวลาเปิดและวันพิเศษ พร้อมวันที่ยืนยัน",
     "ยืนยันลิงก์หมุดและข้อมูลการเดินทางก่อนเปิดจริง",

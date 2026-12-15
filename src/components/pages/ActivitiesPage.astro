@@ -6,6 +6,7 @@ import {
 } from "../../lib/content/storefront-activities";
 import { storefrontText } from "../../lib/content/storefront-copy";
 import ShopMap from "../site/ShopMap.astro";
+import VisitorFaq from "../site/VisitorFaq.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ActivityAdmission from "../site/ActivityAdmission.astro";
 import ActivityExtras from "../site/ActivityExtras.astro";
@@ -47,4 +48,10 @@ const { passes } = activityView(activities, locale);
   <ActivityAdmission locale={locale} activities={activities} />
   <ShopMap locale={locale} activities={activities} />
   <ActivityExtras locale={locale} activities={activities} />
+  <VisitorFaq
+    view="activities"
+    locale={locale}
+    venue={page.venue}
+    activities={activities}
+  />
 </SiteLayout>

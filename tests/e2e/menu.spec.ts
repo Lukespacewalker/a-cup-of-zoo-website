@@ -196,7 +196,9 @@ test("activities explain separate admission, benefits, children and all feeding 
   await expect(page.locator("#ema")).toContainText("ซื้อ Outdoor หรือ All Zone Pass รับป้ายเอมะฟรี 1 แผ่น");
   await expect(page.locator("#basket")).toContainText("ราคาซื้อแยก");
   await expect(page.locator(".animal-food-list > div")).toHaveCount(7);
-  await expect(page.locator("main > .shell > section").last()).toHaveAttribute("id", "experiences");
+  const sections = page.locator("main > .shell > section");
+  await expect(sections.nth(-2)).toHaveAttribute("id", "experiences");
+  await expect(sections.last()).toHaveAttribute("id", "faq");
   await expect(page.locator("#wishing-corner, #garden-spots, .spaces, .arrival")).toHaveCount(0);
   await expect(page.locator('iframe, a[href*="heyzine"]')).toHaveCount(0);
 });

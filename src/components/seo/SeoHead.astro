@@ -2,7 +2,12 @@
 import type { PublicVenueDto } from "@lukespace-cms/client";
 import { getImage } from "astro:assets";
 import socialPhoto from "../../assets/site/cats-and-dog.png";
-import { cafeJsonLd, configuredSite, pageTitle } from "../../lib/seo/metadata";
+import {
+  cafeJsonLd,
+  configuredSite,
+  pageTitle,
+  serializeJsonLd,
+} from "../../lib/seo/metadata";
 import {
   languageAlternates,
   translator,
@@ -89,5 +94,5 @@ const alternates =
 <meta name="twitter:image" content={imageUrl} />
 <meta name="twitter:image:alt" content={imageAlt} />
 {jsonLd && (
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
 )}

@@ -7,6 +7,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import ArrowIcon from "../site/ArrowIcon.astro";
 import ContentUnavailable from "../content/ContentUnavailable.astro";
 import VisitTransit from "../site/VisitTransit.astro";
+import VisitorFaq from "../site/VisitorFaq.astro";
 import OpeningHours from "../site/OpeningHours.astro";
 import cafePhoto from "../../assets/menu/cafe-noren.webp";
 import groupPhoto from "../../assets/owner-brief/asset-18.png";
@@ -83,6 +84,9 @@ const options = [
           <a href="#from-bangkok">
             {t("ขนส่งสาธารณะ", "By public transport")}{" "}
             <ArrowIcon direction="down" />
+          </a>
+          <a href="#faq">
+            {t("คำถามที่พบบ่อย", "FAQs")} <ArrowIcon direction="down" />
           </a>
         </nav>
       )}
@@ -211,6 +215,12 @@ const options = [
         <VisitTransit locale={locale} />
       </section>
     )}
+    <VisitorFaq
+      view="visit"
+      locale={locale}
+      venue={page.venue}
+      activities={activities}
+    />
   </div>
 </SiteLayout>
 

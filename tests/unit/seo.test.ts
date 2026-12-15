@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   cafeJsonLd,
   configuredSite,
+  serializeJsonLd,
   sitemapXml,
 } from "../../src/lib/seo/metadata";
 import { fixtureVenue } from "../../src/lib/content/fixture-data";
@@ -113,23 +114,29 @@ test("map remains available before the domain is set without advertising an exte
   expect(data).not.toHaveProperty("url");
 });
 
-test("CMS contact edits update structured data while fixture keeps the two confirmed contacts", () => {
-  expect(cafeJsonLd(fixtureVenue).telephone).toEqual([
-    "+66989838037",
-    "+66922791890",
-  ]);
+test("only the published café number identifies the business, independent of display order", () => {
+  expect(cafeJsonLd(fixtureVenue).telephone).toBe("+66659956963");
   const venue = structuredClone(fixtureVenue);
-  venue.content.phoneE164 = "+66921234567";
+  venue.content.phoneE164 = "+66894246908";
+  venue.content.additionalPhoneE164s = ["+66850664451", "+66659956963"];
+  expect(cafeJsonLd(venue).telephone).toBe("+66659956963");
+  venue.content.additionalPhoneE164s = ["+66850664451"];
+  expect(cafeJsonLd(venue)).not.toHaveProperty("telephone");
   venue.content.additionalPhoneE164s = [];
-  expect(cafeJsonLd(venue).telephone).toEqual(["+66921234567"]);
   venue.content.phoneE164 = null;
   expect(cafeJsonLd(venue)).not.toHaveProperty("telephone");
+});
+
+test("structured data preserves text without closing the script element", () => {
+  const content = { text: "a </script> b" };
+  expect(serializeJsonLd(content)).not.toContain("<");
+  expect(JSON.parse(serializeJsonLd(content))).toEqual(content);
 });
 
 test("unavailable CMS content does not restore obsolete fixture phones", () => {
   expect(venuePhones(null)).toEqual([]);
   expect(venuePhones(undefined)).toEqual([]);
-  expect(venuePhones(fixtureVenue.content)).toHaveLength(2);
+  expect(venuePhones(fixtureVenue.content)).toHaveLength(3);
 });
 
 test("clearing the primary phone in a legacy venue is respected", () => {

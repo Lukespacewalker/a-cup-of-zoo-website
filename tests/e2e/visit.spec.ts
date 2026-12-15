@@ -5,10 +5,10 @@ test("visit CTA keeps the supplied Maps destination", async ({ page }) => {
   const location = page.locator("#visit-location");
   await expect(location).toContainText("ถ้าเดินทางด้วยรถยนต์ ใช้หมุดร้านด้านล่างเพื่อนำทางได้เลย");
   await expect(location.getByRole("link", { name: "เปิด Google Maps", exact: true })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/place\/.*!1s0x311d832435d52fff:0xbc56f5d0ec0344ad/);
-  await expect(page.locator('a[href="tel:+66989838037"]').first()).toBeVisible();
-  await expect(page.locator('a[href="tel:+66922791890"]').first()).toBeVisible();
-  await expect(page.locator('footer a[href="tel:+66989838037"]')).toBeVisible();
-  await expect(page.locator('footer a[href="tel:+66922791890"]')).toBeVisible();
+  for (const number of ["+66659956963", "+66894246908", "+66850664451"]) {
+    await expect(location.locator(`a[href="tel:${number}"]`)).toBeVisible();
+    await expect(page.locator(`footer a[href="tel:${number}"]`)).toBeVisible();
+  }
 });
 
 test("mobile Visit shows hours first, then visit options and the map", async ({ page }) => {

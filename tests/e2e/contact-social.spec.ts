@@ -29,7 +29,7 @@ test("the homepage shows one compact social section in its footer in either lang
       const directions = footer.getByRole("link", { name: path === "/" ? "เปิดแผนที่มาร้าน" : "Get directions", exact: true });
       await expect(directions).toHaveText(path === "/" ? "เปิดแผนที่มาร้าน" : "Get directions");
       await expect(directions.locator("svg[aria-hidden=true]")).toBeVisible();
-      for (const number of ["+66989838037", "+66922791890"]) await expect(footer.locator(`a[href="tel:${number}"]`)).toBeVisible();
+      for (const number of ["+66659956963", "+66894246908", "+66850664451"]) await expect(footer.locator(`a[href="tel:${number}"]`)).toBeVisible();
       for (const href of profiles) {
         const link = social.locator(`a[href="${href}"]`);
         await expect(link).toBeVisible();

@@ -12,6 +12,7 @@ import ContentUnavailable from "../content/ContentUnavailable.astro";
 import NewsCard from "../content/NewsCard.astro";
 import HomeIntroduction from "../home/HomeIntroduction.astro";
 import HomeVisitGuide from "../home/HomeVisitGuide.astro";
+import VisitorFaq from "../site/VisitorFaq.astro";
 import HeroVideo from "../site/HeroVideo.astro";
 import ShopMap from "../site/ShopMap.astro";
 import AnimalPartyMap from "../site/AnimalPartyMap.astro";
@@ -235,4 +236,10 @@ const news = locale === "th" ? page.posts.slice(0, 2) : [];
       ))}
     </section>
   )}
+  <VisitorFaq
+    view="home"
+    locale={locale}
+    venue={page.venue}
+    activities={activities}
+  />
 </SiteLayout>
